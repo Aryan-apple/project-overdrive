@@ -47,6 +47,22 @@ function withStorage(storage,fn){
   }
 }
 const saved=storage=>JSON.parse(storage.data.get(SAVE_KEY))
+// PR-01 flow helpers: briefing -> intro cutscene (Enter through 4 lines) -> gameplay.
+const enterPR01=fw=>{
+  assert.equal(fw.advance(),true)
+  assert.equal(fw.phase,'cinematic')
+  let guard=0
+  while(fw.phase==='cinematic'&&guard++<12)fw.advance()
+  assert.equal(fw.phase,'gameplay')
+}
+// Finish -> outro cutscene (Enter through 6 lines) -> result card.
+const passPR01=fw=>{
+  let guard=0
+  assert.equal(fw.phase,'cinematic','outro cutscene plays first')
+  while(fw.phase==='cinematic'&&guard++<14)fw.advance()
+  assert.equal(fw.phase,'result')
+  assert.equal(fw.missions.state,'SUCCESS')
+}
 
 // Real M2-T1 save after TEST-01 success + Continue: version 1, no best map.
 const M2_T1_V1_SAVE={
@@ -214,11 +230,14 @@ test('PR-01 stand-in runs the chain: start -> fail -> retry -> pass -> unlock L-
   assert.equal(fw.phase,'briefing')
   assert.equal(fw.missions.missionId,'PR-01')
   assert.equal(fw.missions.state,'BRIEFING')
-  assert.equal(fw.advance(),true) // no intro scene for the stand-in -> gameplay
-  assert.equal(fw.phase,'gameplay')
+  enterPR01(fw) // PR-01 intro cutscene (shots + canon lines) -> gameplay
   assert.equal(app.state.mode,'trial')
   assert.equal(app.state.racing,true)
   assert.equal(app.campaignMission,true)
+  // Drive-and-talk starts beside the running sim (sim not blocked).
+  assert.equal(fw.transitions.mode,'cinematic-live')
+  assert.equal(fw.dialogue.state,'open')
+  assert.equal(fw.blocksSim(),false)
   // Fail: time over (> 900 s target).
   app.state.timing=901
   fw.tick(0.016)
@@ -238,11 +257,11 @@ test('PR-01 stand-in runs the chain: start -> fail -> retry -> pass -> unlock L-
   // Run again and pass.
   assert.equal(fw.action('open-select'),true)
   assert.equal(fw.action('start-mission:PR-01'),true)
-  fw.advance();fw.advance()
+  enterPR01(fw)
   app.state.timing=42.5
   assert.equal(fw.onDriveEvent('finish',{}),true)
   assert.equal(fw.missions.state,'SUCCESS')
-  assert.equal(fw.phase,'result')
+  passPR01(fw)
   const data=saved(storage)
   assert.equal(data.flags.prologue_done,true)
   assert.deepEqual(data.completed,['PR-01'])
@@ -279,10 +298,11 @@ test('best result only improves and survives reload; replay of PR-01 is allowed'
     fw.start()
     fw.action('open-select')
     assert.equal(fw.action('start-mission:PR-01'),true)
-    fw.advance();fw.advance()
+    enterPR01(fw)
     app.state.timing=time
     fw.onDriveEvent('finish',{})
     assert.equal(fw.missions.state,'SUCCESS')
+    passPR01(fw)
     assert.equal(fw.advance(),true,'Continue closes the result before the next reload')
     return fw
   }
@@ -333,8 +353,8 @@ test('reset-save clears best results and unfreezes the campaign',()=>withStorage
   const app=new FakeApp()
   const fw=new Framework(app,{debug:true})
   fw.start()
-  fw.action('open-select');fw.action('start-mission:PR-01');fw.advance();fw.advance()
-  app.state.timing=30;fw.onDriveEvent('finish',{});fw.advance()
+  fw.action('open-select');fw.action('start-mission:PR-01');enterPR01(fw)
+  app.state.timing=30;fw.onDriveEvent('finish',{});passPR01(fw);fw.advance()
   assert.equal(saved(storage).best['PR-01'].time,30)
   assert.equal(fw.action('reset-save'),true)
   const data=saved(storage)

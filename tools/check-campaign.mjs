@@ -22,7 +22,7 @@ const check=(name,ok,detail='')=>{report.checks.push({name,ok:!!ok,detail:String
 const browser=await chromium.launch({executablePath:chrome,headless:true,args:['--enable-gpu','--mute-audio','--use-angle=d3d11','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']})
 let guard
 try{
-  guard=setTimeout(()=>{report.errors.push('time budget exceeded');void browser.close()},180000)
+  guard=setTimeout(()=>{report.errors.push('time budget exceeded');void browser.close()},240000)
   const page=await browser.newPage({viewport:{width:1440,height:810},deviceScaleFactor:1})
   page.on('console',m=>{
     const t=m.text()
@@ -70,6 +70,23 @@ try{
       zCampaign:parseInt(getComputedStyle(document.querySelector('#campaign')).zIndex,10),
       zOverlay:parseInt(getComputedStyle(document.querySelector('#overlay')).zIndex,10),
       selectVisible:!document.querySelector('#campaign .od-select').hidden,
+      selectScroll:Math.round(document.querySelector('#campaign .od-select').scrollTop),
+      selectScrollMax:Math.round(document.querySelector('#campaign .od-select').scrollHeight-document.querySelector('#campaign .od-select').clientHeight),
+      italyVisible:(()=>{const el=[...document.querySelectorAll('#campaign .od-select .od-mrow')].find(r=>r.querySelector('.od-mid')?.textContent==='IT-06B');if(!el)return false;const a=el.getBoundingClientRect(),b=document.querySelector('#campaign .od-select').getBoundingClientRect();return a.top>=b.top&&a.bottom<=b.bottom})(),
+      cine:fw.cinematics.state==='playing'?{id:fw.cinematics.id,shot:fw.cinematics.shot(),speaker:fw.cinematics.view()?.speaker??null,text:fw.cinematics.view()?.text||'',visible:fw.cinematics.view()?.visibleText||'',reveal:fw.cinematics.view()?.reveal||null}:null,
+      dialogueState:fw.dialogue.state,
+      talk:fw.dialogue.state!=='closed'?{id:fw.dialogue.scene?.id||null,speaker:fw.dialogue.current()?.speaker??null,text:fw.dialogue.current()?.text||'',visible:fw.dialogue.current()?.visibleText||'',auto:fw.dialogue.autoAdvance}:null,
+      subHidden:document.querySelector('#campaign .od-sub').hidden,
+      subSpeaker:document.querySelector('#campaign .od-sub .od-speaker')?.textContent||'',
+      subText:document.querySelector('#campaign .od-sub .od-text')?.textContent||'',
+      subAction:document.querySelector('#campaign .od-sub .od-action')?.textContent||'',
+      stageHidden:document.querySelector('#campaign .od-stage').hidden,
+      stageBack:(()=>{const c=document.querySelector('#campaign .od-stage-back');return c?{w:c.width,h:c.height,filter:c.style.filter}:null})(),
+      stageFront:(()=>{const c=document.querySelector('#campaign .od-stage-front');return c?{w:c.width,h:c.height}:null})(),
+      barH:Math.round(document.querySelector('#campaign .od-bar.top').getBoundingClientRect().height),
+      taxiVisible:!!fw.stage?.taxi?.visible,
+      policeVisible:!!fw.stage?.police?.group?.visible,
+      skipLog:fw.story.reasonLog.filter(r=>/\.skipped$/.test(r.flag)).map(r=>r.flag),
       save:JSON.parse(localStorage.getItem('project-overdrive-v1')||'null'),
       old:localStorage.getItem('strada-passo-sera-1')
     }
@@ -196,6 +213,22 @@ try{
   check('mission select lists 22 missions in canon order',c.selectRows.length===22&&c.selectRows[0].id==='PR-01'&&c.selectRows[1].id==='L-01'&&c.selectRows[20].id==='IT-06A'&&c.selectRows[21].id==='IT-06B',c.selectRows.slice(0,3).map(r=>r.id).join(','))
   check('PR-01 available with Start; L-01 locked; no best yet',c.selectRows[0].name==='The Last Stunt'&&c.selectRows[0].state==='available'&&c.selectRows[0].button==='Start'&&c.selectRows[0].disabled===false&&c.selectRows[0].best==='No best'&&c.selectRows[1].state==='locked'&&c.selectRows[1].button==='Locked'&&c.selectRows[1].disabled===true,JSON.stringify(c.selectRows[0]))
   await shot('10_mission_select_initial','Mission select before progress: PR-01 available, L-01..IT-06B locked')
+  // Keyboard scroll of the mission list: End reaches the Italy rows, Home returns.
+  await page.keyboard.press('End')
+  await page.waitForTimeout(200)
+  c=await camp()
+  check('mission select keyboard scroll: End reaches Italy rows and IT-06B is visible',c.selectScroll>0&&c.selectScrollMax>0&&c.italyVisible===true,JSON.stringify({top:c.selectScroll,max:c.selectScrollMax,visible:c.italyVisible}))
+  await shot('10b_mission_select_italy_keyboard','Mission select after keyboard End: Italy rows and IT-06B visible')
+  await page.keyboard.press('Home')
+  await page.waitForTimeout(150)
+  c=await camp()
+  check('mission select keyboard scroll: Home returns to the top',c.selectScroll===0&&c.italyVisible===false)
+  await page.keyboard.press('PageDown')
+  await page.waitForTimeout(150)
+  c=await camp()
+  check('mission select keyboard scroll: PageDown moves the list',c.selectScroll>0,JSON.stringify({top:c.selectScroll}))
+  await page.keyboard.press('Home')
+  await page.waitForTimeout(100)
 
   // Start PR-01 (time-trial stand-in).
   await page.locator('#campaign [data-campaign-action="start-mission:PR-01"]').click()
@@ -203,11 +236,58 @@ try{
   c=await camp()
   check('PR-01 briefing opens from select and saves run.phase=briefing',c.phase==='briefing'&&c.cardTitle==='The Last Stunt'&&/Prologue/i.test(c.cardText)&&c.save?.run?.id==='PR-01'&&c.save?.run?.phase==='briefing',c.cardTitle)
   await shot('11_pr01_briefing','PR-01 The Last Stunt briefing (time-trial stand-in) from mission select')
+
+  // ---- M2-T3: PR-01 canon intro cutscene (shots + canon lines) ----
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(()=>app.campaign.phase==='cinematic'&&app.campaign.cinematics.id==='PR01_INTRO_01',null,{timeout:5000})
+  await page.waitForFunction(()=>app.campaign.cinematics.shot()?.index===0&&app.campaign.cinematics.view()?.reveal?.complete===true,null,{timeout:7000})
+  await page.waitForTimeout(250)
+  c=await camp()
+  check('intro cutscene: locked sim, letterbox, stage shot 1, canon line ISABELLA',c.phase==='cinematic'&&c.transition==='cinematic-lock'&&c.blocksSim===true&&c.missionState==='BRIEFING'&&c.save?.run?.phase==='briefing'&&c.cine?.shot?.id==='intro-01-wide'&&c.cine.shot.focalLength===28&&c.cine.shot.letterbox===true&&c.cine.shot.dof?.blurPx===0&&c.barH>20&&c.stageHidden===false&&c.stageBack?.w>0&&c.stageFront?.w>0&&c.subSpeaker==='ISABELLA'&&c.subText==='I am driving the shot myself.',JSON.stringify({shot:c.cine?.shot?.id,bar:c.barH,stage:c.stageBack,sub:c.subSpeaker,text:c.subText}))
+  await shot('11a_pr01_intro_shot1','PR-01 intro cutscene shot 1: Half Light street stage, letterbox, ISABELLA line')
+
+  // Shot 2 plays in order on its own after shot 1 duration; near focus blurs backdrop.
+  await page.waitForFunction(()=>app.campaign.cinematics.shot()?.index===1&&app.campaign.cinematics.view()?.reveal?.complete===true,null,{timeout:12000})
+  await page.waitForTimeout(250)
+  c=await camp()
+  check('intro shot 2 plays in order on its own: ELIAS line, near focus blurs the backdrop',c.phase==='cinematic'&&c.cine?.shot?.id==='intro-02-coupe'&&c.cine.shot.focalLength===45&&c.cine.shot.dof?.blurPx>0&&/blur\(/.test(c.stageBack?.filter||'')&&c.subSpeaker==='ELIAS'&&c.subText==='No. The gantry falls right behind the car.',JSON.stringify({shot:c.cine?.shot?.id,filter:c.stageBack?.filter,sub:c.subSpeaker,text:c.subText}))
+  await shot('11b_pr01_intro_shot2','PR-01 intro shot 2: coupe medium shot, near focus, ELIAS line')
+
+  // Enter advances lines 3 and 4; shots follow the line index.
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(()=>app.campaign.cinematics.shot()?.index===2,null,{timeout:4000})
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(()=>app.campaign.cinematics.shot()?.index===3,null,{timeout:4000})
+  await page.waitForTimeout(300)
+  c=await camp()
+  check('intro lines 3 and 4 advance with Enter; shot 4 is the stage reveal',c.phase==='cinematic'&&c.cine?.shot?.id==='intro-04-stage'&&c.cine.shot.focalLength===35&&c.cine.shot.props.includes('stage')&&c.cine.speaker==='ELIAS'&&c.cine.text==='Through the warehouse, between the crates, stop in the light.',JSON.stringify({shot:c.cine?.shot?.id,sub:c.cine?.speaker}))
+  await shot('11c_pr01_intro_last_shot','PR-01 intro last shot: stage reveal with gantry and crates')
   await page.keyboard.press('Enter')
   await page.waitForFunction(()=>app.campaign.phase==='gameplay'&&app.state.mode==='trial'&&app.state.racing&&app.campaign.missions.missionId==='PR-01',null,{timeout:8000})
   c=await camp()
-  check('PR-01 starts the existing time trial with no intro scene',c.phase==='gameplay'&&c.driveMode==='trial'&&c.racing===true&&c.campaignMission===true&&c.blocksSim===false)
+  check('intro ends -> race starts (existing time trial), sim no longer blocked',c.phase==='gameplay'&&c.driveMode==='trial'&&c.racing===true&&c.campaignMission===true&&c.blocksSim===false&&c.stageHidden===true,JSON.stringify({phase:c.phase,transition:c.transition,racing:c.racing}))
   check('PR-01 active run saved',c.save?.run?.id==='PR-01'&&c.save?.run?.phase==='active'&&c.save?.run?.state==='ACTIVE')
+  check('intro scene flags: seen + done, not skipped',c.flags.includes('scene.PR01_INTRO_01.seen')&&c.flags.includes('scene.PR01_INTRO_01.done')&&!c.flags.includes('scene.PR01_INTRO_01.skipped'))
+
+  // ---- M2-T3: drive-and-talk beside the running sim ----
+  check('drive-and-talk starts beside the race: cinematic-live, not paused, autoAdvance',c.transition==='cinematic-live'&&c.blocksSim===false&&c.talk?.id==='PR01_DRIVE_01'&&c.talk.auto===true&&c.talk.text==='Through the warehouse. Between the crates.'&&c.subHidden===false&&c.subSpeaker==='ELIAS'&&c.racing===true,JSON.stringify({transition:c.transition,talk:c.talk,sub:c.subSpeaker}))
+  const talkT=c.timing
+  await page.keyboard.down('w') // start the trial timer: the sim must run beside the talk
+  await page.waitForFunction(t=>app.state.started&&app.state.timing>t+0.4&&app.campaign.dialogue.state!=='closed',talkT,{timeout:9000})
+  await page.keyboard.up('w')
+  await page.waitForTimeout(120)
+  c=await camp()
+  check('drive-and-talk: race timer runs while the subtitle is on screen',c.timing>talkT&&c.blocksSim===false&&c.subHidden===false&&c.racing===true&&c.transition==='cinematic-live',JSON.stringify({before:talkT,after:c.timing}))
+  await shot('11d_pr01_drive_talk','PR-01 drive-and-talk: canon coach subtitle beside the running time trial')
+  await page.waitForFunction(()=>app.campaign.dialogue.current()?.speaker==='ISABELLA'&&app.campaign.dialogue.current()?.reveal?.complete===true,null,{timeout:10000})
+  c=await camp()
+  check('drive-and-talk auto-advances to line 2 without pausing the sim',c.phase==='gameplay'&&c.transition==='cinematic-live'&&c.blocksSim===false&&c.talk?.speaker==='ISABELLA'&&c.subText==='I see the pool of light.'&&c.racing===true,c.subText)
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(120)
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(()=>app.campaign.transitions.mode==='mission'&&app.campaign.dialogue.state==='closed',null,{timeout:5000})
+  c=await camp()
+  check('drive-and-talk ends back in mission mode; sim never paused',c.phase==='gameplay'&&c.transition==='mission'&&c.blocksSim===false&&c.stageHidden===true&&c.flags.includes('scene.PR01_DRIVE_01.done'),c.transition)
 
   // Live fail: target time over (900 s) -> FAIL result with Retry.
   await page.evaluate(()=>{app.state.runTime=901})
@@ -220,7 +300,7 @@ try{
   await click('retry')
   await page.waitForFunction(()=>app.campaign.phase==='gameplay'&&app.campaign.missions.state==='ACTIVE',null,{timeout:8000})
   c=await camp()
-  check('Retry restarts PR-01 without briefing (attempts kept)',c.phase==='gameplay'&&c.attempts===1&&c.driveMode==='trial'&&c.racing===true)
+  check('Retry restarts PR-01 without briefing or intro (attempts kept)',c.phase==='gameplay'&&c.attempts===1&&c.driveMode==='trial'&&c.racing===true&&c.transition==='mission'&&c.dialogueState==='closed')
   await page.keyboard.down('w')
   await page.waitForFunction(()=>app.state.started&&app.state.kmh>15,null,{timeout:15000})
   await page.keyboard.up('w')
@@ -229,15 +309,40 @@ try{
   await page.keyboard.press('F9') // show debug panel again for Force finish
   await page.waitForFunction(()=>!document.querySelector('#campaign .od-debug').hidden,null,{timeout:3000})
   await click('force-finish')
+  await page.keyboard.press('F9') // hide debug panel for clean outro screenshots
+  await page.waitForFunction(()=>document.querySelector('#campaign .od-debug').hidden,null,{timeout:3000})
+
+  // ---- M2-T3: PR-01 canon outro cutscene before the PASS card ----
+  await page.waitForFunction(()=>app.campaign.phase==='cinematic'&&app.campaign.cinematics.id==='PR01_OUTRO_01'&&app.campaign.missions.state==='SUCCESS',null,{timeout:8000})
+  await page.waitForFunction(()=>app.campaign.cinematics.view()?.reveal?.complete===true,null,{timeout:7000})
+  await page.waitForTimeout(250)
+  c=await camp()
+  check('outro cutscene plays first: sim locked, stage shot 1, ISABELLA line, pass already saved',c.phase==='cinematic'&&c.transition==='cinematic-lock'&&c.blocksSim===true&&c.missionState==='SUCCESS'&&c.cine?.shot?.id==='outro-01-bay'&&c.barH>20&&c.stageHidden===false&&c.subSpeaker==='ISABELLA'&&c.subText==='The camera in the car is still recording. I have the memory card.'&&c.save?.best?.['PR-01']?.time>0&&c.save?.run?.phase==='result',JSON.stringify({shot:c.cine?.shot?.id,sub:c.subSpeaker}))
+  await shot('13a_pr01_outro_shot1','PR-01 outro cutscene shot 1: hidden bay reveal, ISABELLA canon line')
+  // Enter through 4 spoken lines -> action-only taxi line (shot 5, taxi prop visible).
+  for(let i=0;i<4;i++){await page.keyboard.press('Enter');await page.waitForTimeout(90)}
+  await page.waitForTimeout(300)
+  c=await camp()
+  check('outro action line (taxi): no speaker name, action text shown, taxi prop on shot 5',c.phase==='cinematic'&&c.cine?.shot?.id==='outro-05-taxi'&&c.cine.shot.props.includes('taxi')&&c.taxiVisible===true&&c.subSpeaker===''&&/taxi/i.test(c.subAction)&&c.subText==='',JSON.stringify({shot:c.cine?.shot?.id,speaker:c.subSpeaker,action:c.subAction,taxi:c.taxiVisible}))
+  await shot('13b_pr01_outro_taxi','PR-01 outro shot 5: action line, taxi placeholder leaves, ELIAS stays')
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(()=>app.campaign.cinematics.shot()?.index===5,null,{timeout:4000})
+  await page.waitForTimeout(350)
+  c=await camp()
+  check('outro last shot: police lights and long-coat action line, no character shown',c.phase==='cinematic'&&c.cine?.shot?.id==='outro-06-gate'&&c.cine.shot.props.includes('police')&&c.policeVisible===true&&c.subSpeaker===''&&/long coat/.test(c.subAction),JSON.stringify({shot:c.cine?.shot?.id,action:c.subAction,police:c.policeVisible}))
+  await shot('13c_pr01_outro_police','PR-01 outro last shot: police lights at the gate, long-coat action line')
+  await page.keyboard.press('Enter')
   await page.waitForFunction(()=>app.campaign.phase==='result'&&app.campaign.missions.state==='SUCCESS',null,{timeout:8000})
   c=await camp()
-  check('PR-01 PASS card shows unlocked L-01 and best result',c.cardTitle==='PASS'&&/L-01 Closing Time/.test(c.cardText)&&/Best result saved/.test(c.cardText),c.cardText.slice(0,240))
+  check('outro ends -> PASS card with unlocked L-01 and best result',c.cardTitle==='PASS'&&/L-01 Closing Time/.test(c.cardText)&&/Best result saved/.test(c.cardText)&&c.transition==='result'&&c.stageHidden===true,c.cardText.slice(0,240))
+  check('outro flags: seen + done, not skipped; prologue_done saved',c.flags.includes('scene.PR01_OUTRO_01.seen')&&c.flags.includes('scene.PR01_OUTRO_01.done')&&!c.flags.includes('scene.PR01_OUTRO_01.skipped')&&c.save?.flags?.prologue_done===true)
   check('PR-01 unlock saved: prologue_done, L-01 current, chapter 1, best time',c.save?.flags?.prologue_done===true&&c.save?.mission==='L-01'&&c.save?.chapter===1&&c.save?.completed?.includes('PR-01')&&c.save?.best?.['PR-01']?.time>0,JSON.stringify({chapter:c.save?.chapter,mission:c.save?.mission,best:c.save?.best?.['PR-01']}))
-  await shot('13_pr01_result_pass','PR-01 PASS: next mission L-01 unlocked, best result saved')
+  await shot('13_pr01_result_pass','PR-01 PASS after the outro: next mission L-01 unlocked, best result saved')
   await click('continue')
   await page.waitForFunction(()=>app.campaign.phase==='story',null,{timeout:5000})
-  await page.keyboard.press('F9') // hide debug panel for the unlocked select screenshot
-  await page.waitForFunction(()=>document.querySelector('#campaign .od-debug').hidden,null,{timeout:3000})
+  // Debug panel is still hidden from the outro screenshot step.
+  c=await camp()
+  check('debug panel stays hidden through outro, result and continue',c.debugHidden===true)
 
   // Open mission select with key L: PR-01 complete with best, L-01 available, rest locked.
   await page.keyboard.press('l')
@@ -274,6 +379,25 @@ try{
   const row2=id=>c.selectRows.find(r=>r.id===id)
   check('reload mission select shows PR-01 complete with best and L-01 available',row2('PR-01').state==='complete'&&/^Best /.test(row2('PR-01').best)&&row2('L-01').state==='available'&&row2('L-02').state==='locked')
   await shot('16_reload_mission_select_persisted','After reload: mission select shows PR-01 complete with best, L-01 available')
+
+  // ---- M2-T3: replay PR-01 and skip the intro and outro; skip flags set once each ----
+  await page.locator('#campaign [data-campaign-action="start-mission:PR-01"]').click()
+  await page.waitForFunction(()=>app.campaign.phase==='briefing'&&app.campaign.missions.missionId==='PR-01',null,{timeout:5000})
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(()=>app.campaign.phase==='cinematic'&&app.campaign.cinematics.id==='PR01_INTRO_01',null,{timeout:5000})
+  await click('skip-intro')
+  await page.waitForFunction(()=>app.campaign.phase==='gameplay'&&app.state.mode==='trial'&&app.state.racing,null,{timeout:8000})
+  c=await camp()
+  check('skip intro: race starts at once, skip flag set once, done flag kept, talk not replayed',c.phase==='gameplay'&&c.racing===true&&c.blocksSim===false&&c.transition==='mission'&&c.dialogueState==='closed'&&c.flags.includes('scene.PR01_INTRO_01.skipped')&&c.flags.includes('scene.PR01_INTRO_01.done')&&c.skipLog.filter(f=>f==='scene.PR01_INTRO_01.skipped').length===1&&c.save?.flags?.['scene.PR01_INTRO_01.skipped']===true&&c.stageHidden===true,JSON.stringify({skipLog:c.skipLog,transition:c.transition}))
+  await page.keyboard.press('F9')
+  await page.waitForFunction(()=>!document.querySelector('#campaign .od-debug').hidden,null,{timeout:3000})
+  await click('force-finish')
+  await page.waitForFunction(()=>app.campaign.phase==='cinematic'&&app.campaign.cinematics.id==='PR01_OUTRO_01',null,{timeout:8000})
+  await click('skip-intro')
+  await page.waitForFunction(()=>app.campaign.phase==='result'&&app.campaign.missions.state==='SUCCESS',null,{timeout:8000})
+  c=await camp()
+  check('skip outro: PASS card at once, outro skip flag set once, intro skip flag still once',c.phase==='result'&&c.cardTitle==='PASS'&&c.flags.includes('scene.PR01_OUTRO_01.skipped')&&c.flags.includes('scene.PR01_OUTRO_01.done')&&c.skipLog.filter(f=>f==='scene.PR01_OUTRO_01.skipped').length===1&&c.skipLog.filter(f=>f==='scene.PR01_INTRO_01.skipped').length===1&&c.save?.flags?.['scene.PR01_OUTRO_01.skipped']===true&&c.stageHidden===true,JSON.stringify({skipLog:c.skipLog}))
+  await shot('17_replay_skip_outro_result','Replay: outro skipped once, PASS card shown immediately')
 
   // Old STRADA key still untouched at the end.
   check('old STRADA key unchanged for the whole run',c.old===oldAfterBoot,'oldKeySame='+(c.old===oldAfterBoot))

@@ -13,8 +13,10 @@ import {StradaAdapter} from './adapter.js'
 import {CampaignInput} from './input.js'
 import {DebugOverlay} from './debug-overlay.js'
 import {scenes as testScenes} from './data/scenes/test.js'
+import {scenes as pr01Scenes} from './data/scenes/pr01.js'
 import {missionMap as canonMissions} from './data/missions.js'
 import {testMission} from './data/test-mission.js'
+import {createStage} from './stage.js'
 
 const fmtTime=t=>t==null||!Number.isFinite(t)?'—':t.toFixed(2)+' s'
 const clock=()=>new Date().toISOString().slice(11,19)
@@ -28,7 +30,7 @@ export class Framework{
     this.fresh=!this.saveStore.loadedRaw
     this.saveData=this.saveStore.load()
     if(this.fresh)this.saveData.settings=this.saveStore.seedSettings(this.saveData.settings)
-    this.scenes={...testScenes}
+    this.scenes={...testScenes,...pr01Scenes}
     this.story=new StoryState()
     for(const id of Object.keys(this.scenes))this.story.registerScene(id)
     this.story.restore({
@@ -48,6 +50,7 @@ export class Framework{
     })
     this.adapter=new StradaAdapter(app)
     this.adapter.setCampaign(this)
+    this.stage=this.adapter.stageEl?createStage(this.adapter.stageEl):null
     this.input=new CampaignInput(this)
     this.overlay=new DebugOverlay(this,{enabled:this.debugEnabled,open:this.debugEnabled&&!!openDebug})
     this.phase='story' // story | briefing | cinematic | gameplay | result
@@ -70,6 +73,7 @@ export class Framework{
         this.adapter.setCampaignMission(true)
         if(this.missions.state==='BRIEFING')this.missions.beginActive()
         this.adapter.startTrial({distance:this.checkpointDistance()})
+        this.maybeDriveTalk()
       }else{
         this.phase='briefing'
         this.transitions.enter('story','resume:briefing')
@@ -87,6 +91,7 @@ export class Framework{
   consumesKeys(){
     return this.phase==='select'||this.phase==='briefing'||this.phase==='cinematic'||this.phase==='result'||this.dialogue.state!=='closed'
   }
+  scrollSelect(dir){return this.adapter?.scrollSelect?.(dir)??false}
   checkpointDistance(){
     const m=this.missions.mission
     if(!m)return 0
@@ -119,6 +124,18 @@ export class Framework{
   }
   tick(dt=0){
     if(!this.ready)return
+    if(this.phase==='cinematic'&&this.cinematics.state==='playing'){
+      this.cinematics.tick(dt)
+      if(this.phase==='cinematic'){
+        const shot=this.cinematics.shot()
+        if(shot&&this.stage){this.stage.show();this.stage.update(shot,dt)}
+        this.render()
+      }
+    }else if(this.phase==='gameplay'&&this.dialogue.state!=='closed'&&this.transitions.mode==='cinematic-live'){
+      // Drive-and-talk: subtitles advance beside the running sim.
+      this.dialogue.tick(dt)
+      if(this.phase==='gameplay'&&this.dialogue.state!=='closed')this.render()
+    }
     if(this.phase==='gameplay'&&this.missions.state==='ACTIVE'){
       const st=this.adapter.driveState()
       const ev=this.missions.checkLive({time:st.timing,distance:st.d,disabled:false})
@@ -153,17 +170,30 @@ export class Framework{
     this.render()
     return true
   }
-  onIntroDone(res){
-    if(res){
-      if(res.skipped)this.lastSaveNote='intro skipped'
-      const scene=this.scenes[res.id]
-      if(scene){
-        if(scene.seenFlag)this.story.setFlag(scene.seenFlag,'scene:'+scene.id)
-        if(scene.doneFlag)this.story.setFlag(scene.doneFlag,'scene:'+scene.id)
-      }
+  applySceneDone(res,label){
+    if(!res)return
+    if(res.skipped)this.lastSaveNote=label+' skipped'
+    const scene=this.scenes[res.id]
+    if(scene){
+      if(scene.seenFlag)this.story.setFlag(scene.seenFlag,'scene:'+scene.id)
+      if(scene.doneFlag)this.story.setFlag(scene.doneFlag,'scene:'+scene.id)
     }
+  }
+  onIntroDone(res){
+    this.applySceneDone(res,'intro')
     this.cinematics.reset()
+    this.stage?.hide()
     this.startGameplay({distance:0})
+  }
+  // Outro cutscene after a pass; when it ends the PASS result card shows.
+  onOutroDone(res){
+    this.applySceneDone(res,'outro')
+    this.cinematics.reset()
+    this.stage?.hide()
+    this.phase='result'
+    this.transitions.enter('result','outro-done')
+    this.saveNow()
+    this.render()
   }
   startGameplay({distance=0}={}){
     this.phase='gameplay'
@@ -172,7 +202,29 @@ export class Framework{
     if(this.missions.state==='BRIEFING')this.missions.beginActive()
     this.saveRun('active');this.saveNow()
     this.adapter.cue('confirm')
+    this.maybeDriveTalk()
     this.render()
+  }
+  // Drive-and-talk: a radio scene that runs beside the sim (cinematic-live,
+  // blocksSim false). It never starts twice (seen flag).
+  maybeDriveTalk(){
+    if(this.phase!=='gameplay')return false
+    const id=this.missions.mission?.driveTalk
+    if(!id)return false
+    const scene=this.scenes[id]
+    if(!scene||(scene.seenFlag&&this.story.has(scene.seenFlag)))return false
+    if(this.dialogue.state!=='closed')return false
+    this.transitions.enter('cinematic-live','drive-talk')
+    this.dialogue.open(scene,{autoAdvance:scene.autoAdvance===true,onDone:res=>this.onDriveTalkDone(res)})
+    this.saveNow() // seen flag persists, so a reload does not replay the talk
+    return true
+  }
+  onDriveTalkDone(res){
+    if(this.phase==='gameplay'&&this.transitions.mode==='cinematic-live'){
+      this.transitions.enter('mission','drive-talk-done')
+      this.saveNow()
+      this.render()
+    }
   }
   onSuccess(){
     const r=this.missions.result
@@ -184,19 +236,35 @@ export class Framework{
         this.saveData.best={...(this.saveData.best||{}),[id]:{time:+r.time.toFixed(3),at:Date.now()}}
       }
     }
+    this.endDriveTalk()
+    this.saveRun('result');this.saveNow()
+    const outroId=this.missions.mission?.outro
+    const outro=outroId?this.scenes[outroId]:null
+    if(outro){
+      // Outro cutscene first (sim blocked), then the PASS result card.
+      this.phase='cinematic'
+      this.transitions.enter('cinematic-lock','outro')
+      this.adapter.cue('confirm')
+      const played=this.cinematics.play(outroId,{onDone:res=>this.onOutroDone(res)})
+      if(!played)this.onOutroDone({id:outroId,skipped:false})
+      this.render()
+      return
+    }
     this.phase='result'
     this.transitions.enter('result','success')
-    this.saveRun('result');this.saveNow()
     this.adapter.cue('confirm')
     this.render()
   }
   onFailed(){
-    const r=this.missions.result
+    this.endDriveTalk()
     this.phase='result'
     this.transitions.enter('result','fail')
     this.saveRun('result');this.saveNow()
     this.adapter.cue('back')
     this.render()
+  }
+  endDriveTalk(){
+    if(this.dialogue.state!=='closed')this.dialogue.cancel()
   }
   advance(){
     if(this.phase==='briefing')return this.action('begin')
@@ -280,6 +348,17 @@ export class Framework{
         return this.cinematics.complete()
       }
       return false
+    }
+    if(name==='skip-talk'){
+      if(this.phase!=='gameplay'||this.dialogue.state==='closed')return false
+      const scene=this.dialogue.scene
+      if(scene?.doneFlag)this.story.setFlag(scene.doneFlag,'talk-skip:'+scene.id)
+      this.dialogue.cancel()
+      this.transitions.enter('mission','drive-talk-skip')
+      this.lastSaveNote='drive-talk skipped'
+      this.saveNow()
+      this.render()
+      return true
     }
     if(name==='force-finish'){
       if(this.phase!=='gameplay'||!this.debugEnabled)return false
@@ -413,6 +492,11 @@ export class Framework{
   render(){
     if(!this.adapter?.root)return
     const m=this.missions,s=this.story
+    const stageShot=this.phase==='cinematic'?this.cinematics.shot():null
+    if(this.stage){
+      if(stageShot){this.stage.show();this.stage.update(stageShot,0)}
+      else this.stage.hide()
+    }
     const isTest=m.missionId==='TEST-01'
     const chapter=m.mission?this.chapters.get(m.mission.chapter):null
     let card=null,subtitle=null,letterbox=false,skip=null,hint=null,select=null
@@ -436,10 +520,10 @@ export class Framework{
         actions:[{action:'begin',label:'Start',primary:true},{action:'abandon',label:'Abandon'}]
       }
     }else if(this.phase==='cinematic'){
-      letterbox=true
+      letterbox=stageShot?stageShot.letterbox!==false:true
       subtitle=this.cinematics.view()
       skip={label:'Skip',action:'skip-intro'}
-      hint='ENTER / E: next line · Skip button skips the intro'
+      hint='ENTER / E: next line · Skip (or Skip button) skips the scene'
     }else if(this.phase==='result'&&m.result){
       const r=m.result
       const passed=m.state==='SUCCESS'
@@ -478,6 +562,10 @@ export class Framework{
       }
     }else if(this.dialogue.state!=='closed'){
       subtitle=this.dialogue.current()
+      if(this.phase==='gameplay'){
+        skip={label:'Skip (X)',action:'skip-talk'}
+        hint='ENTER / E: next line · X: skip talk'
+      }
     }
     this.adapter.render({
       phase:this.phase,card,subtitle,letterbox,skip,hint,select,

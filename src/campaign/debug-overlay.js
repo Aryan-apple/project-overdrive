@@ -21,8 +21,9 @@ export class DebugOverlay{
     const out=[]
     if(fw.debugEnabled){
       if(fw.phase==='story'&&m.state==='IDLE'){out.push(['open-select','Mission select (L)']);out.push(['start-test','Start TEST-01'])}
-      if(fw.phase==='briefing'||fw.phase==='cinematic')out.push(['skip-intro','Skip intro'])
+      if(fw.phase==='briefing'||fw.phase==='cinematic')out.push(['skip-intro','Skip scene'])
       if(fw.phase==='gameplay')out.push(['force-finish','Force finish (test)'])
+      if(fw.phase==='gameplay'&&fw.dialogue.state!=='closed')out.push(['skip-talk','Skip talk'])
       if(fw.phase==='result'&&m.state==='FAILED')out.push(['retry','Retry'])
       if(m.canSkipAfterFails())out.push(['skip-mission','Assisted pass'])
       if(fw.phase!=='story')out.push(['abandon','Abandon'])

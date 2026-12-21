@@ -3,17 +3,23 @@
 // fills it. TEST-01 lives in data/test-mission.js and is not canon.
 const m=(id,chapter,name,type,place,next,extra={})=>({
   id,chapter,name,type,place,next,
-  car:null,map:'passo-sera',gameplay:null,
-  checkpoints:[],failRules:[],flagsOnStart:[],flagsOnSuccess:[],reward:null,scenes:[],
+  car:null,map:'passo-sera',gameplay:null,standIn:false,
+  checkpoints:[],failRules:[],flagsOnStart:[],flagsOnSuccess:[],reward:null,
+  scenes:[],outro:null,driveTalk:null,
   ...extra
 })
 export const missions=[
   m('PR-01',0,'The Last Stunt','story_drive','Docklands film set','L-01',{
     flagsOnSuccess:['prologue_done'],
-    // M2-T2 stand-in: the existing STRADA time trial stands in for the
-    // Docklands prologue until the London map exists. Not final gameplay.
+    // M2-T2/M2-T3 STAND-IN: the existing STRADA time trial on Passo Sera and
+    // the Half Light street stage stand in for the Docklands prologue until
+    // the London map exists. Replace gameplay and scenes here; not final.
+    standIn:true,
     gameplay:{kind:'trial',startDistance:0,targetTime:900,standIn:true},
-    failRules:['time_over','car_disabled']
+    failRules:['time_over','car_disabled'],
+    scenes:['PR01_INTRO_01'],
+    outro:'PR01_OUTRO_01',
+    driveTalk:'PR01_DRIVE_01'
   }),
   m('L-01',1,'Closing Time','story_drive','The Half Light, north London','L-02'),
   m('L-02',1,'Nine Drivers','race','Rail yard and docks','L-03',{car:'ashcroft_gt',targetPlace:2,laps:3,checkpointCount:18,flagsOnSuccess:['l02.qualified']}),

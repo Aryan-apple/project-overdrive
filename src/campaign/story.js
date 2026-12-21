@@ -32,8 +32,10 @@ export class StoryState{
     if(!id||typeof id!=='string')return false
     this.known.add('scene.'+id+'.seen')
     this.known.add('scene.'+id+'.done')
+    this.known.add('scene.'+id+'.skipped')
     if(this.flags['scene.'+id+'.seen']===undefined)this.flags['scene.'+id+'.seen']=false
     if(this.flags['scene.'+id+'.done']===undefined)this.flags['scene.'+id+'.done']=false
+    if(this.flags['scene.'+id+'.skipped']===undefined)this.flags['scene.'+id+'.skipped']=false
     return true
   }
   isKnownFlag(name){

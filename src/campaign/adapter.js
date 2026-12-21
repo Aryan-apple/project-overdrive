@@ -4,10 +4,15 @@
 const STYLE=`
 #campaign{position:fixed;inset:0;z-index:4;pointer-events:none;font-family:Bahnschrift,"Segoe UI",Arial,sans-serif;color:#e9edf0}
 #campaign button{pointer-events:auto;font:inherit;cursor:pointer}
-#campaign .od-bar{position:absolute;left:0;right:0;height:0;background:#04070acc;transition:height .22s ease}
+#campaign .od-stage{position:absolute;inset:0;z-index:0;overflow:hidden;background:#05080d;pointer-events:none}
+#campaign .od-stage[hidden]{display:none}
+#campaign .od-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#campaign .od-stage-back{z-index:1}
+#campaign .od-stage-front{z-index:2}
+#campaign .od-bar{position:absolute;left:0;right:0;height:0;background:#04070acc;transition:height .22s ease;z-index:6}
 #campaign .od-bar.top{top:0}#campaign .od-bar.bottom{bottom:0}
 #campaign.od-cine .od-bar{height:9vh}
-#campaign .od-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,90vw);background:#0b1318f2;border:1px solid #2a3a44;border-left:4px solid #e0452f;padding:26px 30px;box-shadow:0 18px 60px #000a;pointer-events:auto}
+#campaign .od-card{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,90vw);background:#0b1318f2;border:1px solid #2a3a44;border-left:4px solid #e0452f;padding:26px 30px;box-shadow:0 18px 60px #000a;pointer-events:auto}
 #campaign .od-card[hidden]{display:none}
 #campaign .od-kicker{font-size:12px;letter-spacing:.18em;color:#e0452f;margin:0 0 6px}
 #campaign .od-title{font-size:30px;line-height:1.1;margin:0 0 12px;letter-spacing:.02em;text-transform:uppercase}
@@ -18,7 +23,7 @@ const STYLE=`
 #campaign .od-actions button{padding:10px 18px;background:#1c2a32;color:#e9edf0;border:1px solid #38505c;font-size:15px;letter-spacing:.04em}
 #campaign .od-actions button.primary{background:#e0452f;border-color:#e0452f;color:#fff;font-weight:600}
 #campaign .od-actions button:hover{filter:brightness(1.12)}
-#campaign .od-sub{position:absolute;left:50%;bottom:11vh;transform:translateX(-50%);width:min(760px,92vw);background:#070c10e6;border-left:3px solid #8a98a6;padding:12px 16px 14px;pointer-events:auto}
+#campaign .od-sub{position:absolute;z-index:7;left:50%;bottom:11vh;transform:translateX(-50%);width:min(760px,92vw);background:#070c10e6;border-left:3px solid #8a98a6;padding:12px 16px 14px;pointer-events:auto}
 #campaign .od-sub[hidden]{display:none}
 #campaign .od-sub .od-speaker{font-size:12px;letter-spacing:.14em;margin:0 0 4px}
 #campaign .od-sub .od-text{font-size:19px;line-height:1.35;margin:0}
@@ -26,16 +31,16 @@ const STYLE=`
 #campaign .od-sub .od-prompt{font-size:12px;color:#93a1ab;margin:8px 0 4px}
 #campaign .od-sub .od-choices{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 #campaign .od-sub .od-choices button{padding:8px 14px;background:#1c2a32;border:1px solid #38505c;color:#e9edf0;font-size:15px}
-#campaign .od-skip{position:absolute;right:22px;top:calc(9vh + 14px);pointer-events:auto;padding:8px 14px;background:#0b1318e6;border:1px solid #38505c;color:#c9d2d8;font-size:13px}
-#campaign .od-hint{position:absolute;left:50%;bottom:2.2vh;transform:translateX(-50%);font-size:13px;letter-spacing:.06em;color:#b9c4cb;background:#070c10cc;padding:4px 10px}
-#campaign .od-debug{position:absolute;left:14px;top:14px;width:min(360px,46vw);background:#05090be8;border:1px solid #2f6b4f;padding:10px 12px;font:12px/1.4 Consolas,"Courier New",monospace;color:#cfe6d8;pointer-events:auto;max-height:92vh;overflow:auto}
+#campaign .od-skip{position:absolute;z-index:8;right:22px;top:calc(9vh + 14px);pointer-events:auto;padding:8px 14px;background:#0b1318e6;border:1px solid #38505c;color:#c9d2d8;font-size:13px}
+#campaign .od-hint{position:absolute;z-index:8;left:50%;bottom:2.2vh;transform:translateX(-50%);font-size:13px;letter-spacing:.06em;color:#b9c4cb;background:#070c10cc;padding:4px 10px}
+#campaign .od-debug{position:absolute;z-index:9;left:14px;top:14px;width:min(360px,46vw);background:#05090be8;border:1px solid #2f6b4f;padding:10px 12px;font:12px/1.4 Consolas,"Courier New",monospace;color:#cfe6d8;pointer-events:auto;max-height:92vh;overflow:auto}
 #campaign .od-debug[hidden]{display:none}
 #campaign .od-debug b{color:#7fd6a4}
 #campaign .od-debug .row2{white-space:pre-wrap;word-break:break-word;margin:6px 0}
 #campaign .od-debug .od-dbuttons{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 #campaign .od-debug .od-dbuttons button{padding:5px 8px;font-size:11px;background:#122019;border:1px solid #2f6b4f;color:#cfe6d8}
-#campaign .od-badge{position:absolute;right:16px;bottom:16px;font-size:11px;letter-spacing:.08em;color:#c9d2d8aa;background:#070c10aa;padding:3px 8px}
-#campaign .od-select{position:absolute;inset:3.5vh 6vw;background:#080f14f7;border:1px solid #2a3a44;border-top:3px solid #e0452f;box-shadow:0 22px 70px #000c;padding:20px 26px 24px;overflow:auto;pointer-events:auto;display:flex;flex-direction:column}
+#campaign .od-badge{position:absolute;z-index:5;right:16px;bottom:16px;font-size:11px;letter-spacing:.08em;color:#c9d2d8aa;background:#070c10aa;padding:3px 8px}
+#campaign .od-select{position:absolute;z-index:7;inset:3.5vh 6vw;background:#080f14f7;border:1px solid #2a3a44;border-top:3px solid #e0452f;box-shadow:0 22px 70px #000c;padding:20px 26px 24px;overflow:auto;pointer-events:auto;display:flex;flex-direction:column}
 #campaign .od-select[hidden]{display:none}
 #campaign .od-select .od-shead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
 #campaign .od-select .od-shead h2{margin:0;font-size:26px;letter-spacing:.04em;text-transform:uppercase}
@@ -76,11 +81,13 @@ export class StradaAdapter{
     let root=document.getElementById('campaign')
     if(!root){root=document.createElement('div');root.id='campaign';document.body.appendChild(root)}
     this.root=root
-    root.innerHTML='<div class="od-bar top"></div><div class="od-bar bottom"></div>'+
+    root.innerHTML='<div class="od-stage" hidden><canvas class="od-stage-back"></canvas><canvas class="od-stage-front"></canvas></div>'+
+      '<div class="od-bar top"></div><div class="od-bar bottom"></div>'+
       '<div class="od-select" hidden></div>'+
       '<div class="od-card" hidden></div><button class="od-skip" hidden>Skip</button>'+
       '<div class="od-sub" hidden></div><div class="od-hint" hidden></div>'+
       '<div class="od-badge" hidden>M2 framework</div><div class="od-debug" hidden></div>'
+    this.stageEl=root.querySelector('.od-stage')
     this.selectEl=root.querySelector('.od-select')
     this.bars=[...root.querySelectorAll('.od-bar')]
     this.cardEl=root.querySelector('.od-card')
@@ -149,6 +156,8 @@ export class StradaAdapter{
             '<button data-campaign-action="start-mission:'+m.id+'"'+(m.canStart?(m.state==='complete'?'':' class="primary"'):' disabled')+'>'+m.buttonLabel+'</button>'+
           '</div>').join('')+
         '</section>').join('')
+      this.selectEl.setAttribute('tabindex','0')
+      this.selectEl.setAttribute('aria-label','Mission list. Use arrow keys or Page Up and Page Down to scroll.')
       this.selectEl.hidden=false
       this.cardEl.hidden=true
     }else{
@@ -168,9 +177,10 @@ export class StradaAdapter{
       this.cardEl.innerHTML=''
     }
     if(subtitle){
-      this.subEl.innerHTML='<p class="od-speaker" style="color:'+(subtitle.colour||'#8a98a6')+'">'+(subtitle.speaker||'')+'</p>'+
+      const shown=subtitle.visibleText!=null?subtitle.visibleText:(subtitle.text||'')
+      this.subEl.innerHTML=(subtitle.speaker?'<p class="od-speaker" style="color:'+(subtitle.colour||'#8a98a6')+'">'+subtitle.speaker+'</p>':'')+
         (subtitle.action?'<p class="od-action">'+subtitle.action+'</p>':'')+
-        '<p class="od-text">'+(subtitle.text||'')+'</p>'+
+        '<p class="od-text">'+shown+'</p>'+
         (subtitle.prompt?'<p class="od-prompt">'+subtitle.prompt+'</p>':'')+
         (subtitle.choices?.length?'<div class="od-choices">'+subtitle.choices.map(c=>
           '<button data-campaign-choice="'+c.index+'">'+(c.index+1)+'. '+c.text+'</button>').join('')+'</div>':'')
@@ -194,6 +204,20 @@ export class StradaAdapter{
     }else this.hintEl.hidden=true
     this.badgeEl.hidden=phase==='story'&&!view.debugOpen
     this.badgeEl.textContent='L missions · F9 debug'
+  }
+  // Keyboard scroll for the mission list (select phase). Returns scrollTop.
+  scrollSelect(dir){
+    const el=this.selectEl
+    if(!el||el.hidden)return false
+    const page=Math.max(80,Math.round(el.clientHeight*0.8))
+    if(dir==='down')el.scrollTop+=90
+    else if(dir==='up')el.scrollTop-=90
+    else if(dir==='page-down')el.scrollTop+=page
+    else if(dir==='page-up')el.scrollTop-=page
+    else if(dir==='top')el.scrollTop=0
+    else if(dir==='bottom')el.scrollTop=el.scrollHeight
+    else return false
+    return el.scrollTop
   }
   showDevicePixel(){}
   destroy(){

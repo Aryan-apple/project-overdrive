@@ -24,7 +24,21 @@ export class CampaignInput{
       if(!e.repeat)fw.action(fw.phase==='select'?'close-select':'open-select')
       return
     }
+    if(fw.phase==='select'){
+      // Keyboard scroll of the mission list: arrows, page keys, Home and End.
+      const scrolls={ArrowDown:'down',ArrowUp:'up',PageDown:'page-down',PageUp:'page-up',Home:'top',End:'bottom'}
+      if(code in scrolls){
+        e.preventDefault();e.stopPropagation()
+        if(!e.repeat)fw.scrollSelect(scrolls[code])
+        return
+      }
+    }
     if(!fw.consumesKeys())return
+    if(fw.phase==='gameplay'&&fw.dialogue.state!=='closed'&&code==='KeyX'){
+      e.preventDefault();e.stopPropagation()
+      if(!e.repeat)fw.action('skip-talk')
+      return
+    }
     if(code==='Escape'&&fw.phase==='select'){
       e.preventDefault();e.stopPropagation()
       if(!e.repeat)fw.action('close-select')

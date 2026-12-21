@@ -15,6 +15,7 @@ import {Drive,TICK} from './drive.js'
 import {lineup,colours,paint} from './motor.js'
 import {clamp,tunnelShade,sections} from './route.js'
 import {CITY} from './maps/index.js'
+import {loadLondonPack} from './london-pack.js'
 import {Input} from './input.js'
 import {HUD} from './hud.js'
 import {Menu} from './menu.js'
@@ -89,6 +90,7 @@ export class Strada {
   async prepare(){
     const report=loaderProgress(loader,document.getElementById('loadMessage'),!!window.__stradaFiles)
     report(0,'Opening the route')
+    if(CITY){try{await loadLondonPack(new URL('london/v001/',document.baseURI).href)}catch(e){console.warn('London pack not loaded, grey-box city used',e)}}
     const game=this.game=new Renderer(canvas,v=>report(.54*v,v<.49?'Loading the landscape':'Preparing the road'))
     await Promise.all([game.prepare(this.prefs.quality,()=>{game.force=true;this.invalidate()}),this.trial.prepare(this.prefs.best,staging)])
     this.hud.chart.attach(game)

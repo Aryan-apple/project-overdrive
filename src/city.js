@@ -19,12 +19,37 @@
 import * as T from 'three'
 import {CHUNK,LENGTH,chunks as CHUNK_COUNT,chunkDelta,altitude,heading,roadPoint,random} from './route.js'
 import {districts,gaps,landmarks,skyline,TONES,TRIM_TONES} from './maps/london.js'
+import {packChunk,packSkyline,packBlocks} from './london-pack.js'
 
 const rgb=a=>[a[0]/255,a[1]/255,a[2]/255]
 const ROOF=rgb(TRIM_TONES.roof), CREAM=rgb(TRIM_TONES.cream), SHOP=rgb(TRIM_TONES.shop)
 const DOOR=rgb(TRIM_TONES.door), PARAPET=rgb(TRIM_TONES.parapet)
 const GLASS=rgb(TRIM_TONES.glassDark), GLOW=rgb(TRIM_TONES.glassLit)
 const GROUND=new T.Vector3(0,-1,0)
+
+// Real chunk geometry from the LDN1 pack: one merged geometry per material
+// family per LOD, already in world space (same four families as the grey-box).
+function packedGeometry(meshes){
+  let vc=0,ic=0
+  for(const m of meshes){vc+=m.vertexCount;ic+=m.indexCount}
+  const pos=new Float32Array(vc*3),nor=new Int8Array(vc*3),uv=new Float32Array(vc*2),tone=new Uint8Array(vc*3)
+  const idx=vc>65535?new Uint32Array(ic):new Uint16Array(ic)
+  let vo=0,io=0
+  for(const m of meshes){
+    pos.set(m.positions,vo*3);nor.set(m.normals,vo*3);uv.set(m.uvs,vo*2);tone.set(m.tones,vo*3)
+    for(let k=0;k<m.indexCount;k++)idx[io++]=m.indices[k]+vo
+    vo+=m.vertexCount
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.BufferAttribute(pos,3))
+  g.setAttribute('normal',new T.BufferAttribute(nor,3,true))
+  g.setAttribute('uv',new T.BufferAttribute(uv,2))
+  g.setAttribute('tone',new T.BufferAttribute(tone,3,true))
+  g.setIndex(new T.BufferAttribute(idx,1))
+  g.computeBoundingBox()
+  g.computeBoundingSphere()
+  return g
+}
 
 class Batch {
   constructor(){this.pos=[];this.nor=[];this.uv=[];this.tone=[];this.idx=[];this.count=0}
@@ -69,7 +94,11 @@ function gapAt(d0,d1,side){
   return null
 }
 // Placeholder block list for one chunk. Deterministic: seed = chunk index.
+// When the real London pack is active (src/london-pack.js) and holds records
+// for this chunk, those replace the generated placeholder blocks.
 export function chunkBlocks(i){
+  const real=packBlocks(i)
+  if(real)return real
   const c0=i*CHUNK, c1=Math.min(c0+CHUNK,LENGTH)
   const rng=random(0x51ed270b^i*0x9e3779b1)
   const out=[]
@@ -314,9 +343,11 @@ export class CityWorld {
     this.triangles=0
     this.drawables=0
     for(let i=0;i<CHUNK_COUNT;i++)this.chunks.push(this.buildChunk(i))
-    const sg=skylineMesh(this.mats)
+    const realSky=packSkyline()
+    const sg=realSky?packedGeometry(realSky):skylineMesh(this.mats)
     this.sky=new T.Mesh(sg,this.skyMat)
-    this.sky.name='City skyline'
+    this.sky.name='London real skyline'
+    if(!realSky)this.sky.name='City skyline'
     this.sky.layers.set(1)
     this.sky.userData.own=true
     this.sky.userData.family='skyline'
@@ -330,11 +361,29 @@ export class CityWorld {
     const mk=()=>[{masonry:new Batch(),trim:new Batch(),glass:new Batch(),glow:new Batch()},
                   {masonry:new Batch(),trim:new Batch(),glass:new Batch(),glow:new Batch()},
                   {masonry:new Batch()}]
+    const groups=[[], [], []]
+    const box=new T.Box3()
+    const real=packChunk(i)
+    if(real){
+      // Real assets: merged LDN1 chunk mesh per LOD per family.
+      for(let k=0;k<3;k++)for(const fam of real[k]||[]){
+        if(!fam.meshes.length)continue
+        const g=packedGeometry(fam.meshes)
+        const mesh=new T.Mesh(g,this.mats[fam.family])
+        mesh.name='London '+i+' LOD'+k+' '+fam.family
+        mesh.userData.own=true
+        mesh.userData.family=fam.family
+        mesh.visible=false
+        this.root.add(mesh)
+        groups[k].push(mesh)
+        if(k===0)box.union(g.boundingBox)
+        this.triangles+=g.index.count/3
+        this.drawables++
+      }
+    }else{
     const lod=mk()
     for(const b of chunkBlocks(i))addBlock(lod,b)
     for(const lm of landmarks)if(Math.floor(lm.d/CHUNK)===i)addLandmark(lod,lm)
-    const groups=[[], [], []]
-    const box=new T.Box3()
     for(let k=0;k<3;k++)for(const family in lod[k]){
       const g=lod[k][family].geometry()
       if(!g)continue
@@ -348,6 +397,7 @@ export class CityWorld {
       if(k===0)box.union(g.boundingBox)
       this.triangles+=g.index.count/3
       this.drawables++
+    }
     }
     if(box.isEmpty())box.setFromCenterAndSize(roadPoint((start+end)/2,0).setY(altitude((start+end)/2)+10),new T.Vector3(120,40,CHUNK))
     return {i,start,end,box,band:2,groups}

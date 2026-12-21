@@ -276,21 +276,41 @@ const final=/*glsl*/`
     c=mix(c,sunTint*1.26,volume);
     c+=sunTint*volume*.221;
     c+=sunTint*beams*(.425+exp(-d*3.35)*1.11);
+#ifdef LONDON_NIGHT
+    c+=vec3(1.,.865,.718)*(.093*aura.rgb+.052*glow)*(1.-.581*backlight)*1.34;
+#else
     c+=vec3(1.,.968,.932)*(.093*aura.rgb+.052*glow)*(1.-.581*backlight);
+#endif
     c+=vec3(1.,.046,.009)*(.482*lightRed+.347*hot);
     c+=vec3(.17,.18,.146)*hot*max(.0,c.r-.6);
     float y=lum(c);
     // Warm sky, neutral paint and a cool toe in the shadows.
     c=(c-.345)*1.087+.351;
     c+=vec3(.009,.011,.016)*(1.-smoothstep(.08,.51,y));
+#ifdef LONDON_NIGHT
+    c=mix(vec3(lum(c)),c,1.12);
+#else
     c=mix(vec3(lum(c)),c,.944+.062*dusk-.091*weatherRain);
+#endif
     c*=1.033-.479*vig;
     // Compress the bright shoulder after glare without tinting the red LEDs.
     float broad=lum(c);
     float excess=max(0.,broad-.746);
     float compressed=.311*excess/(.311+excess*.771);
     c*=1.-(excess-compressed)*.854/max(.001,broad);
+#ifdef LONDON_NIGHT
+    c+=.0073*(noise(gl_FragCoord.xy)-.5)*.72;
+    c=(c-.205)*1.22+.205;
+    c=max(c,vec3(0.));
+    float gradedLuma=lum(c);
+    c=mix(vec3(gradedLuma),c,1.12);
+    float shadowToe=1.-smoothstep(.06,.46,gradedLuma);
+    float warmShoulder=smoothstep(.27,.78,gradedLuma);
+    c+=vec3(-.009,.004,.024)*shadowToe;
+    c+=vec3(.024,.009,-.006)*warmShoulder;
+#else
     c+=.0073*(noise(gl_FragCoord.xy)-.5);
+#endif
     return c;
   }
   void main(){gl_FragColor=vec4(develop(uv0),1.);}
@@ -299,8 +319,8 @@ const final=/*glsl*/`
 function surface(){
   return new T.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false})
 }
-export class Optics{
-  constructor(target,u){
+export class Optics {
+  constructor(target,u,london=false){
     this.previous=surface()
     this.current=surface()
     this.localAir=surface()
@@ -329,8 +349,8 @@ export class Optics{
     this.camera=new T.OrthographicCamera(-1,1,1,-1,.1,10)
     const geometry=new T.BufferGeometry()
     geometry.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
-    this.passes=[applyAir+resolve,isolate,scatter,applyAir+final,airPass].map(glsl=>{
-      const mat=new T.ShaderMaterial({depthWrite:false,depthTest:false,uniforms:this.u,
+    this.passes=[applyAir+resolve,isolate,scatter,applyAir+final,airPass].map((glsl,index)=>{
+      const mat=new T.ShaderMaterial({depthWrite:false,depthTest:false,uniforms:this.u,defines:london&&index===3?{LONDON_NIGHT:1}:{},
         vertexShader:vert,fragmentShader:common+glsl})
       const pass=new T.Mesh(geometry,mat)
       pass.frustumCulled=false

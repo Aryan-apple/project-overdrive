@@ -75,6 +75,44 @@ const roadFrag=/*glsl*/`
 uniform sampler2D chip,weather,mirrorMap;
 uniform mat4 mirrorVP;
 uniform float damp,rain;
+#ifdef LONDON_ROAD
+uniform sampler2DShadow lampShadowAtlas;
+uniform mat4 lampShadowVP[4];
+uniform vec4 lampPositionRadius[8],lampColourPower[8];
+float londonLampShadow(int slot,vec3 w){
+  vec4 q=lampShadowVP[slot]*vec4(w,1.);
+  if(q.w<=0.)return 1.;
+  vec3 p=q.xyz/q.w*.5+.5;
+  if(any(lessThan(p,vec3(0.)))||any(greaterThan(p,vec3(1.))))return 1.;
+  vec2 tile=vec2(float(slot-2*(slot/2)),float(slot/2));
+  vec2 uv=clamp((tile+p.xy)*.5,tile*.5+vec2(.003),tile*.5+vec2(.497));
+  return texture(lampShadowAtlas,vec3(uv,p.z-.0018));
+}
+void londonStreetLights(vec3 w,vec3 n,out vec3 pools,out vec3 streaks){
+  pools=vec3(0.);streaks=vec3(0.);
+  vec2 tangent=normalize(playerDir.xz+vec2(1.e-5,0.));
+  vec2 side=vec2(-tangent.y,tangent.x);
+  for(int i=0;i<8;i++){
+    vec3 delta=w-lampPositionRadius[i].xyz;
+    float radius=max(1.,lampPositionRadius[i].w);
+    // Keep LampPoint at the real head height for the shadow view while using
+    // an elliptical falloff for the pool painted onto the lower street.
+    float dist=length(vec3(delta.x,delta.y*.28,delta.z));
+    float fall=pow(max(0.,1.-dist/radius),3.);
+    float facing=.34+.66*max(0.,dot(n,safeNorm(-delta)));
+    float shadowSlot=lampColourPower[i].w;
+    float sh=shadowSlot>.5?londonLampShadow(int(shadowSlot-.5),w):1.;
+    vec3 light=lampColourPower[i].rgb*fall*facing*sh;
+    pools+=light;
+    vec2 rel=w.xz-lampPositionRadius[i].xz;
+    float across=abs(dot(rel,side));
+    float toward=max(0.,-dot(rel,tangent));
+    float line=(.38*exp(-across*.85)+.09*exp(-across*.22))*
+      exp(-max(0.,toward-1.)*.13)*(1.-smoothstep(12.,20.,toward))*sqrt(fall);
+    streaks+=lampColourPower[i].rgb*line*sh;
+  }
+}
+#endif
 // Expanding capillary waves in the standing water, measured in metres.
 // Cells carry independent phases and move the epicentre on every stroke.
 vec2 rings(vec2 p,float t){
@@ -139,7 +177,11 @@ void main(){
   float pool=exp(-.094*sq(lane-2.42));
   amb+=max(paint,vec3(0.))*(.264+.511*lampPhase)*(.39+.61*pool);
   vec3 sunColor=keyLight*(.32+.41*max(0.,dot(norm,sun)));
+#ifdef LONDON_ROAD
+  vec3 base=mix(vec3(.105,.125,.16),vec3(.145,.12,.105),sideGutter);
+#else
   vec3 base=mix(vec3(.321,.317,.318),vec3(.373,.347,.309),sideGutter);
+#endif
   base+=large*.159+fine*.285;
   base*=1.-.091*wear-.19*moisture-.16*puddle;
   base-=top.a*.131;
@@ -196,6 +238,11 @@ void main(){
   float seal=1.-smoothstep(.006,.015,abs(x-4.106));
   base*=1.-.15*seal;
   float occlusion=1.-.44*smoothstep(3.96,4.588,lane)-.109*shoulder;
+#ifdef LONDON_ROAD
+  vec3 londonPools=vec3(0.),lampStreaks=vec3(0.);
+  londonStreetLights(P,norm,londonPools,lampStreaks);
+  amb+=londonPools*.2;
+#endif
   float ao;
   vec3 artificial=localLight(P,playerPos,playerDir,brakePower,max(inside,lampsOn),grain,lampOutput[0],ao);
   if(crashLight.w>0.){
@@ -233,13 +280,42 @@ void main(){
   float distortion=mix(.061,.007,puddle)*(.4+.6*(1.-smoothstep(6.,150.,dist)));
   vec2 ripples=(top.rb-.5)*.0035+(grit.rg-.5)*.0011;
   uvRefl+=(bump*distortion+ripples*puddle)*vec2(.694,1.278);
+#ifdef LONDON_ROAD
+  vec3 env=vec3(0.);
+  if(passId>.5){
+    // The reflected view sees ordinary pavement; avoid sampling its own target.
+    env=base;
+  }else{
+    env=textureLod(mirrorMap,clamp(uvRefl,.002,.998),lod).rgb;
+    float smear=.022+.055*puddle;
+    vec3 longReflection=env*.54;
+    longReflection+=textureLod(mirrorMap,clamp(uvRefl+vec2(0.,smear),.002,.998),lod+.25).rgb*.18;
+    longReflection+=textureLod(mirrorMap,clamp(uvRefl-vec2(0.,smear),.002,.998),lod+.25).rgb*.18;
+    longReflection+=textureLod(mirrorMap,clamp(uvRefl+vec2(0.,smear*1.8),.002,.998),lod+.5).rgb*.05;
+    longReflection+=textureLod(mirrorMap,clamp(uvRefl-vec2(0.,smear*1.8),.002,.998),lod+.5).rgb*.05;
+    env=mix(env,longReflection,.26+.5*puddle);
+  }
+#else
   vec3 env=textureLod(mirrorMap,clamp(uvRefl,.002,.998),lod).rgb;
+#endif
   float valid=smoothstep(0.,.04,min(min(uvRefl.x,uvRefl.y),min(1.-uvRefl.x,1.-uvRefl.y)));
   float reflectivity=(.033+fres*.316)*moisture+(.31+.36*fres)*puddle+.036*fres;
+#ifdef LONDON_ROAD
+  reflectivity=max(reflectivity,.18*moisture+.42*puddle);
+#endif
   reflectivity*=(1.-lines*.34)*smoothstep(0.,.135,damp);
+#ifdef LONDON_ROAD
+  reflectivity*=1.-step(.5,passId);
+#endif
   reflectivity*=valid*(1.-.61*shoulder)*(1.-smoothstep(75.,201.,dist));
   vec3 c=base*(amb+sunColor*shadow+artificial*.84)*occlusion;
+#ifdef LONDON_ROAD
+  c+=londonPools*(.10+.14*puddle);
+#endif
   c=mix(c,env,reflectivity);
+#ifdef LONDON_ROAD
+  if(passId<.5)c+=lampStreaks*(.04+.12*moisture+.22*puddle);
+#endif
   float spec=.107*pow(nH,53.)+moisture*.287*pow(nH,284.)+puddle*1.91*pow(nH,1441.);
   float quartz=smoothstep(.601,.891,rock.b+.204*grit.b-.163*wear);
   float sparkle=pow(nH,114.)*quartz*(1.-.86*puddle);
@@ -522,13 +598,13 @@ void main(){
   }
   gl_FragColor=vec4(aerial(c,P),1.);
 }`
-export function surfaceMaterials(u){
-  const mat=(code)=>new T.ShaderMaterial({defines:code===hardFrag?{RAIL:1}:code===streamFrag?{BROOK:1}:{},vertexShader:worldVertex,fragmentShader:common+varying+code,uniforms:u,side:code===signFrag?T.FrontSide:T.DoubleSide})
+export function surfaceMaterials(u,london=false){
+  const mat=(code,extra)=>new T.ShaderMaterial({defines:{...(code===hardFrag?{RAIL:1}:code===streamFrag?{BROOK:1}:{}),...extra},vertexShader:worldVertex,fragmentShader:common+varying+code,uniforms:u,side:code===signFrag?T.FrontSide:T.DoubleSide})
   // Set just the relief depth before the opaque rocks. Shade the bank
   // after rocks, bridge arches and vegetation have hidden the buried soil.
   // This pass is limited to complete, non-dissolving rows around the car.
   const bankDepth=mat('void main(){if(P.y<.3)discard;gl_FragColor=vec4(0.);}')
   bankDepth.name='Near bank depth'
   bankDepth.colorWrite=false
-  return {stream:mat(streamFrag),road:mat(glint+roadFrag),hill:mat(groundFrag),hard:mat(hardFrag),sign:mat(signFrag),bankDepth}
+  return {stream:mat(streamFrag),road:mat(glint+roadFrag,london?{LONDON_ROAD:1}:undefined),hill:mat(groundFrag),hard:mat(hardFrag),sign:mat(signFrag),bankDepth}
 }

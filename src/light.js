@@ -345,9 +345,9 @@ vec3 lake(vec3 d,vec3 camera){
   return c;
 }
 `
-export function makeSky(u){
+export function makeSky(u,london=false){
   const mesh=new T.Mesh(new T.BoxGeometry(2,2,2),new T.ShaderMaterial({
-    uniforms:u, vertexShader:`
+    uniforms:u, defines:london?{LONDON_NIGHT:1}:{}, vertexShader:`
       varying vec3 vDir;
       void main(){
         vDir=position;

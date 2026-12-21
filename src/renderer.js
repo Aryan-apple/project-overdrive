@@ -156,14 +156,14 @@ export class Renderer {
     this.rig=new LightRig(maps)
     this.u=this.rig.u
     this.soil=new SoilView(this.u)
-    this.sky=makeSky(this.u)
+    this.sky=makeSky(this.u,CITY)
     this.scene.add(this.sky)
     this.trails=new ContactTrails(this.scene,this.u)
     this.leaves=new Leaves(this.scene,this.u)
     this.precipitation=new Rainfall(this.scene,this.u)
     this.crashes=new CrashFX(this.scene,this.u)
     this.u.crashLight={value:this.crashes.heat}
-    this.materials=surfaceMaterials(this.u)
+    this.materials=surfaceMaterials(this.u,CITY)
     if(CITY){
       // London grey-box: only the cockpit and lamp glass load. Valley sites,
       // vegetation, water, tunnels, villages and their workers stay off.
@@ -418,7 +418,7 @@ export class Renderer {
   }
   setupPost(){
     this.mainTarget=target(1,1,true)
-    this.optics=new Optics(this.mainTarget,this.u)
+    this.optics=new Optics(this.mainTarget,this.u,CITY)
     this.motion=true
   }
   updateCar(s,shutter=false){

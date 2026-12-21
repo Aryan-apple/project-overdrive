@@ -1,0 +1,99 @@
+# Public repository licence record
+
+Checked on 2026-12-21 for the `public` branch. This file lists the third-party
+items in the public tree, and the items left out on purpose.
+
+Rule used: publish a file only when its licence allows redistribution in a
+public repository, and only when its credit line and licence notice stay with
+it. When in doubt, leave the file out and write it here.
+
+The public tree combines:
+
+- the docs repository (`master`): the five canon design documents and the 40
+  Markdown pipeline docs in `docs/pipeline/`;
+- the browser game repository (branch `overdrive`, commit `2f4421c`):
+  `game/src/`, `game/tests/`, `game/public/` (shareable assets),
+  `game/server/`, and the root project files needed to run it.
+
+## 1. Licence of our own work
+
+| Item | Licence | Notice |
+| --- | --- | --- |
+| Project Overdrive code, menu, docs and original assets | MIT | [LICENCE](LICENCE) at the repository root |
+| STRADA-derived code and assets in `game/` | MIT, © 2026 Leonxlnx and Strada contributors | [game/LICENSE](game/LICENSE) (STRADA MIT notice, kept unchanged) |
+
+## 2. Third-party items published (YES)
+
+| Item | Where in the public tree | Licence | Credit line and notice | Published | Why |
+| --- | --- | --- | --- | --- | --- |
+| STRADA engine, vehicle models, world data and surface maps | `game/src/`, `game/public/models/`, `game/public/surface/` | MIT, © 2026 Leonxlnx and Strada contributors | "Vehicle models, cockpits, props and world assets from Strada by Leonxlnx and Strada contributors (github.com/Leonxlnx/Strada, commit 49c6e86), MIT licence." Notice: `game/LICENSE`. | YES | MIT allows redistribution with the copyright notice and licence text. Project Overdrive changes are also MIT. |
+| Three.js 0.180.0 | `game/package.json`, `game/package-lock.json`, `game/THREE-LICENSE.txt` | MIT, © 2010-2025 three.js authors | Notice in `game/THREE-LICENSE.txt`. | YES | Installed from npm by `npm install`; no library code is vendored in this tree. Notice is kept. |
+| qrcode-generator 2.0.4 | `game/package.json`, `game/package-lock.json`, `game/QR-LICENSE.txt` | MIT, © 2009 Kazuhiko Arase | Notice in `game/QR-LICENSE.txt`. | YES | Installed from npm by `npm install`; no library code is vendored in this tree. Notice is kept. |
+| Inter font (Regular 400, SemiBold 600) | `game/public/fonts/Inter-Regular.woff2`, `game/public/fonts/Inter-SemiBold.woff2`, `game/public/fonts/INTER-LICENSE.txt` | SIL Open Font License 1.1, © 2016 The Inter Project Authors | Licence text in `game/public/fonts/INTER-LICENSE.txt`. Source: https://github.com/rsms/inter | YES | OFL 1.1 allows redistribution and embedding. Licence text is kept next to the fonts. |
+| "Hypnothis" — Kevin MacLeod | `game/public/sound/Afterglow.mp3` (file name kept from STRADA) | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | Required credit line in section 4 below. Also in `game/CREDITS.md` and `README.md`. | YES | CC BY 4.0 allows redistribution with attribution. The credit line is kept. |
+| "Water Prelude" — Kevin MacLeod | `game/public/sound/Highline.mp3` (file name kept from STRADA) | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | Required credit line in section 4 below. Also in `game/CREDITS.md` and `README.md`. | YES | CC BY 4.0 allows redistribution with attribution. The credit line is kept. |
+| Project Overdrive London pack v001 | `game/public/london/v001/` (`london-chunks.bin`, `london-kit.bin`, `london-skyline.bin`, `manifest.json`, `textures/`) | Original PROJECT OVERDRIVE work | No third-party credit needed. `manifest.json` states: "All slice v001-v003 assets are original PROJECT OVERDRIVE work. No external files, no duty." | YES | Original work. |
+| Project Overdrive loading plates | `game/public/plates/1.webp` to `9.webp` | Original PROJECT OVERDRIVE work | No third-party credit needed. Recorded in `game/CREDITS.md`. | YES | Original renders; replaced the earlier plates in game commit `cd3d8ac`. |
+| Project Overdrive code and docs | Everything else in this tree | MIT | [LICENCE](LICENCE) | YES | Our own work. |
+
+Development dependencies (`vite`, `playwright`, `linkedom` and others) appear
+only in `game/package.json` and `game/package-lock.json`. No files from them are
+in this tree. Their own licences apply when `npm install` fetches them.
+
+## 3. Items NOT published (NO)
+
+| Item | Licence or terms | Published | Why |
+| --- | --- | --- | --- |
+| AccuCities Textured Sample (Fab download, used in the Unreal project) | Fab / AccuCities terms. The licence text is not in the game tree, and the earlier licence check did not finish (no `OVERDRIVE_ACCUCITIES.md` was written). | NO | It came from a signed-in Fab download. Redistribution in a public repository is not proven. It is not in the browser game. The Unreal project is frozen and excluded. |
+| Mixamo-sourced rig and animation: `elias.glb` (3,269,464 B) and `elias_animations.glb` (7,618,436 B) from `game/src/campaign/data/characters/` | Adobe Mixamo terms; not cleared for redistribution of the source rig and animation files. | NO | Removed from the public export. The folder stays with its `README.md` only. The stand-in figures are used when no model file is present. |
+| `game/src/campaign/characters.js` bone map (`mixamorig:` names) | Our own retargeting code; no Mixamo file, mesh or clip inside. | YES (code only) | The code file is our own MIT work. It contains no rig or animation data. |
+| Unreal project `PROJECT_OVERDRIVE` (Content, Maps/London, AccuCities maps, Strada Unreal content, Source, Binaries) | Mixed; includes third-party and AccuCities material; frozen. | NO | Not part of the browser game. Not licence-cleared for publication. |
+| STRADA brand marks and reference image: `game/brand/`, `game/media/Strada.png` | Marked **to check** in `game/CREDITS.md`; the source game's brand and names need renaming or clearance. | NO | In doubt, so left out. |
+| `game/art/` (Blender scenes and generators, about 54 MB) | Marked **to check** in `game/CREDITS.md`. | NO | Left out. Not needed to run or build the game from the included assets. |
+| `game/tools/` (capture and check scripts, 85 files) | Marked **to check** in `game/CREDITS.md`; one script contains a local-only path. | NO | Excluded by the brief. `npm run dev`, `npm test` and `npm run build` do not use `tools/`. |
+| `game/FILMS.md` and `game/README.md` (the upstream STRADA readme) | Docs for the upstream STRADA project and film workflow. | NO | They link excluded folders, film music not in the game, and the upstream hosted site. The public `README.md` replaces them. |
+| Uncommitted working-tree changes in the game repository (chat 13 / chat 10 work in progress: modified `src/city.js`, `src/light.js`, `src/london-surface.js`, `src/main.js`, `src/optics.js`, `src/renderer.js`, `src/surface.js`; untracked `public/london/v005/`, `src/london-shops.js`, `tools/strada/import-london-v005.mjs`) | Not reviewed; not committed to game HEAD. | NO | The export uses committed game HEAD `2f4421c` only, so the snapshot is coherent and testable. |
+| Docs repo internal records: `AGENTS.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `MEMORY.md`, `MEMORY_SYSTEM.md`, `TASK_SYSTEM.md`, `SECURITY.md`, `ART_DIRECTION.md`, `UI_DIRECTION.md`, `docs/COMPLETED.md`, `docs/tasks/`, `docs/decisions/`, `docs/knowledge/` (including the licence record), `docs/research/`, `docs/blender/` | Internal studio records. | NO | Not requested for the public tree; they hold working notes, task records and internal process. |
+| Docs repo `assets/`, `src/` (Roblox Luau), `tools/`, `scratch/`, `.cloud-attachments/`, `.freebuff/`, temporary logs and images | Mixed third-party assets and internal build files (Renderpeople, Quaternius, Kenney, Fab, Poly Haven, vinish, and others). | NO | Large binaries and third-party library downloads; not licence-cleared as a set and not part of the browser game. The Unreal and Roblox work stays private and frozen. |
+| `docs/pipeline/` non-Markdown content: 41 JSON manifests and data files (for example `london_*_placement.json`, `strada_*_manifest.json`, `real_london_assets_manifest.json`), plus the `_backup/` and `char_test_shots/` folders | Internal build and placement data. | NO | Not docs. Some refer to local paths or third-party assets. Only the 40 Markdown pipeline docs are published. |
+| Everything marked **to check** in `game/CREDITS.md` | Unknown or unverified. | NO | In doubt, left out. |
+
+## 4. Required credit lines
+
+Copy these lines as they are where the music is used:
+
+```text
+"Hypnothis" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+```
+
+```text
+"Water Prelude" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+```
+
+## 5. Checks on the public tree
+
+- Built from documented sources only: docs repo `master` (canon docs, sanitized
+  pipeline Markdown) and game repo `overdrive` HEAD `2f4421c`.
+- 19 pipeline docs had local drive paths replaced by repo-relative paths. The
+  canon docs needed no change.
+- Scan for secrets, private key blocks, access tokens and API keys: 0 hits.
+- Scan for email addresses: 0 hits.
+- Scan for Windows user-folder paths and local drive-letter paths: 0 hits after
+  sanitizing.
+- No `node_modules/`, `dist/`, `tools/`, review screenshots or working-repo
+  `.git` history are in the tree.
+
+## 6. Limits
+
+- This check reads the project licence records (`docs/knowledge/assets/licences.md`,
+  `game/CREDITS.md`, the London pack `manifest.json`) and the local tree. It did
+  not re-audit the binary contents of the STRADA, OFL and CC BY files.
+- The AccuCities licence verdict from the earlier job is not in the workspace.
+  Until a licence text proves that redistribution is allowed, treat AccuCities
+  as NOT publishable.
+- Third-party names and links in the design and pipeline docs are references
+  and credit lines only. Their assets are not in this tree.

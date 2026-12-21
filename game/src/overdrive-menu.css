@@ -1,0 +1,663 @@
+/* Project Overdrive — quiet film menu aesthetic.
+   Palette from docs/pipeline/OVERDRIVE_ART_BIBLE.md:
+   Half Light oxblood #5A1F25, cream #EFE6D2, wet-road charcoal ink.
+   Font: Inter (SIL OFL 1.1), weights 400 and 600 only, no italic.
+   In-game #hud styles in style.css remain untouched. */
+
+@font-face{
+  font-family:'Inter';
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url('/fonts/Inter-Regular.woff2') format('woff2');
+}
+@font-face{
+  font-family:'Inter';
+  font-style:normal;
+  font-weight:600;
+  font-display:swap;
+  src:url('/fonts/Inter-SemiBold.woff2') format('woff2');
+}
+
+:root{
+  --od-oxblood:#5A1F25;
+  --od-oxblood-hi:#702830;
+  --od-oxblood-soft:rgba(90,31,37,.32);
+  --od-cream:#EFE6D2;
+  --od-cream-muted:rgba(239,230,210,.68);
+  --od-cream-dim:rgba(239,230,210,.46);
+  --od-line:rgba(239,230,210,.14);
+  --od-line-strong:rgba(239,230,210,.28);
+  --od-ink:#0C0D10;
+  --od-font:'Inter','Segoe UI',system-ui,sans-serif;
+}
+
+/* Shared Project Overdrive wordmark */
+.brand{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:.48em;
+  color:var(--od-cream);
+  font-family:var(--od-font);
+}
+.brandMark{
+  font-family:var(--od-font);
+  font-weight:600;
+  letter-spacing:.26em;
+  line-height:1;
+  text-transform:uppercase;
+  color:var(--od-cream);
+}
+.brandRule{
+  display:block;
+  width:28px;
+  height:2px;
+  background:var(--od-oxblood);
+}
+
+/* Loading screen */
+#load{
+  font-family:var(--od-font);
+  background:var(--od-ink);
+}
+#plates{
+  background:var(--od-ink);
+}
+#plates:after{
+  background:
+    linear-gradient(180deg,rgba(8,9,12,.58) 0%,rgba(8,9,12,.08) 32%,rgba(8,9,12,.14) 64%,rgba(8,9,12,.84) 100%),
+    linear-gradient(90deg,rgba(8,9,12,.68) 0%,rgba(8,9,12,.18) 46%,transparent 72%);
+}
+#load .brand{
+  width:auto;
+}
+#load .brandMark{
+  font-size:clamp(22px,min(2.6vw,4.2vh),44px);
+}
+#load .brandRule{
+  width:36px;
+  height:2px;
+  background:var(--od-oxblood);
+}
+#load .routeName{
+  font-family:var(--od-font);
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  font-size:clamp(11px,min(.85vw,1.4vh),15px);
+  font-weight:400;
+  margin:.75em 0 0;
+  color:var(--od-cream-muted);
+}
+#plateName{
+  font-weight:600;
+  color:var(--od-cream);
+  font-size:clamp(14px,min(1.15vw,2vh),22px);
+}
+#platePlace{
+  color:var(--od-cream-muted);
+  font-size:clamp(12px,min(.92vw,1.6vh),16px);
+}
+#loadMessage{
+  color:var(--od-cream);
+  font-weight:400;
+}
+.loadNumber{
+  color:var(--od-cream-muted);
+  font-weight:600;
+}
+#bar{
+  height:2px;
+  background:var(--od-line);
+}
+#bar:after{
+  background:linear-gradient(90deg,var(--od-oxblood),var(--od-cream));
+}
+.boarding{
+  color:var(--od-cream-muted);
+  font-weight:400;
+}
+.boarding kbd{
+  font-family:var(--od-font);
+  font-weight:600;
+  color:var(--od-cream);
+  border-color:var(--od-line-strong);
+  background:rgba(12,13,16,.55);
+  border-radius:4px;
+}
+#load.error #loadMessage{
+  color:var(--od-cream);
+}
+
+/* Base overlay skin for ALL menu pages (drop arcade yellow & skew) */
+#overlay{
+  --gold:var(--od-cream);
+  --amber:var(--od-oxblood);
+  font-family:var(--od-font);
+  color:var(--od-cream);
+  background:none;
+}
+#overlay kbd{
+  font-family:var(--od-font);
+  font-weight:600;
+  color:var(--od-cream);
+  border:1px solid var(--od-line-strong);
+  background:rgba(12,13,16,.68);
+  border-radius:4px;
+}
+#overlay button:focus-visible{
+  outline:2px solid var(--od-cream);
+  outline-offset:2px;
+}
+#overlay:not(.photo):not(.title):before{
+  left:0;
+  width:min(calc(var(--panel) + 18vw),68vw);
+  transform:none;
+  clip-path:none;
+  border:0;
+  background:linear-gradient(90deg,rgba(10,11,14,.94) 0%,rgba(11,12,15,.86) 56%,rgba(11,12,15,.46) 82%,transparent 100%);
+}
+#overlay:is(.pause,.settings.wide,.controls,.lobby,.duoFinish,.exitPair):not(.photo):before{
+  background:linear-gradient(90deg,rgba(10,11,14,.95) 0%,rgba(11,12,15,.88) calc(100% - 22vw),rgba(11,12,15,.44) calc(100% - 12vw),transparent 100%);
+}
+#overlay:after{
+  background:
+    linear-gradient(180deg,rgba(9,10,13,.46) 0%,transparent 18%,transparent 78%,rgba(9,10,13,.72) 100%);
+}
+#overlay .panel{
+  font-family:var(--od-font);
+}
+#overlay .panel .brand{
+  margin-bottom:clamp(18px,3.6vh,42px);
+}
+#overlay .panel .brandMark{
+  font-size:clamp(13px,min(1vw,1.8vh),18px);
+}
+#overlay .panel h1,
+#overlay:is(.pause,.settings,.controls,.lobby,.duoFinish,.exitPair) .panel h1{
+  font-family:var(--od-font);
+  font-weight:600;
+  letter-spacing:-.02em;
+  text-transform:none;
+  transform:none;
+  color:var(--od-cream);
+  font-size:clamp(28px,min(3.8vh,2.9vw),52px);
+  line-height:1.05;
+}
+#overlay .panel .row,
+#overlay:is(.pause,.settings,.controls,.lobby,.duoFinish,.exitPair) .panel .row{
+  font-family:var(--od-font);
+  font-weight:400;
+  color:rgba(239,230,210,.84);
+  letter-spacing:.005em;
+  border-left:2px solid transparent;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+#overlay .row:before{
+  background:var(--od-line);
+}
+#overlay .row:after{
+  border-left:2px solid var(--od-oxblood);
+  background:linear-gradient(90deg,var(--od-oxblood-soft),rgba(90,31,37,.08) 64%,transparent 100%);
+}
+#overlay .row.selected,
+#overlay .row:focus-visible{
+  color:var(--od-cream);
+  font-weight:600;
+}
+#overlay .row.selected>svg,
+#overlay .row.selected>.ordinal,
+#overlay .row:focus-visible>svg{
+  color:var(--od-cream);
+}
+#overlay:is(.pause,.settings,.controls,.lobby,.duoFinish,.exitPair) .row:is(.selected,:focus-visible){
+  border-left-color:var(--od-oxblood);
+  background:linear-gradient(90deg,rgba(90,31,37,.44),rgba(90,31,37,.14) 72%,transparent 100%);
+  color:var(--od-cream);
+}
+#overlay:is(.pause,.settings,.lobby,.duoFinish,.exitPair) .row.selected>svg{
+  color:var(--od-cream);
+}
+#overlay:is(.pause,.lobby,.duoFinish,.exitPair) .row.selected{
+  background:var(--od-oxblood);
+  border-left-color:var(--od-cream);
+  color:var(--od-cream);
+  font-weight:600;
+}
+#overlay:is(.pause,.lobby,.duoFinish,.exitPair) .row.selected :is(svg,.end){
+  color:var(--od-cream);
+}
+#overlay .row>svg,
+#overlay .row>.ordinal{
+  color:var(--od-cream-muted);
+}
+#overlay .wide .row .end,
+#overlay .row>.end{
+  color:var(--od-cream-muted);
+}
+#overlay .breadcrumb{
+  font-family:var(--od-font);
+  font-size:clamp(12px,.88vw,14px);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--od-cream);
+  text-shadow:0 1px 8px rgba(0,0,0,.7);
+  gap:1em;
+}
+#overlay .breadcrumb i{
+  background:var(--od-line-strong);
+}
+#overlay .breadcrumb .dim{
+  color:var(--od-cream-muted);
+}
+#overlay .kicker{
+  color:var(--od-cream-muted);
+  font-weight:600;
+  letter-spacing:.18em;
+}
+#overlay .subhead{
+  color:var(--od-cream);
+  font-weight:600;
+}
+#overlay .detail{
+  color:var(--od-cream-muted);
+}
+#overlay .dataRows>div{
+  border-bottom-color:var(--od-line);
+}
+#overlay .dataRows span{
+  color:var(--od-cream-muted);
+}
+#overlay .dataRows b{
+  color:var(--od-cream);
+  font-weight:600;
+}
+#overlay .hints{
+  font-family:var(--od-font);
+  font-size:clamp(11px,.8vw,13px);
+  letter-spacing:.05em;
+  color:var(--od-cream-muted);
+  font-weight:400;
+  text-shadow:0 1px 6px rgba(0,0,0,.75);
+}
+#overlay .hints button:hover{
+  color:var(--od-cream);
+}
+#overlay.settings .settingTabs{
+  border-bottom-color:var(--od-line);
+}
+#overlay.settings .settingTabs button{
+  color:var(--od-cream-muted);
+  font-weight:400;
+}
+#overlay.settings .settingTabs button[aria-pressed=true]{
+  color:var(--od-cream);
+  font-weight:600;
+}
+#overlay.settings .settingTabs button[aria-pressed=true]:after{
+  height:2px;
+  background:var(--od-oxblood);
+}
+#overlay.settings .row .end.options{
+  color:var(--od-cream);
+}
+#overlay.settings .row .options b{
+  font-weight:600;
+}
+#overlay.settings .switch{
+  background:rgba(239,230,210,.12);
+  box-shadow:inset 0 0 0 1px var(--od-line-strong);
+}
+#overlay.settings .row[aria-checked=true] .switch{
+  background:var(--od-oxblood);
+  box-shadow:inset 0 0 0 1px rgba(239,230,210,.45);
+}
+#overlay.settings .row[aria-checked=true] .switch:before{
+  background:var(--od-cream);
+}
+#overlay.settings .soundLevel input{
+  background:linear-gradient(90deg,var(--od-oxblood) var(--volume),var(--od-line-strong) var(--volume)) center/100% 3px no-repeat;
+}
+#overlay.settings .soundLevel output{
+  color:var(--od-cream);
+}
+#overlay.settings .optionHelp{
+  color:var(--od-cream-muted);
+}
+#overlay .places .playerRow,
+#overlay .raceResult,
+#overlay .lapChart .record,
+#overlay .recordNote,
+#overlay .pairCode,
+#overlay #expiry,
+#overlay .driveMessage,
+#overlay.lobby .row.entry:not(.selected),
+#overlay.lobby .row .end{
+  color:var(--od-cream);
+}
+#overlay .swatch{
+  transform:none;
+  border-radius:3px;
+  border-color:var(--od-line-strong);
+}
+#overlay .swatch.on{
+  outline-color:var(--od-cream);
+}
+
+/* =====================================================================
+   Main Menu (title page) — quiet, asymmetric, wet-road film composition
+   ===================================================================== */
+@keyframes odRise{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+#overlay.title{
+  --edge:clamp(24px,4.4vw,76px);
+  --bottom:clamp(20px,4.2vh,44px);
+}
+#overlay.title:not(.photo):before{
+  content:none;
+  display:none;
+}
+#overlay.title .odScrim{
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(9,10,13,.90) 0%,rgba(10,11,14,.74) 28%,rgba(10,11,14,.26) 54%,rgba(10,11,14,.03) 76%),
+    linear-gradient(180deg,rgba(9,10,13,.50) 0%,transparent 22%,transparent 74%,rgba(9,10,13,.72) 100%);
+}
+#overlay.title .odTitle{
+  position:relative;
+  width:calc(clamp(290px,26vw,392px) + var(--edge));
+  max-width:92vw;
+  height:100%;
+  padding:calc(clamp(28px,6.2vh,64px) + env(safe-area-inset-top,0px)) 0 calc(var(--bottom) + env(safe-area-inset-bottom,0px)) var(--edge);
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:0;
+  box-sizing:border-box;
+  animation:odRise .24s cubic-bezier(.23,1,.32,1) both;
+}
+
+/* Wordmark */
+.odBrand{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:12px;
+  margin-bottom:clamp(24px,4.4vh,44px);
+}
+.odWordmark{
+  font-family:var(--od-font);
+  font-size:clamp(26px,min(2.6vw,4.4vh),40px);
+  font-weight:600;
+  letter-spacing:.22em;
+  line-height:1;
+  color:var(--od-cream);
+  text-transform:uppercase;
+}
+.odRule{
+  display:block;
+  width:36px;
+  height:2px;
+  background:var(--od-oxblood);
+}
+.odSub{
+  margin:0;
+  font-size:12px;
+  font-weight:400;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--od-cream-muted);
+}
+
+/* Location selector */
+.odMapGroup{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-bottom:clamp(18px,3vh,28px);
+}
+.odKicker{
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--od-cream-dim);
+}
+.odMapSwitch{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4px;
+  padding:4px;
+  border-radius:10px;
+  background:rgba(12,13,16,.72);
+  border:1px solid var(--od-line);
+}
+.odMapBtn{
+  min-height:40px;
+  padding:0 12px;
+  border-radius:7px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  font-family:var(--od-font);
+  font-size:13px;
+  font-weight:400;
+  letter-spacing:.02em;
+  color:var(--od-cream-muted);
+  border:1px solid transparent;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+.odMapBtn:hover{
+  color:var(--od-cream);
+  background:rgba(239,230,210,.06);
+}
+.odDot{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  border:1px solid var(--od-cream-dim);
+  background:transparent;
+  flex-shrink:0;
+}
+.odMapBtn[aria-pressed=true]{
+  background:var(--od-oxblood);
+  border-color:rgba(239,230,210,.28);
+  color:var(--od-cream);
+  font-weight:600;
+}
+.odMapBtn[aria-pressed=true] .odDot{
+  background:var(--od-cream);
+  border-color:var(--od-cream);
+}
+
+/* Main navigation list */
+#overlay.title .odNav{
+  margin-top:0;
+  padding:0;
+  max-height:none;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  overflow:visible;
+}
+#overlay.title .odNav .row{
+  width:100%;
+  min-height:clamp(42px,5.2vh,52px);
+  padding:0 16px;
+  border-radius:8px;
+  font-size:clamp(14px,min(1.02vw,1.95vh),16px);
+  font-weight:400;
+  letter-spacing:.015em;
+  color:rgba(239,230,210,.82);
+  border:1px solid transparent;
+  gap:12px;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+#overlay.title .odNav .row:before,
+#overlay.title .odNav .row:after{
+  display:none;
+}
+#overlay.title .odNav .row:not(.odPrimary){
+  border-bottom:1px solid rgba(239,230,210,.08);
+  border-radius:0;
+}
+#overlay.title .odNav .row:not(.odPrimary):last-child{
+  border-bottom-color:transparent;
+}
+#overlay.title .odNav .row>svg{
+  width:17px;
+  height:17px;
+  color:var(--od-cream-dim);
+}
+#overlay.title .odNav .row.selected,
+#overlay.title .odNav .row:focus-visible{
+  color:var(--od-cream);
+  font-weight:600;
+  background:rgba(239,230,210,.07);
+  border-left:2px solid var(--od-oxblood);
+  padding-left:14px;
+}
+#overlay.title .odNav .row.selected>svg,
+#overlay.title .odNav .row:focus-visible>svg{
+  color:var(--od-cream);
+}
+
+/* Primary Drive button */
+#overlay.title .odNav .row.odPrimary{
+  margin-bottom:10px;
+  min-height:50px;
+  border-radius:10px;
+  background:var(--od-oxblood);
+  border:1px solid rgba(239,230,210,.22);
+  color:var(--od-cream);
+  font-weight:600;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  font-size:13px;
+}
+#overlay.title .odNav .row.odPrimary>svg{
+  color:var(--od-cream);
+}
+#overlay.title .odNav .row.odPrimary:hover,
+#overlay.title .odNav .row.odPrimary.selected,
+#overlay.title .odNav .row.odPrimary:focus-visible{
+  background:var(--od-oxblood-hi);
+  border-color:rgba(239,230,210,.45);
+  border-left:1px solid rgba(239,230,210,.45);
+  padding-left:16px;
+}
+
+/* Footer: short button back to original STRADA */
+.odFoot{
+  margin-top:auto;
+  padding-top:20px;
+  display:flex;
+  align-items:center;
+}
+.odOriginal{
+  min-height:36px;
+  padding:0 12px;
+  border-radius:8px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-family:var(--od-font);
+  font-size:12px;
+  font-weight:400;
+  letter-spacing:.04em;
+  color:var(--od-cream-muted);
+  border:1px solid var(--od-line);
+  background:rgba(12,13,16,.58);
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+.odOriginal svg{
+  width:14px;
+  height:14px;
+  color:var(--od-cream-dim);
+}
+.odOriginal:hover,
+.odOriginal:focus-visible{
+  color:var(--od-cream);
+  border-color:rgba(239,230,210,.36);
+  background:rgba(90,31,37,.32);
+}
+.odOriginal:hover svg,
+.odOriginal:focus-visible svg{
+  color:var(--od-cream);
+}
+
+/* Top-right vehicle & location line */
+#overlay.title .odMeta{
+  top:calc(clamp(28px,6.2vh,64px) + env(safe-area-inset-top,0px));
+  right:var(--edge);
+}
+
+/* Bottom-right keyboard hints */
+#overlay.title .odHints{
+  gap:18px;
+  right:var(--edge);
+  bottom:calc(var(--bottom) + env(safe-area-inset-bottom,0px));
+}
+#overlay.title .odHints kbd{
+  font-size:11px;
+  min-width:22px;
+  height:22px;
+  padding:0 6px;
+}
+
+/* Responsive layout */
+@media(max-width:720px){
+  #overlay.title .odScrim{
+    background:
+      linear-gradient(180deg,rgba(9,10,13,.86) 0%,rgba(10,11,14,.58) 38%,rgba(10,11,14,.86) 72%,rgba(9,10,13,.96) 100%);
+  }
+  #overlay.title .odTitle{
+    width:auto;
+    max-width:none;
+    padding:calc(24px + env(safe-area-inset-top,0px)) var(--edge) calc(20px + env(safe-area-inset-bottom,0px));
+    box-sizing:border-box;
+  }
+  #overlay.title .odBrand{
+    margin-bottom:20px;
+  }
+  #overlay.title .odMeta,
+  #overlay.title .odHints{
+    display:none;
+  }
+}
+
+@media(max-height:540px){
+  #overlay.title .odBrand{
+    margin-bottom:14px;
+    gap:6px;
+  }
+  #overlay.title .odWordmark{
+    font-size:22px;
+  }
+  #overlay.title .odMapGroup{
+    margin-bottom:12px;
+  }
+  #overlay.title .odNav .row{
+    min-height:34px;
+  }
+  #overlay.title .odNav .row.odPrimary{
+    min-height:40px;
+    margin-bottom:4px;
+  }
+  .odFoot{
+    padding-top:10px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  #overlay.title .odTitle{
+    animation:none;
+  }
+}

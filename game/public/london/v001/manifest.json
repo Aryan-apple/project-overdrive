@@ -1,0 +1,9071 @@
+{
+ "pack": "london-slice-v001",
+ "version": 1,
+ "date": "2026-12-21",
+ "commit": "74e91e24d28bdeda1822a0367b59c380a2c85590",
+ "game": "PROJECT OVERDRIVE web (STRADA) London map pack ?map=london",
+ "licence": {
+  "summary": "All slice v001-v003 assets are original PROJECT OVERDRIVE work. No external files, no duty.",
+  "rows": "PROJECT-OVERDRIVE-ORIGINAL"
+ },
+ "slice": {
+  "from": 0,
+  "to": 1100,
+  "chunksWithRealAssets": [
+   0,
+   14
+  ],
+  "note": "Chunk 14 holds only the Elizabeth Tower at d 1140 m. Chunks 15-41 stay grey-box until the next batch."
+ },
+ "files": {
+  "kit": "london-kit.bin",
+  "chunks": "london-chunks.bin",
+  "skyline": "london-skyline.bin"
+ },
+ "families": [
+  "masonry",
+  "trim",
+  "glass",
+  "glow"
+ ],
+ "lods": {
+  "lod0": "< 120 m",
+  "lod1": "120-350 m",
+  "lod2": "350-900 m",
+  "skyline": "> 900 m"
+ },
+ "materials": {
+  "M_Tone_DarkBrick": {
+   "family": "masonry",
+   "toneId": 0,
+   "colour": [
+    94,
+    71,
+    62
+   ],
+   "spec": 0.07,
+   "texture": "masonry",
+   "cell": 0,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "terrace_block_v001.glb",
+    "terrace_block_v001_lod1.glb"
+   ]
+  },
+  "M_Tone_StockBrick": {
+   "family": "masonry",
+   "toneId": 1,
+   "colour": [
+    139,
+    112,
+    88
+   ],
+   "spec": 0.07,
+   "texture": "masonry",
+   "cell": 1,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "terrace_block_v001.glb",
+    "terrace_block_v001_lod1.glb"
+   ]
+  },
+  "M_Tone_Render": {
+   "family": "masonry",
+   "toneId": 2,
+   "colour": [
+    204,
+    196,
+    180
+   ],
+   "spec": 0.07,
+   "texture": "masonry",
+   "cell": 2,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "terrace_block_v001.glb",
+    "terrace_block_v001_lod1.glb"
+   ]
+  },
+  "M_Tone_Stone": {
+   "family": "masonry",
+   "toneId": 3,
+   "colour": [
+    116,
+    111,
+    104
+   ],
+   "spec": 0.07,
+   "texture": "masonry",
+   "cell": 3,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "terrace_block_v001.glb",
+    "terrace_block_v001_lod1.glb"
+   ]
+  },
+  "M_Tone_Portland": {
+   "family": "masonry",
+   "toneId": 4,
+   "colour": [
+    197,
+    188,
+    169
+   ],
+   "spec": 0.07,
+   "texture": "masonry",
+   "cell": 4,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "terrace_block_v001.glb",
+    "terrace_block_v001_lod1.glb"
+   ]
+  },
+  "M_Tone_Concrete": {
+   "family": "masonry",
+   "toneId": 5,
+   "colour": [
+    146,
+    146,
+    144
+   ],
+   "spec": 0.07,
+   "texture": "masonry",
+   "cell": 5,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "terrace_block_v001.glb",
+    "terrace_block_v001_lod1.glb"
+   ]
+  },
+  "M_Tone_Slate": {
+   "family": "masonry",
+   "toneId": 6,
+   "colour": [
+    78,
+    76,
+    74
+   ],
+   "spec": 0.07,
+   "texture": "masonry",
+   "cell": 6,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "terrace_block_v001.glb",
+    "terrace_block_v001_lod1.glb"
+   ]
+  },
+  "M_TrimPortland": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    150,
+    144,
+    132
+   ],
+   "spec": 0.09,
+   "texture": null,
+   "cell": null,
+   "trimCell": 0,
+   "trimUV": [
+    0,
+    0.875,
+    0.125,
+    1
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "terrace_block_v001.glb",
+    "terrace_block_v001_lod1.glb"
+   ]
+  },
+  "M_TrimCream": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    214,
+    204,
+    176
+   ],
+   "spec": 0.09,
+   "texture": null,
+   "cell": null,
+   "trimCell": 1,
+   "trimUV": [
+    0.125,
+    0.875,
+    0.25,
+    1
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "terrace_block_v001.glb"
+   ]
+  },
+  "M_WoodCharcoal": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    52,
+    46,
+    42
+   ],
+   "spec": 0.07,
+   "texture": null,
+   "cell": null,
+   "trimCell": 2,
+   "trimUV": [
+    0.25,
+    0.875,
+    0.375,
+    1
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "terrace_block_v001.glb",
+    "terrace_block_v001_lod1.glb"
+   ]
+  },
+  "M_RoofSlate": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    62,
+    62,
+    64
+   ],
+   "spec": 0.09,
+   "texture": null,
+   "cell": null,
+   "trimCell": 3,
+   "trimUV": [
+    0.375,
+    0.875,
+    0.5,
+    1
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "terrace_block_v001.glb",
+    "terrace_block_v001_lod1.glb"
+   ]
+  },
+  "M_DoorOxblood": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    94,
+    26,
+    32
+   ],
+   "spec": 0.16,
+   "texture": null,
+   "cell": null,
+   "trimCell": 4,
+   "trimUV": [
+    0.5,
+    0.875,
+    0.625,
+    1
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "terrace_block_v001.glb",
+    "terrace_block_v001_lod1.glb"
+   ]
+  },
+  "M_Terracotta": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    150,
+    84,
+    62
+   ],
+   "spec": 0.07,
+   "texture": null,
+   "cell": null,
+   "trimCell": 5,
+   "trimUV": [
+    0.625,
+    0.875,
+    0.75,
+    1
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "terrace_block_v001.glb"
+   ]
+  },
+  "M_Iron": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    48,
+    50,
+    54
+   ],
+   "spec": 0.35,
+   "texture": null,
+   "cell": null,
+   "trimCell": 6,
+   "trimUV": [
+    0.75,
+    0.875,
+    0.875,
+    1
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "terrace_block_v001.glb"
+   ]
+  },
+  "M_GlassUnlit": {
+   "family": "glass",
+   "toneId": null,
+   "colour": [
+    24,
+    32,
+    40
+   ],
+   "spec": 0.9,
+   "texture": null,
+   "cell": null,
+   "trimCell": 7,
+   "trimUV": [
+    0.875,
+    0.875,
+    1,
+    1
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "terrace_block_v001.glb",
+    "terrace_block_v001_lod1.glb"
+   ]
+  },
+  "M_GlassLit": {
+   "family": "glow",
+   "toneId": null,
+   "colour": [
+    255,
+    214,
+    170
+   ],
+   "spec": 0,
+   "texture": null,
+   "cell": null,
+   "trimCell": 8,
+   "trimUV": [
+    0,
+    0.75,
+    0.125,
+    0.875
+   ],
+   "emissive": {
+    "id": "windowWarm",
+    "index": 2,
+    "colour": [
+     255,
+     215,
+     171
+    ],
+    "strength": 2.2,
+    "noShadow": true
+   },
+   "firstSeen": [
+    "terrace_block_v001.glb",
+    "terrace_block_v001_lod1.glb"
+   ]
+  },
+  "M_London_London_Half_Light_Frontage_V001": {
+   "family": "masonry",
+   "toneId": null,
+   "colour": [
+    96,
+    52,
+    44
+   ],
+   "spec": 0.07,
+   "texture": "half_light_color",
+   "cell": null,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "half_light_bar_front_v001.glb"
+   ]
+  },
+  "M_glow_FFE6B8_1.6": {
+   "family": "glow",
+   "toneId": null,
+   "colour": [
+    255,
+    230,
+    184
+   ],
+   "spec": 0,
+   "texture": null,
+   "cell": null,
+   "trimCell": 9,
+   "trimUV": [
+    0.125,
+    0.75,
+    0.25,
+    0.875
+   ],
+   "emissive": {
+    "id": "halfLightSign",
+    "index": 0,
+    "colour": [
+     255,
+     244,
+     221
+    ],
+    "strength": 1.6,
+    "noShadow": true
+   },
+   "firstSeen": [
+    "half_light_bar_front_v001.glb"
+   ]
+  },
+  "M_glow_FFC078_3.2": {
+   "family": "glow",
+   "toneId": null,
+   "colour": [
+    255,
+    192,
+    120
+   ],
+   "spec": 0,
+   "texture": null,
+   "cell": null,
+   "trimCell": 10,
+   "trimUV": [
+    0.25,
+    0.75,
+    0.375,
+    0.875
+   ],
+   "emissive": {
+    "id": "halfLightLamp",
+    "index": 1,
+    "colour": [
+     255,
+     225,
+     182
+    ],
+    "strength": 3.2,
+    "noShadow": true
+   },
+   "firstSeen": [
+    "half_light_bar_front_v001.glb"
+   ]
+  },
+  "M_Kit_Iron": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    48,
+    50,
+    54
+   ],
+   "spec": 0.35,
+   "texture": null,
+   "cell": null,
+   "trimCell": 11,
+   "trimUV": [
+    0.375,
+    0.75,
+    0.5,
+    0.875
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "street_lamp_london_v001.glb",
+    "street_lamp_london_v001_lod1.glb",
+    "traffic_light_v001.glb",
+    "traffic_light_v001_lod1.glb",
+    "bus_stop_v001.glb",
+    "bus_stop_v001_lod1.glb",
+    "pavement_kit_v001.glb"
+   ]
+  },
+  "M_Kit_Ironblk": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    26,
+    26,
+    28
+   ],
+   "spec": 0.3,
+   "texture": null,
+   "cell": null,
+   "trimCell": 12,
+   "trimUV": [
+    0.5,
+    0.75,
+    0.625,
+    0.875
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "bollard_v001.glb",
+    "bollard_v001_lod1.glb",
+    "litter_bin_v001.glb",
+    "litter_bin_v001_lod1.glb",
+    "post_box_v001.glb",
+    "traffic_light_v001.glb",
+    "traffic_light_v001_lod1.glb",
+    "bus_stop_v001.glb",
+    "phone_box_v001.glb"
+   ]
+  },
+  "M_Kit_Steel": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    120,
+    124,
+    128
+   ],
+   "spec": 0.5,
+   "texture": null,
+   "cell": null,
+   "trimCell": 13,
+   "trimUV": [
+    0.625,
+    0.75,
+    0.75,
+    0.875
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "litter_bin_v001.glb",
+    "uk_signs_v001.glb"
+   ]
+  },
+  "M_Kit_Plastic": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    22,
+    22,
+    24
+   ],
+   "spec": 0.18,
+   "texture": null,
+   "cell": null,
+   "trimCell": 14,
+   "trimUV": [
+    0.75,
+    0.75,
+    0.875,
+    0.875
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "litter_bin_v001.glb"
+   ]
+  },
+  "M_Kit_Cream": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    214,
+    204,
+    176
+   ],
+   "spec": 0.12,
+   "texture": null,
+   "cell": null,
+   "trimCell": 15,
+   "trimUV": [
+    0.875,
+    0.75,
+    1,
+    0.875
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "bollard_v001.glb",
+    "post_box_v001.glb",
+    "traffic_light_v001.glb",
+    "bus_stop_v001.glb",
+    "bus_stop_v001_lod1.glb"
+   ]
+  },
+  "M_Kit_RedPaint": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    176,
+    32,
+    36
+   ],
+   "spec": 0.3,
+   "texture": null,
+   "cell": null,
+   "trimCell": 16,
+   "trimUV": [
+    0,
+    0.625,
+    0.125,
+    0.75
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "post_box_v001.glb",
+    "post_box_v001_lod1.glb",
+    "phone_box_v001.glb",
+    "phone_box_v001_lod1.glb"
+   ]
+  },
+  "M_Kit_RedDark": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    122,
+    24,
+    28
+   ],
+   "spec": 0.2,
+   "texture": null,
+   "cell": null,
+   "trimCell": 17,
+   "trimUV": [
+    0.125,
+    0.625,
+    0.25,
+    0.75
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "post_box_v001.glb"
+   ]
+  },
+  "M_Kit_Dark": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    18,
+    18,
+    20
+   ],
+   "spec": 0.1,
+   "texture": null,
+   "cell": null,
+   "trimCell": 18,
+   "trimUV": [
+    0.25,
+    0.625,
+    0.375,
+    0.75
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "post_box_v001.glb",
+    "pavement_kit_v001.glb"
+   ]
+  },
+  "M_Kit_WhiteBoard": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    232,
+    232,
+    224
+   ],
+   "spec": 0.2,
+   "texture": null,
+   "cell": null,
+   "trimCell": 19,
+   "trimUV": [
+    0.375,
+    0.625,
+    0.5,
+    0.75
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "traffic_light_v001.glb"
+   ]
+  },
+  "M_Kit_Kerb": {
+   "family": "masonry",
+   "toneId": 3,
+   "colour": [
+    164,
+    162,
+    154
+   ],
+   "spec": 0.07,
+   "texture": null,
+   "cell": null,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "pavement_kit_v001.glb"
+   ]
+  },
+  "M_Kit_Flag": {
+   "family": "masonry",
+   "toneId": 3,
+   "colour": [
+    146,
+    144,
+    138
+   ],
+   "spec": 0.07,
+   "texture": null,
+   "cell": null,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "pavement_kit_v001.glb"
+   ]
+  },
+  "M_Kit_Flag2": {
+   "family": "masonry",
+   "toneId": 3,
+   "colour": [
+    136,
+    134,
+    128
+   ],
+   "spec": 0.07,
+   "texture": null,
+   "cell": null,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "pavement_kit_v001.glb"
+   ]
+  },
+  "M_Kit_Joint": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    72,
+    70,
+    66
+   ],
+   "spec": 0.07,
+   "texture": null,
+   "cell": null,
+   "trimCell": 20,
+   "trimUV": [
+    0.5,
+    0.625,
+    0.625,
+    0.75
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "bus_stop_v001.glb",
+    "pavement_kit_v001.glb"
+   ]
+  },
+  "M_Kit_Tactile": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    152,
+    42,
+    38
+   ],
+   "spec": 0.1,
+   "texture": null,
+   "cell": null,
+   "trimCell": 21,
+   "trimUV": [
+    0.625,
+    0.625,
+    0.75,
+    0.75
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "pavement_kit_v001.glb"
+   ]
+  },
+  "M_Kit_PaintWhite": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    235,
+    232,
+    224
+   ],
+   "spec": 0.55,
+   "texture": null,
+   "cell": null,
+   "trimCell": 22,
+   "trimUV": [
+    0.75,
+    0.625,
+    0.875,
+    0.75
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "uk_road_paint_set_v001.glb"
+   ]
+  },
+  "M_Kit_PaintYellow": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    214,
+    168,
+    42
+   ],
+   "spec": 0.5,
+   "texture": null,
+   "cell": null,
+   "trimCell": 23,
+   "trimUV": [
+    0.875,
+    0.625,
+    1,
+    0.75
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "uk_road_paint_set_v001.glb"
+   ]
+  },
+  "M_Kit_SigAmberOff": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    92,
+    62,
+    22
+   ],
+   "spec": 0.6,
+   "texture": null,
+   "cell": null,
+   "trimCell": 24,
+   "trimUV": [
+    0,
+    0.5,
+    0.125,
+    0.625
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "traffic_light_v001.glb",
+    "traffic_light_v001_lod1.glb"
+   ]
+  },
+  "M_Kit_SigGreenOff": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    18,
+    62,
+    40
+   ],
+   "spec": 0.6,
+   "texture": null,
+   "cell": null,
+   "trimCell": 25,
+   "trimUV": [
+    0.125,
+    0.5,
+    0.25,
+    0.625
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "traffic_light_v001.glb",
+    "traffic_light_v001_lod1.glb"
+   ]
+  },
+  "M_Kit_SigRed": {
+   "family": "glow",
+   "toneId": null,
+   "colour": [
+    255,
+    48,
+    44
+   ],
+   "spec": 0,
+   "texture": null,
+   "cell": null,
+   "trimCell": 26,
+   "trimUV": [
+    0.25,
+    0.5,
+    0.375,
+    0.625
+   ],
+   "emissive": {
+    "id": "signalRed",
+    "index": 4,
+    "colour": [
+     255,
+     44,
+     40
+    ],
+    "strength": 4,
+    "noShadow": true
+   },
+   "firstSeen": [
+    "traffic_light_v001.glb",
+    "traffic_light_v001_lod1.glb"
+   ]
+  },
+  "M_Kit_Lampglass": {
+   "family": "glow",
+   "toneId": null,
+   "colour": [
+    255,
+    196,
+    120
+   ],
+   "spec": 0,
+   "texture": null,
+   "cell": null,
+   "trimCell": 27,
+   "trimUV": [
+    0.375,
+    0.5,
+    0.5,
+    0.625
+   ],
+   "emissive": {
+    "id": "lampGlass",
+    "index": 3,
+    "colour": [
+     255,
+     197,
+     121
+    ],
+    "strength": 3,
+    "noShadow": true
+   },
+   "firstSeen": [
+    "street_lamp_london_v001.glb",
+    "street_lamp_london_v001_lod1.glb"
+   ]
+  },
+  "M_Kit_Glass": {
+   "family": "glass",
+   "toneId": null,
+   "colour": [
+    28,
+    36,
+    44
+   ],
+   "spec": 0.9,
+   "texture": null,
+   "cell": null,
+   "trimCell": 28,
+   "trimUV": [
+    0.5,
+    0.5,
+    0.625,
+    0.625
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "phone_box_v001.glb",
+    "phone_box_v001_lod1.glb"
+   ]
+  },
+  "M_Kit_BusFlag": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    236,
+    236,
+    228
+   ],
+   "spec": 0.2,
+   "texture": "bus_flag",
+   "cell": null,
+   "trimCell": 29,
+   "trimUV": [
+    0.625,
+    0.5,
+    0.75,
+    0.625
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "bus_stop_v001.glb",
+    "bus_stop_v001_lod1.glb"
+   ]
+  },
+  "M_Kit_PhoneText": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    236,
+    232,
+    220
+   ],
+   "spec": 0.2,
+   "texture": "phone_strip",
+   "cell": null,
+   "trimCell": 30,
+   "trimUV": [
+    0.75,
+    0.5,
+    0.875,
+    0.625
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "phone_box_v001.glb",
+    "phone_box_v001_lod1.glb"
+   ]
+  },
+  "M_Kit_SignSheet": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    232,
+    232,
+    224
+   ],
+   "spec": 0.2,
+   "texture": "signs",
+   "cell": null,
+   "trimCell": 31,
+   "trimUV": [
+    0.875,
+    0.5,
+    1,
+    0.625
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "uk_signs_v001.glb"
+   ]
+  },
+  "M_Ground_Asphalt": {
+   "family": "masonry",
+   "toneId": 6,
+   "colour": [
+    28,
+    29,
+    33
+   ],
+   "spec": 0.55,
+   "texture": null,
+   "cell": null,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "city_ground_tiles_v001.glb"
+   ]
+  },
+  "M_Ground_Pave": {
+   "family": "masonry",
+   "toneId": 3,
+   "colour": null,
+   "spec": 0.07,
+   "texture": "city_pave",
+   "cell": null,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "city_ground_tiles_v001.glb"
+   ]
+  },
+  "M_Ground_Kerb": {
+   "family": "masonry",
+   "toneId": 3,
+   "colour": [
+    164,
+    162,
+    154
+   ],
+   "spec": 0.07,
+   "texture": null,
+   "cell": null,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "city_ground_tiles_v001.glb"
+   ]
+  },
+  "M_Ground_Yard": {
+   "family": "masonry",
+   "toneId": 3,
+   "colour": [
+    118,
+    116,
+    112
+   ],
+   "spec": 0.07,
+   "texture": null,
+   "cell": null,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "city_ground_tiles_v001.glb"
+   ]
+  },
+  "M_Ground_Joint": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    72,
+    70,
+    66
+   ],
+   "spec": 0.07,
+   "texture": null,
+   "cell": null,
+   "trimCell": 32,
+   "trimUV": [
+    0,
+    0.375,
+    0.125,
+    0.5
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "city_ground_tiles_v001.glb"
+   ]
+  },
+  "M_V3_Stone": {
+   "family": "masonry",
+   "toneId": 3,
+   "colour": [
+    198,
+    188,
+    166
+   ],
+   "spec": 0.07,
+   "texture": null,
+   "cell": null,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "elizabeth_tower_v001.glb",
+    "elizabeth_tower_v001_lod1.glb",
+    "elizabeth_tower_v001_lod2.glb",
+    "parliament_riverside_v001.glb",
+    "parliament_riverside_v001_lod1.glb"
+   ]
+  },
+  "M_V3_StoneDark": {
+   "family": "masonry",
+   "toneId": 3,
+   "colour": [
+    150,
+    140,
+    120
+   ],
+   "spec": 0.07,
+   "texture": null,
+   "cell": null,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "elizabeth_tower_v001.glb",
+    "elizabeth_tower_v001_lod1.glb",
+    "elizabeth_tower_v001_lod2.glb",
+    "parliament_riverside_v001.glb",
+    "parliament_riverside_v001_lod1.glb"
+   ]
+  },
+  "M_V3_Roof": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    66,
+    66,
+    70
+   ],
+   "spec": 0.09,
+   "texture": null,
+   "cell": null,
+   "trimCell": 33,
+   "trimUV": [
+    0.125,
+    0.375,
+    0.25,
+    0.5
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "elizabeth_tower_v001.glb",
+    "elizabeth_tower_v001_lod1.glb",
+    "elizabeth_tower_v001_lod2.glb",
+    "parliament_riverside_v001.glb",
+    "parliament_riverside_v001_lod1.glb"
+   ]
+  },
+  "M_V3_Glass": {
+   "family": "glass",
+   "toneId": null,
+   "colour": [
+    26,
+    36,
+    46
+   ],
+   "spec": 0.9,
+   "texture": null,
+   "cell": null,
+   "trimCell": 34,
+   "trimUV": [
+    0.25,
+    0.375,
+    0.375,
+    0.5
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "elizabeth_tower_v001.glb",
+    "parliament_riverside_v001.glb",
+    "parliament_riverside_v001_lod1.glb"
+   ]
+  },
+  "M_V3_Gold": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    176,
+    146,
+    88
+   ],
+   "spec": 0.5,
+   "texture": null,
+   "cell": null,
+   "trimCell": 35,
+   "trimUV": [
+    0.375,
+    0.375,
+    0.5,
+    0.5
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "elizabeth_tower_v001.glb",
+    "elizabeth_tower_v001_lod1.glb",
+    "elizabeth_tower_v001_lod2.glb"
+   ]
+  },
+  "M_V3_Iron": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    40,
+    42,
+    46
+   ],
+   "spec": 0.35,
+   "texture": null,
+   "cell": null,
+   "trimCell": 36,
+   "trimUV": [
+    0.5,
+    0.375,
+    0.625,
+    0.5
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "parliament_riverside_v001.glb",
+    "parliament_riverside_v001_lod1.glb"
+   ]
+  },
+  "M_V3_Clock": {
+   "family": "trim",
+   "toneId": null,
+   "colour": [
+    222,
+    214,
+    192
+   ],
+   "spec": 0.2,
+   "texture": "clock_face",
+   "cell": null,
+   "trimCell": 37,
+   "trimUV": [
+    0.625,
+    0.375,
+    0.75,
+    0.5
+   ],
+   "emissive": null,
+   "firstSeen": [
+    "elizabeth_tower_v001.glb",
+    "elizabeth_tower_v001_lod1.glb",
+    "elizabeth_tower_v001_lod2.glb"
+   ]
+  },
+  "M_V3_SkyAtlas": {
+   "family": "masonry",
+   "toneId": 6,
+   "colour": [
+    48,
+    54,
+    64
+   ],
+   "spec": 0.12,
+   "texture": "skyline_atlas",
+   "cell": null,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "skyline_towers_v001.glb"
+   ]
+  },
+  "M_V3_SkyTop": {
+   "family": "masonry",
+   "toneId": 6,
+   "colour": [
+    32,
+    34,
+    40
+   ],
+   "spec": 0.08,
+   "texture": null,
+   "cell": null,
+   "trimCell": null,
+   "trimUV": null,
+   "emissive": null,
+   "firstSeen": [
+    "skyline_towers_v001.glb"
+   ]
+  }
+ },
+ "emissive": {
+  "halfLightSign": {
+   "id": "halfLightSign",
+   "label": "Half Light main and hanging sign (M_glow_FFE6B8_1.6)",
+   "colour": [
+    255,
+    244,
+    221
+   ],
+   "strength": 1.6,
+   "noShadow": true,
+   "materials": [
+    "M_glow_FFE6B8_1.6"
+   ]
+  },
+  "halfLightLamp": {
+   "id": "halfLightLamp",
+   "label": "Half Light wall lamps (M_glow_FFC078_3.2)",
+   "colour": [
+    255,
+    225,
+    182
+   ],
+   "strength": 3.2,
+   "noShadow": true,
+   "materials": [
+    "M_glow_FFC078_3.2"
+   ]
+  },
+  "windowWarm": {
+   "id": "windowWarm",
+   "label": "Window lit pane (terrace M_GlassLit)",
+   "colour": [
+    255,
+    215,
+    171
+   ],
+   "strength": 2.2,
+   "noShadow": true,
+   "materials": [
+    "M_GlassLit"
+   ]
+  },
+  "lampGlass": {
+   "id": "lampGlass",
+   "label": "Street lamp lantern glass (M_Kit_Lampglass)",
+   "colour": [
+    255,
+    197,
+    121
+   ],
+   "strength": 3,
+   "noShadow": true,
+   "materials": [
+    "M_Kit_Lampglass"
+   ]
+  },
+  "signalRed": {
+   "id": "signalRed",
+   "label": "Traffic signal red lens, lit (M_Kit_SigRed)",
+   "colour": [
+    255,
+    44,
+    40
+   ],
+   "strength": 4,
+   "noShadow": true,
+   "materials": [
+    "M_Kit_SigRed"
+   ]
+  }
+ },
+ "textures": {
+  "masonry_atlas": {
+   "file": "textures/masonry_atlas_2048.png",
+   "width": 2048,
+   "height": 1024,
+   "linear": false,
+   "decodedBytes": 8388608,
+   "role": "Masonry atlas, 7 facade tone regions, 2.0 m world tile"
+  },
+  "data_atlas": {
+   "file": "textures/data_atlas_2048.png",
+   "width": 2048,
+   "height": 1024,
+   "linear": true,
+   "decodedBytes": 8388608,
+   "role": "Data atlas (linear): R pane mask, G lit-pane mask, B dirt/roughness, A metal/flat id"
+  },
+  "trim_atlas": {
+   "file": "textures/trim_atlas_1024.png",
+   "width": 1024,
+   "height": 1024,
+   "linear": false,
+   "decodedBytes": 4194304,
+   "role": "Trim/props kit atlas (flat colours, iron, red paint, cream, glass, signal lenses; alpha = emissive id + 1)"
+  },
+  "half_light_color": {
+   "file": "textures/half_light_color_2048.png",
+   "width": 2048,
+   "height": 2048,
+   "linear": false,
+   "decodedBytes": 16777216,
+   "role": "Half Light hero colour (sRGB)"
+  },
+  "half_light_normal": {
+   "file": "textures/half_light_normal_1024.png",
+   "width": 1024,
+   "height": 1024,
+   "linear": true,
+   "decodedBytes": 4194304,
+   "role": "Half Light hero normal (linear)"
+  },
+  "half_light_rough": {
+   "file": "textures/half_light_rough_1024.png",
+   "width": 1024,
+   "height": 1024,
+   "linear": true,
+   "decodedBytes": 4194304,
+   "role": "Half Light hero roughness (linear)"
+  },
+  "clock_face": {
+   "file": "textures/clock_face_512.png",
+   "width": 512,
+   "height": 512,
+   "linear": false,
+   "decodedBytes": 1048576,
+   "role": "Elizabeth Tower dial (sRGB)"
+  },
+  "skyline_atlas": {
+   "file": "textures/skyline_atlas_1024.png",
+   "width": 1024,
+   "height": 1024,
+   "linear": false,
+   "decodedBytes": 4194304,
+   "role": "Skyline windows atlas, 2 x 2 cells (sRGB)"
+  },
+  "city_pave": {
+   "file": "textures/city_pave_1024.png",
+   "width": 1024,
+   "height": 1024,
+   "linear": false,
+   "decodedBytes": 4194304,
+   "role": "City paving tile, 4.8 m world tile (sRGB)"
+  },
+  "signs": {
+   "file": "textures/signs_1024.png",
+   "width": 1024,
+   "height": 1024,
+   "linear": false,
+   "decodedBytes": 4194304,
+   "role": "UK signs sheet, 2 x 3 cells (sRGB)"
+  },
+  "bus_flag": {
+   "file": "textures/bus_flag_512.png",
+   "width": 512,
+   "height": 512,
+   "linear": false,
+   "decodedBytes": 1048576,
+   "role": "Bus stop flag face (sRGB)"
+  },
+  "phone_strip": {
+   "file": "textures/phone_strip_512.png",
+   "width": 512,
+   "height": 128,
+   "linear": false,
+   "decodedBytes": 262144,
+   "role": "Kiosk TELEPHONE fascia strip (sRGB)"
+  }
+ },
+ "atlases": {
+  "masonry": 2048,
+  "data": 2048,
+  "trim": 1024,
+  "max": 2048,
+  "maxRule": 2048
+ },
+ "litPaneDataMap": {
+  "page": "data_atlas_2048.png",
+  "channels": {
+   "R": "window pane mask",
+   "G": "lit-pane mask (fixed pattern, about 30 % per tone cell)",
+   "B": "dirt / roughness",
+   "A": "metal / flat id"
+  },
+  "toneCells": 8,
+  "windowGrid": {
+   "cols": 4,
+   "rows": 4
+  },
+  "note": "Fixed pattern, not random per frame. Mirrors the masonry atlas cells; the facade shader does not sample it yet."
+ },
+ "assets": [
+  {
+   "id": "half_light_front",
+   "group": "v001",
+   "kind": "building",
+   "name": "The Half Light bar front",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v001/half_light_bar_front/half_light_bar_front_v001.glb"
+   ],
+   "lods": {
+    "0": {
+     "triangles": 1882,
+     "families": [
+      "masonry",
+      "glow"
+     ],
+     "meshes": [
+      "half_light_front_lod0_masonry",
+      "half_light_front_lod0_glow"
+     ]
+    }
+   },
+   "triangles": {
+    "0": 1882
+   },
+   "bounds": {
+    "min": [
+     -3.109999895095825,
+     0,
+     -0.8374999761581421
+    ],
+    "max": [
+     3.109999895095825,
+     4.199999809265137,
+     0.8374999761581421
+    ]
+   },
+   "materials": [
+    "M_London_London_Half_Light_Frontage_V001",
+    "M_glow_FFE6B8_1.6",
+    "M_glow_FFC078_3.2"
+   ],
+   "textures": [
+    "half_light_color"
+   ],
+   "nodes": [
+    "london_half_light_frontage_v001",
+    "london_half_light_frontage_v001_glow_sign",
+    "london_half_light_frontage_v001_glow_hanging",
+    "london_half_light_frontage_v001_glow_lamp_l",
+    "london_half_light_frontage_v001_glow_lamp_r"
+   ],
+   "texturesPages": [
+    "half_light_color"
+   ],
+   "emissive": [
+    {
+     "material": "M_glow_FFE6B8_1.6",
+     "id": "halfLightSign",
+     "noShadow": true
+    },
+    {
+     "material": "M_glow_FFC078_3.2",
+     "id": "halfLightLamp",
+     "noShadow": true
+    }
+   ],
+   "lodNote": "Hero front at 1,882 tris; no LOD chain (too small to need one).",
+   "materialTable": {
+    "M_London_London_Half_Light_Frontage_V001": "family:masonry",
+    "M_glow_FFE6B8_1.6": "emissive:halfLightSign",
+    "M_glow_FFC078_3.2": "emissive:halfLightLamp"
+   }
+  },
+  {
+   "id": "terrace_block",
+   "group": "v001",
+   "kind": "building",
+   "name": "Terrace block (7-house parade)",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v001/terrace_block/terrace_block_v001.glb",
+    "v001/terrace_block/terrace_block_v001_lod1.glb"
+   ],
+   "lods": {
+    "0": {
+     "triangles": 4732,
+     "families": [
+      "masonry",
+      "trim",
+      "glow",
+      "glass"
+     ],
+     "meshes": [
+      "terrace_block_lod0_masonry",
+      "terrace_block_lod0_trim",
+      "terrace_block_lod0_glow",
+      "terrace_block_lod0_glass"
+     ]
+    },
+    "1": {
+     "triangles": 392,
+     "families": [
+      "masonry",
+      "trim",
+      "glow",
+      "glass"
+     ],
+     "meshes": [
+      "terrace_block_lod1_masonry",
+      "terrace_block_lod1_trim",
+      "terrace_block_lod1_glow",
+      "terrace_block_lod1_glass"
+     ]
+    }
+   },
+   "triangles": {
+    "0": 4732,
+    "1": 392
+   },
+   "bounds": {
+    "min": [
+     0,
+     0,
+     -7
+    ],
+    "max": [
+     24.399999618530273,
+     11.920000076293945,
+     0.4399999976158142
+    ]
+   },
+   "materials": [
+    "M_Tone_DarkBrick",
+    "M_TrimPortland",
+    "M_TrimCream",
+    "M_RoofSlate",
+    "M_GlassLit",
+    "M_GlassUnlit",
+    "M_WoodCharcoal",
+    "M_Iron",
+    "M_DoorOxblood",
+    "M_Tone_StockBrick",
+    "M_Tone_Render",
+    "M_Tone_Stone",
+    "M_Tone_Concrete",
+    "M_Tone_Portland",
+    "M_Tone_Slate",
+    "M_Terracotta"
+   ],
+   "textures": [
+    "masonry"
+   ],
+   "nodes": [
+    "terrace_block_v001",
+    "terrace_block_v001_lod1"
+   ],
+   "derivedLod2": true,
+   "texturesPages": [
+    "masonry",
+    "masonry",
+    "masonry",
+    "masonry",
+    "masonry",
+    "masonry",
+    "masonry",
+    "masonry",
+    "masonry",
+    "masonry",
+    "masonry",
+    "masonry",
+    "masonry",
+    "masonry"
+   ],
+   "emissive": [
+    {
+     "material": "M_GlassLit",
+     "id": "windowWarm",
+     "noShadow": true
+    }
+   ],
+   "lodNote": "LOD2 = LOD1 silhouette merged into the chunk masonry mesh.",
+   "materialTable": {
+    "M_Tone_DarkBrick": "family:masonry",
+    "M_TrimPortland": "family:trim",
+    "M_TrimCream": "family:trim",
+    "M_RoofSlate": "family:trim",
+    "M_GlassLit": "emissive:windowWarm",
+    "M_GlassUnlit": "family:glass",
+    "M_WoodCharcoal": "family:trim",
+    "M_Iron": "family:trim",
+    "M_DoorOxblood": "family:trim",
+    "M_Tone_StockBrick": "family:masonry",
+    "M_Tone_Render": "family:masonry",
+    "M_Tone_Stone": "family:masonry",
+    "M_Tone_Concrete": "family:masonry",
+    "M_Tone_Portland": "family:masonry",
+    "M_Tone_Slate": "family:masonry",
+    "M_Terracotta": "family:trim"
+   }
+  },
+  {
+   "id": "street_lamp",
+   "group": "v002",
+   "kind": "prop",
+   "name": "Victorian street lamp",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v002/street_lamp/street_lamp_london_v001.glb",
+    "v002/street_lamp/street_lamp_london_v001_lod1.glb"
+   ],
+   "lods": {
+    "0": {
+     "triangles": 562,
+     "families": [
+      "trim",
+      "glow"
+     ],
+     "meshes": [
+      "street_lamp_lod0_trim",
+      "street_lamp_lod0_glow"
+     ]
+    },
+    "1": {
+     "triangles": 102,
+     "families": [
+      "trim",
+      "glow"
+     ],
+     "meshes": [
+      "street_lamp_lod1_trim",
+      "street_lamp_lod1_glow"
+     ]
+    }
+   },
+   "triangles": {
+    "0": 562,
+    "1": 102
+   },
+   "bounds": {
+    "min": [
+     -0.27000001072883606,
+     0,
+     -0.27000001072883606
+    ],
+    "max": [
+     0.27000001072883606,
+     5.559999942779541,
+     0.27000001072883606
+    ]
+   },
+   "materials": [
+    "M_Kit_Iron",
+    "M_Kit_Lampglass"
+   ],
+   "textures": [],
+   "nodes": [
+    "StreetLamp_London",
+    "StreetLamp_London_lod1"
+   ],
+   "lampPoint": {
+    "node": "LampPoint",
+    "local": [
+     0,
+     4.78,
+     0
+    ]
+   },
+   "texturesPages": [],
+   "emissive": [
+    {
+     "material": "M_Kit_Lampglass",
+     "id": "lampGlass",
+     "noShadow": true
+    }
+   ],
+   "materialTable": {
+    "M_Kit_Iron": "family:trim",
+    "M_Kit_Lampglass": "emissive:lampGlass"
+   }
+  },
+  {
+   "id": "bollard",
+   "group": "v002",
+   "kind": "prop",
+   "name": "Cast-iron bollard",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v002/furniture/bollard_v001.glb",
+    "v002/furniture/bollard_v001_lod1.glb"
+   ],
+   "lods": {
+    "0": {
+     "triangles": 330,
+     "families": [
+      "trim"
+     ],
+     "meshes": [
+      "bollard_lod0_trim"
+     ]
+    },
+    "1": {
+     "triangles": 62,
+     "families": [
+      "trim"
+     ],
+     "meshes": [
+      "bollard_lod1_trim"
+     ]
+    }
+   },
+   "triangles": {
+    "0": 330,
+    "1": 62
+   },
+   "bounds": {
+    "min": [
+     -0.17000000178813934,
+     0,
+     -0.17000000178813934
+    ],
+    "max": [
+     0.17000000178813934,
+     1.1200000047683716,
+     0.17000000178813934
+    ]
+   },
+   "materials": [
+    "M_Kit_Ironblk",
+    "M_Kit_Cream"
+   ],
+   "textures": [],
+   "nodes": [
+    "Bollard",
+    "Bollard_lod1"
+   ],
+   "texturesPages": [],
+   "emissive": [],
+   "materialTable": {
+    "M_Kit_Ironblk": "family:trim",
+    "M_Kit_Cream": "family:trim"
+   }
+  },
+  {
+   "id": "litter_bin",
+   "group": "v002",
+   "kind": "prop",
+   "name": "Litter bin",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v002/furniture/litter_bin_v001.glb",
+    "v002/furniture/litter_bin_v001_lod1.glb"
+   ],
+   "lods": {
+    "0": {
+     "triangles": 420,
+     "families": [
+      "trim"
+     ],
+     "meshes": [
+      "litter_bin_lod0_trim"
+     ]
+    },
+    "1": {
+     "triangles": 94,
+     "families": [
+      "trim"
+     ],
+     "meshes": [
+      "litter_bin_lod1_trim"
+     ]
+    }
+   },
+   "triangles": {
+    "0": 420,
+    "1": 94
+   },
+   "bounds": {
+    "min": [
+     -0.25999999046325684,
+     0,
+     -0.25999999046325684
+    ],
+    "max": [
+     0.25999999046325684,
+     1.6200000047683716,
+     0.25999999046325684
+    ]
+   },
+   "materials": [
+    "M_Kit_Ironblk",
+    "M_Kit_Plastic",
+    "M_Kit_Steel"
+   ],
+   "textures": [],
+   "nodes": [
+    "LitterBin",
+    "LitterBin_lod1"
+   ],
+   "texturesPages": [],
+   "emissive": [],
+   "materialTable": {
+    "M_Kit_Ironblk": "family:trim",
+    "M_Kit_Plastic": "family:trim",
+    "M_Kit_Steel": "family:trim"
+   }
+  },
+  {
+   "id": "post_box",
+   "group": "v002",
+   "kind": "prop",
+   "name": "Pillar post box",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v002/furniture/post_box_v001.glb",
+    "v002/furniture/post_box_v001_lod1.glb"
+   ],
+   "lods": {
+    "0": {
+     "triangles": 398,
+     "families": [
+      "trim"
+     ],
+     "meshes": [
+      "post_box_lod0_trim"
+     ]
+    },
+    "1": {
+     "triangles": 78,
+     "families": [
+      "trim"
+     ],
+     "meshes": [
+      "post_box_lod1_trim"
+     ]
+    }
+   },
+   "triangles": {
+    "0": 398,
+    "1": 78
+   },
+   "bounds": {
+    "min": [
+     -0.3100000023841858,
+     0,
+     -0.3100000023841858
+    ],
+    "max": [
+     0.3100000023841858,
+     1.4199999570846558,
+     0.3100000023841858
+    ]
+   },
+   "materials": [
+    "M_Kit_RedPaint",
+    "M_Kit_Ironblk",
+    "M_Kit_RedDark",
+    "M_Kit_Dark",
+    "M_Kit_Cream"
+   ],
+   "textures": [],
+   "nodes": [
+    "PostBox",
+    "PostBox_lod1"
+   ],
+   "texturesPages": [],
+   "emissive": [],
+   "materialTable": {
+    "M_Kit_RedPaint": "family:trim",
+    "M_Kit_Ironblk": "family:trim",
+    "M_Kit_RedDark": "family:trim",
+    "M_Kit_Dark": "family:trim",
+    "M_Kit_Cream": "family:trim"
+   }
+  },
+  {
+   "id": "traffic_light",
+   "group": "v002",
+   "kind": "prop",
+   "name": "Traffic signal (red lit)",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v002/furniture/traffic_light_v001.glb",
+    "v002/furniture/traffic_light_v001_lod1.glb"
+   ],
+   "lods": {
+    "0": {
+     "triangles": 292,
+     "families": [
+      "trim",
+      "glow"
+     ],
+     "meshes": [
+      "traffic_light_lod0_trim",
+      "traffic_light_lod0_glow"
+     ]
+    },
+    "1": {
+     "triangles": 104,
+     "families": [
+      "trim",
+      "glow"
+     ],
+     "meshes": [
+      "traffic_light_lod1_trim",
+      "traffic_light_lod1_glow"
+     ]
+    }
+   },
+   "triangles": {
+    "0": 292,
+    "1": 104
+   },
+   "bounds": {
+    "min": [
+     -0.33000001311302185,
+     0,
+     -0.12363734841346741
+    ],
+    "max": [
+     0.33000001311302185,
+     3.9000000953674316,
+     0.3149999976158142
+    ]
+   },
+   "materials": [
+    "M_Kit_Iron",
+    "M_Kit_WhiteBoard",
+    "M_Kit_Ironblk",
+    "M_Kit_SigRed",
+    "M_Kit_SigAmberOff",
+    "M_Kit_SigGreenOff",
+    "M_Kit_Cream"
+   ],
+   "textures": [],
+   "nodes": [
+    "TrafficLight",
+    "TrafficLight_lod1"
+   ],
+   "texturesPages": [],
+   "emissive": [
+    {
+     "material": "M_Kit_SigRed",
+     "id": "signalRed",
+     "noShadow": true
+    }
+   ],
+   "materialTable": {
+    "M_Kit_Iron": "family:trim",
+    "M_Kit_WhiteBoard": "family:trim",
+    "M_Kit_Ironblk": "family:trim",
+    "M_Kit_SigRed": "emissive:signalRed",
+    "M_Kit_SigAmberOff": "family:trim",
+    "M_Kit_SigGreenOff": "family:trim",
+    "M_Kit_Cream": "family:trim"
+   }
+  },
+  {
+   "id": "bus_stop",
+   "group": "v002",
+   "kind": "prop",
+   "name": "Bus stop flag",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v002/furniture/bus_stop_v001.glb",
+    "v002/furniture/bus_stop_v001_lod1.glb"
+   ],
+   "lods": {
+    "0": {
+     "triangles": 152,
+     "families": [
+      "trim"
+     ],
+     "meshes": [
+      "bus_stop_lod0_trim"
+     ]
+    },
+    "1": {
+     "triangles": 58,
+     "families": [
+      "trim"
+     ],
+     "meshes": [
+      "bus_stop_lod1_trim"
+     ]
+    }
+   },
+   "triangles": {
+    "0": 152,
+    "1": 58
+   },
+   "bounds": {
+    "min": [
+     -0.23000000417232513,
+     0,
+     -0.13314791023731232
+    ],
+    "max": [
+     0.23000000417232513,
+     2.9000000953674316,
+     0.13314791023731232
+    ]
+   },
+   "materials": [
+    "M_Kit_Iron",
+    "M_Kit_Ironblk",
+    "M_Kit_BusFlag",
+    "M_Kit_Cream",
+    "M_Kit_Joint"
+   ],
+   "textures": [
+    "bus_flag"
+   ],
+   "nodes": [
+    "BusStopFlag",
+    "BusStopFlag_lod1"
+   ],
+   "texturesPages": [
+    "bus_flag",
+    "bus_flag"
+   ],
+   "emissive": [],
+   "materialTable": {
+    "M_Kit_Iron": "family:trim",
+    "M_Kit_Ironblk": "family:trim",
+    "M_Kit_BusFlag": "family:trim",
+    "M_Kit_Cream": "family:trim",
+    "M_Kit_Joint": "family:trim"
+   }
+  },
+  {
+   "id": "phone_box",
+   "group": "v002",
+   "kind": "prop",
+   "name": "Red phone kiosk",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v002/furniture/phone_box_v001.glb",
+    "v002/furniture/phone_box_v001_lod1.glb"
+   ],
+   "lods": {
+    "0": {
+     "triangles": 400,
+     "families": [
+      "trim",
+      "glass"
+     ],
+     "meshes": [
+      "phone_box_lod0_trim",
+      "phone_box_lod0_glass"
+     ]
+    },
+    "1": {
+     "triangles": 44,
+     "families": [
+      "trim",
+      "glass"
+     ],
+     "meshes": [
+      "phone_box_lod1_trim",
+      "phone_box_lod1_glass"
+     ]
+    }
+   },
+   "triangles": {
+    "0": 400,
+    "1": 44
+   },
+   "bounds": {
+    "min": [
+     -0.6200000047683716,
+     0,
+     -0.6200000047683716
+    ],
+    "max": [
+     0.6200000047683716,
+     2.5199999809265137,
+     0.6200000047683716
+    ]
+   },
+   "materials": [
+    "M_Kit_Ironblk",
+    "M_Kit_RedPaint",
+    "M_Kit_Glass",
+    "M_Kit_PhoneText"
+   ],
+   "textures": [
+    "phone_strip"
+   ],
+   "nodes": [
+    "PhoneBox",
+    "PhoneBox_lod1"
+   ],
+   "texturesPages": [
+    "phone_strip",
+    "phone_strip"
+   ],
+   "emissive": [],
+   "materialTable": {
+    "M_Kit_Ironblk": "family:trim",
+    "M_Kit_RedPaint": "family:trim",
+    "M_Kit_Glass": "family:glass",
+    "M_Kit_PhoneText": "family:trim"
+   }
+  },
+  {
+   "id": "pavement_kit",
+   "group": "v002",
+   "kind": "kit",
+   "name": "Pavement and kerb kit",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v002/pavement_kit/pavement_kit_v001.glb"
+   ],
+   "lods": {
+    "0": {
+     "triangles": 1700,
+     "families": [
+      "trim",
+      "masonry"
+     ],
+     "meshes": [
+      "pavement_kit_lod0_trim",
+      "pavement_kit_lod0_masonry"
+     ]
+    }
+   },
+   "triangles": {
+    "0": 1700
+   },
+   "bounds": {
+    "min": [
+     -0.6000000238418579,
+     0,
+     -1.9800000190734863
+    ],
+    "max": [
+     2.0000998973846436,
+     0.14499999582767487,
+     0.6000000238418579
+    ]
+   },
+   "materials": [
+    "M_Kit_Joint",
+    "M_Kit_Kerb",
+    "M_Kit_Flag2",
+    "M_Kit_Flag",
+    "M_Kit_Tactile",
+    "M_Kit_Iron",
+    "M_Kit_Dark"
+   ],
+   "textures": [],
+   "nodes": [
+    "Pave_Section_Straight",
+    "Pave_Section_DroppedKerb",
+    "Pave_Section_Tactile",
+    "Drain_Grating"
+   ],
+   "texturesPages": [],
+   "emissive": [],
+   "lodNote": "Static ground kit, merged into the chunk hard mesh later (not instanced).",
+   "materialTable": {
+    "M_Kit_Joint": "family:trim",
+    "M_Kit_Kerb": "family:masonry",
+    "M_Kit_Flag2": "family:masonry",
+    "M_Kit_Flag": "family:masonry",
+    "M_Kit_Tactile": "family:trim",
+    "M_Kit_Iron": "family:trim",
+    "M_Kit_Dark": "family:trim"
+   }
+  },
+  {
+   "id": "road_paint",
+   "group": "v002",
+   "kind": "paint",
+   "name": "UK road paint (7 marks, 15 m strip)",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v002/road_paint_signs/uk_road_paint_set_v001.glb"
+   ],
+   "lods": {
+    "0": {
+     "triangles": 43,
+     "families": [
+      "trim"
+     ],
+     "meshes": [
+      "road_paint_lod0_trim"
+     ]
+    }
+   },
+   "triangles": {
+    "0": 43
+   },
+   "bounds": {
+    "min": [
+     -3.369999885559082,
+     0.006000000052154064,
+     -15
+    ],
+    "max": [
+     3.369999885559082,
+     0.006000000052154064,
+     0
+    ]
+   },
+   "materials": [
+    "M_Kit_PaintWhite",
+    "M_Kit_PaintYellow"
+   ],
+   "textures": [],
+   "nodes": [
+    "Paint_EdgeLines",
+    "Paint_DoubleYellow",
+    "Paint_CentreDashes",
+    "Paint_Zebra",
+    "Paint_StopLine",
+    "Paint_GiveWay",
+    "Paint_LaneArrow"
+   ],
+   "texturesPages": [],
+   "emissive": [],
+   "materialTable": {
+    "M_Kit_PaintWhite": "family:trim",
+    "M_Kit_PaintYellow": "family:trim"
+   }
+  },
+  {
+   "id": "uk_signs",
+   "group": "v002",
+   "kind": "sign",
+   "name": "UK signs (6 plates)",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v002/road_paint_signs/uk_signs_v001.glb"
+   ],
+   "lods": {
+    "0": {
+     "triangles": 500,
+     "families": [
+      "trim"
+     ],
+     "meshes": [
+      "uk_signs_lod0_trim"
+     ]
+    }
+   },
+   "triangles": {
+    "0": 500
+   },
+   "bounds": {
+    "min": [
+     -0.46000000834465027,
+     0,
+     -0.10999999940395355
+    ],
+    "max": [
+     0.46000000834465027,
+     2.450000047683716,
+     0.10999999940395355
+    ]
+   },
+   "materials": [
+    "M_Kit_Steel",
+    "M_Kit_SignSheet"
+   ],
+   "textures": [
+    "signs"
+   ],
+   "nodes": [
+    "Sign_20mph",
+    "Sign_30mph",
+    "Sign_BendLeft",
+    "Sign_BendRight",
+    "Sign_OneWay",
+    "Sign_KeepLeft"
+   ],
+   "texturesPages": [
+    "signs",
+    "signs",
+    "signs",
+    "signs",
+    "signs",
+    "signs"
+   ],
+   "emissive": [],
+   "materialTable": {
+    "M_Kit_Steel": "family:trim",
+    "M_Kit_SignSheet": "family:trim"
+   }
+  },
+  {
+   "id": "elizabeth_tower",
+   "group": "v003",
+   "kind": "landmark",
+   "name": "Elizabeth Tower",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v003/elizabeth_tower/elizabeth_tower_v001.glb",
+    "v003/elizabeth_tower/elizabeth_tower_v001_lod1.glb",
+    "v003/elizabeth_tower/elizabeth_tower_v001_lod2.glb"
+   ],
+   "lods": {
+    "0": {
+     "triangles": 770,
+     "families": [
+      "masonry",
+      "glass",
+      "trim"
+     ],
+     "meshes": [
+      "elizabeth_tower_lod0_masonry",
+      "elizabeth_tower_lod0_glass",
+      "elizabeth_tower_lod0_trim"
+     ]
+    },
+    "1": {
+     "triangles": 158,
+     "families": [
+      "masonry",
+      "trim"
+     ],
+     "meshes": [
+      "elizabeth_tower_lod1_masonry",
+      "elizabeth_tower_lod1_trim"
+     ]
+    },
+    "2": {
+     "triangles": 84,
+     "families": [
+      "masonry",
+      "trim"
+     ],
+     "meshes": [
+      "elizabeth_tower_lod2_masonry",
+      "elizabeth_tower_lod2_trim"
+     ]
+    }
+   },
+   "triangles": {
+    "0": 770,
+    "1": 158,
+    "2": 84
+   },
+   "bounds": {
+    "min": [
+     -7.550000190734863,
+     0,
+     -7.550000190734863
+    ],
+    "max": [
+     7.550000190734863,
+     96.19999694824219,
+     7.550000190734863
+    ]
+   },
+   "materials": [
+    "M_V3_StoneDark",
+    "M_V3_Stone",
+    "M_V3_Glass",
+    "M_V3_Clock",
+    "M_V3_Roof",
+    "M_V3_Gold"
+   ],
+   "textures": [
+    "clock_face"
+   ],
+   "nodes": [
+    "ElizabethTower",
+    "ElizabethTower_lod1",
+    "ElizabethTower_lod2"
+   ],
+   "texturesPages": [
+    "clock_face",
+    "clock_face",
+    "clock_face"
+   ],
+   "emissive": [],
+   "materialTable": {
+    "M_V3_StoneDark": "family:masonry",
+    "M_V3_Stone": "family:masonry",
+    "M_V3_Glass": "family:glass",
+    "M_V3_Clock": "family:trim",
+    "M_V3_Roof": "family:trim",
+    "M_V3_Gold": "family:trim"
+   }
+  },
+  {
+   "id": "Parliament_Bay_3p2m",
+   "group": "v003",
+   "kind": "landmark",
+   "name": "Parliament bay module 3.2 m",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "parliament_riverside",
+   "sourceFiles": [],
+   "lods": {
+    "0": {
+     "triangles": 232,
+     "families": [
+      "masonry",
+      "glass",
+      "trim"
+     ],
+     "meshes": [
+      "Parliament_Bay_3p2m_lod0_masonry",
+      "Parliament_Bay_3p2m_lod0_glass",
+      "Parliament_Bay_3p2m_lod0_trim"
+     ]
+    }
+   },
+   "triangles": {
+    "0": 232
+   },
+   "bounds": null,
+   "materials": [
+    "M_V3_Stone",
+    "M_V3_StoneDark",
+    "M_V3_Glass",
+    "M_V3_Roof"
+   ],
+   "textures": [],
+   "texturesPages": [],
+   "emissive": [],
+   "materialTable": {
+    "M_V3_Stone": "family:masonry",
+    "M_V3_StoneDark": "family:masonry",
+    "M_V3_Glass": "family:glass",
+    "M_V3_Roof": "family:trim"
+   }
+  },
+  {
+   "id": "parliament_riverside",
+   "group": "v003",
+   "kind": "landmark",
+   "name": "Parliament riverside frontage",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v003/parliament/parliament_riverside_v001.glb",
+    "v003/parliament/parliament_riverside_v001_lod1.glb"
+   ],
+   "lods": {
+    "0": {
+     "triangles": 3520,
+     "families": [
+      "masonry",
+      "glass",
+      "trim"
+     ],
+     "meshes": [
+      "parliament_riverside_lod0_masonry",
+      "parliament_riverside_lod0_glass",
+      "parliament_riverside_lod0_trim"
+     ]
+    },
+    "1": {
+     "triangles": 0,
+     "families": [],
+     "meshes": []
+    }
+   },
+   "triangles": {
+    "0": 3520,
+    "1": 0
+   },
+   "bounds": {
+    "min": [
+     -16.950000762939453,
+     0,
+     -14.699999809265137
+    ],
+    "max": [
+     38.459999084472656,
+     69,
+     4.949999809265137
+    ]
+   },
+   "materials": [
+    "M_V3_Stone",
+    "M_V3_StoneDark",
+    "M_V3_Glass",
+    "M_V3_Roof",
+    "M_V3_Iron"
+   ],
+   "textures": [],
+   "nodes": [
+    "Parliament_Riverside"
+   ],
+   "derivedLod2": true,
+   "texturesPages": [],
+   "emissive": [],
+   "lodNote": "LOD2 = LOD1 silhouette merged into the chunk masonry mesh. Bay module 3.2 m repeats from the LOD0 GLB.",
+   "materialTable": {
+    "M_V3_Stone": "family:masonry",
+    "M_V3_StoneDark": "family:masonry",
+    "M_V3_Glass": "family:glass",
+    "M_V3_Roof": "family:trim",
+    "M_V3_Iron": "family:trim"
+   }
+  },
+  {
+   "id": "skyline",
+   "group": "v003",
+   "kind": "skyline",
+   "name": "Skyline layer (9 towers, LOD1 only)",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v003/skyline/skyline_towers_v001.glb"
+   ],
+   "lods": {
+    "1": {
+     "triangles": 436,
+     "families": [
+      "masonry"
+     ],
+     "meshes": [
+      "skyline_lod1_masonry"
+     ]
+    }
+   },
+   "triangles": {
+    "1": 436
+   },
+   "bounds": {
+    "min": [
+     -32,
+     0,
+     -27.716386795043945
+    ],
+    "max": [
+     32,
+     310,
+     27.716386795043945
+    ]
+   },
+   "materials": [
+    "M_V3_SkyAtlas",
+    "M_V3_SkyTop"
+   ],
+   "textures": [
+    "skyline_atlas"
+   ],
+   "nodes": [
+    "Sky_Canary_Pyramid",
+    "Sky_Canary_Round",
+    "Sky_City_Gherkin",
+    "Sky_City_Shard",
+    "Sky_City_Tower42",
+    "Sky_City_Wedge",
+    "Sky_Block_Office_A",
+    "Sky_Block_Office_B",
+    "Sky_Block_Office_C"
+   ],
+   "texturesPages": [
+    "skyline_atlas",
+    "skyline_atlas",
+    "skyline_atlas",
+    "skyline_atlas",
+    "skyline_atlas",
+    "skyline_atlas",
+    "skyline_atlas",
+    "skyline_atlas",
+    "skyline_atlas"
+   ],
+   "emissive": [],
+   "materialTable": {
+    "M_V3_SkyAtlas": "family:masonry",
+    "M_V3_SkyTop": "family:masonry"
+   }
+  },
+  {
+   "id": "city_ground",
+   "group": "v003",
+   "kind": "ground",
+   "name": "City ground tiles (40 m A/B)",
+   "licence": "PROJECT-OVERDRIVE-ORIGINAL",
+   "source": "Original PROJECT OVERDRIVE work (own geometry and sheets)",
+   "sourceFiles": [
+    "v003/city_ground/city_ground_tiles_v001.glb"
+   ],
+   "lods": {
+    "0": {
+     "triangles": 66,
+     "families": [
+      "masonry",
+      "trim"
+     ],
+     "meshes": [
+      "city_ground_lod0_masonry",
+      "city_ground_lod0_trim"
+     ]
+    }
+   },
+   "triangles": {
+    "0": 66
+   },
+   "bounds": {
+    "min": [
+     -20,
+     -0.5,
+     -20
+    ],
+    "max": [
+     20,
+     0.14399999380111694,
+     20
+    ]
+   },
+   "materials": [
+    "M_Ground_Asphalt",
+    "M_Ground_Kerb",
+    "M_Ground_Pave",
+    "M_Ground_Yard",
+    "M_Ground_Joint"
+   ],
+   "textures": [
+    "city_pave"
+   ],
+   "nodes": [
+    "Ground_Tile_40m_A",
+    "Ground_Tile_40m_B"
+   ],
+   "texturesPages": [
+    "city_pave",
+    "city_pave"
+   ],
+   "emissive": [],
+   "lodNote": "Static ground kit; the London road profile already draws the ground.",
+   "materialTable": {
+    "M_Ground_Asphalt": "family:masonry",
+    "M_Ground_Kerb": "family:masonry",
+    "M_Ground_Pave": "family:masonry",
+    "M_Ground_Yard": "family:masonry",
+    "M_Ground_Joint": "family:trim"
+   }
+  }
+ ],
+ "skyline": {
+  "file": "london-skyline.bin",
+  "triangles": 436,
+  "families": [
+   "masonry"
+  ],
+  "texture": "skyline_atlas",
+  "band": "> 900 m",
+  "placements": [
+   {
+    "node": "Sky_Block_Office_A",
+    "d": 1720,
+    "l": 70,
+    "heading": 0
+   },
+   {
+    "node": "Sky_City_Gherkin",
+    "d": 1790,
+    "l": 96,
+    "heading": 20
+   },
+   {
+    "node": "Sky_City_Tower42",
+    "d": 1870,
+    "l": 64,
+    "heading": 40
+   },
+   {
+    "node": "Sky_City_Shard",
+    "d": 1930,
+    "l": 118,
+    "heading": 15
+   },
+   {
+    "node": "Sky_City_Wedge",
+    "d": 2000,
+    "l": 76,
+    "heading": 30
+   },
+   {
+    "node": "Sky_Block_Office_B",
+    "d": 1900,
+    "l": -78,
+    "heading": 200
+   },
+   {
+    "node": "Sky_Block_Office_C",
+    "d": 1750,
+    "l": -96,
+    "heading": 180
+   },
+   {
+    "node": "Sky_Canary_Pyramid",
+    "d": 2440,
+    "l": 74,
+    "heading": 10
+   },
+   {
+    "node": "Sky_Canary_Round",
+    "d": 2500,
+    "l": 108,
+    "heading": 35
+   }
+  ],
+  "note": "World-fixed far backdrop. Replace the placeholder skylineMesh when the pack is active."
+ },
+ "lampPools": {
+  "lampPointLocal": [
+   0,
+   4.78,
+   0
+  ],
+  "counts": {
+   "total": 52,
+   "victorian": 6,
+   "modern": 46
+  },
+  "lamps": [
+   {
+    "chunk": 0,
+    "set": "lamp_victorian",
+    "kind": "victorian",
+    "d": 18,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     -4.03,
+     22.07,
+     18.47
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     -4.03,
+     26.85,
+     18.47
+    ],
+    "poolColour": [
+     255,
+     196,
+     120
+    ],
+    "radius": 14
+   },
+   {
+    "chunk": 0,
+    "set": "lamp_victorian",
+    "kind": "victorian",
+    "d": 40,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     8.83,
+     22.44,
+     39.28
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     8.83,
+     27.22,
+     39.28
+    ],
+    "poolColour": [
+     255,
+     196,
+     120
+    ],
+    "radius": 14
+   },
+   {
+    "chunk": 0,
+    "set": "lamp_victorian",
+    "kind": "victorian",
+    "d": 62,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     0.46,
+     22.82,
+     62.25
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     0.46,
+     27.6,
+     62.25
+    ],
+    "poolColour": [
+     255,
+     196,
+     120
+    ],
+    "radius": 14
+   },
+   {
+    "chunk": 1,
+    "set": "lamp_victorian",
+    "kind": "victorian",
+    "d": 84,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     13.24,
+     23.18,
+     83.05
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     13.24,
+     27.96,
+     83.05
+    ],
+    "poolColour": [
+     255,
+     196,
+     120
+    ],
+    "radius": 14
+   },
+   {
+    "chunk": 1,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 106,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     5.1,
+     23.54,
+     106.08
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     5.1,
+     28.32,
+     106.08
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 1,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 128,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     18.19,
+     23.86,
+     126.71
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     18.19,
+     28.64,
+     126.71
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 1,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 150,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     10.21,
+     24.18,
+     149.8
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     10.21,
+     28.96,
+     149.8
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 2,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 172,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     23.34,
+     24.46,
+     170.38
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     23.34,
+     29.24,
+     170.38
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 2,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 194,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     15.56,
+     24.75,
+     193.53
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     15.56,
+     29.53,
+     193.53
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 2,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 216,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     29,
+     24.98,
+     213.92
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     29,
+     29.76,
+     213.92
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 2,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 238,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     21.74,
+     25.23,
+     237.24
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     21.74,
+     30.01,
+     237.24
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 3,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 260,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     35.8,
+     25.42,
+     257.2
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     35.8,
+     30.2,
+     257.2
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 3,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 282,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     29.35,
+     25.62,
+     280.76
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     29.35,
+     30.4,
+     280.76
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 3,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 304,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     44.02,
+     25.77,
+     300.28
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     44.02,
+     30.55,
+     300.28
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 4,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 326,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     38.13,
+     25.92,
+     323.98
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     38.13,
+     30.7,
+     323.98
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 4,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 348,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     53.13,
+     26.03,
+     343.25
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     53.13,
+     30.81,
+     343.25
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 4,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 370,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     47.49,
+     26.13,
+     367.01
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     47.49,
+     30.91,
+     367.01
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 4,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 392,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     62.59,
+     26.2,
+     386.21
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     62.59,
+     30.98,
+     386.21
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 5,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 414,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     57.11,
+     26.2,
+     410.03
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     57.11,
+     30.98,
+     410.03
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 5,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 436,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     72.6,
+     26.28,
+     428.92
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     72.6,
+     31.06,
+     428.92
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 5,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 458,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     67.64,
+     26.29,
+     452.82
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     67.64,
+     31.07,
+     452.82
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 6,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 480,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     83.17,
+     26.3,
+     471.67
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     83.17,
+     31.08,
+     471.67
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 6,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 502,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     77.76,
+     26.24,
+     495.48
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     77.76,
+     31.02,
+     495.48
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 6,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 524,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     92.57,
+     26.25,
+     514.91
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     92.57,
+     31.03,
+     514.91
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 6,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 546,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     85.6,
+     26.13,
+     538.33
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     85.6,
+     30.91,
+     538.33
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 7,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 568,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     98.74,
+     26.09,
+     558.89
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     98.74,
+     30.87,
+     558.89
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 7,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 590,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     90.48,
+     25.99,
+     581.88
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     90.48,
+     30.77,
+     581.88
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 7,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 612,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     103.42,
+     25.87,
+     602.57
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     103.42,
+     30.65,
+     602.57
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 7,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 634,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     95.96,
+     25.81,
+     625.84
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     95.96,
+     30.59,
+     625.84
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 8,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 656,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     110.54,
+     25.6,
+     645.39
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     110.54,
+     30.38,
+     645.39
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 8,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 678,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     105.95,
+     25.52,
+     669.26
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     105.95,
+     30.3,
+     669.26
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 8,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 700,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     122.12,
+     25.35,
+     687.53
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     122.12,
+     30.13,
+     687.53
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 9,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 722,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     118.53,
+     25.26,
+     711.71
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     118.53,
+     30.04,
+     711.71
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 9,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 744,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     136.15,
+     25,
+     728.56
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     136.15,
+     29.78,
+     728.56
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 9,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 766,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     136.27,
+     25.01,
+     753
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     136.27,
+     29.79,
+     753
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 9,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 788,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     157.3,
+     24.62,
+     765.25
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     157.3,
+     29.4,
+     765.25
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 10,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 810,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     165.3,
+     24.71,
+     788.22
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     165.3,
+     29.49,
+     788.22
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 10,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 832,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     189.36,
+     24.35,
+     792.44
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     189.36,
+     29.13,
+     792.44
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 10,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 854,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     203.57,
+     24.34,
+     812.25
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     203.57,
+     29.12,
+     812.25
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 10,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 876,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     227.98,
+     24.07,
+     811.36
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     227.98,
+     28.85,
+     811.36
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 11,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 898,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     245,
+     23.99,
+     828.85
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     245,
+     28.77,
+     828.85
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 11,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 920,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     269.19,
+     23.79,
+     825.41
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     269.19,
+     28.57,
+     825.41
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 11,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 942,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     287.63,
+     23.72,
+     841.49
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     287.63,
+     28.5,
+     841.49
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 12,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 964,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     311.34,
+     23.49,
+     835.63
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     311.34,
+     28.27,
+     835.63
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 12,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 986,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     331.45,
+     23.43,
+     849.46
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     331.45,
+     28.21,
+     849.46
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 12,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 1008,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     354.48,
+     23.25,
+     841.33
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     354.48,
+     28.03,
+     841.33
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 12,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 1030,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     375.65,
+     23.18,
+     853.49
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     375.65,
+     27.96,
+     853.49
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 13,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 1052,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     398.06,
+     23.02,
+     843.79
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     398.06,
+     27.8,
+     843.79
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 13,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 1074,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     419.93,
+     22.96,
+     854.65
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     419.93,
+     27.74,
+     854.65
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 13,
+    "set": "lamp_modern",
+    "kind": "modern",
+    "d": 1096,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     441.77,
+     22.82,
+     843.73
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     441.77,
+     27.6,
+     843.73
+    ],
+    "poolColour": [
+     235,
+     240,
+     255
+    ],
+    "radius": 12
+   },
+   {
+    "chunk": 0,
+    "set": "lamp_victorian",
+    "kind": "victorian",
+    "d": 26,
+    "side": -1,
+    "l": 5.3,
+    "pos": [
+     7.34,
+     22.17,
+     25.35
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     7.34,
+     26.95,
+     25.35
+    ],
+    "poolColour": [
+     255,
+     196,
+     120
+    ],
+    "radius": 14
+   },
+   {
+    "chunk": 0,
+    "set": "lamp_victorian",
+    "kind": "victorian",
+    "d": 40,
+    "side": 1,
+    "l": 5.3,
+    "pos": [
+     -1.72,
+     22.43,
+     40.38
+    ],
+    "lampPoint": [
+     0,
+     4.78,
+     0
+    ],
+    "worldPoint": [
+     -1.72,
+     27.21,
+     40.38
+    ],
+    "poolColour": [
+     255,
+     196,
+     120
+    ],
+    "radius": 14
+   }
+  ]
+ },
+ "fixtures": [
+  {
+   "chunk": 0,
+   "label": "Half Light wall lamp L",
+   "d": -2.55,
+   "pos": [
+    8.63,
+    23.77,
+    -2.6
+   ],
+   "colour": [
+    255,
+    192,
+    120
+   ],
+   "strength": 3.2,
+   "radius": 6,
+   "kind": "warm wall"
+  },
+  {
+   "chunk": 0,
+   "label": "Half Light wall lamp R",
+   "d": 2.55,
+   "pos": [
+    8.84,
+    23.77,
+    2.49
+   ],
+   "colour": [
+    255,
+    192,
+    120
+   ],
+   "strength": 3.2,
+   "radius": 6,
+   "kind": "warm wall"
+  },
+  {
+   "chunk": 0,
+   "label": "Half Light sign glow",
+   "d": 0,
+   "pos": [
+    8.87,
+    24.36,
+    -0.06
+   ],
+   "colour": [
+    255,
+    230,
+    184
+   ],
+   "strength": 1.6,
+   "radius": 4,
+   "kind": "shop"
+  },
+  {
+   "chunk": 0,
+   "label": "Half Light hanging sign glow",
+   "d": 2.55,
+   "pos": [
+    8.57,
+    23.71,
+    2.5
+   ],
+   "colour": [
+    255,
+    230,
+    184
+   ],
+   "strength": 1.6,
+   "radius": 4,
+   "kind": "shop"
+  }
+ ],
+ "placements": [
+  {
+   "kind": "half_light",
+   "asset": "half_light_front",
+   "d0": 0,
+   "d1": 6.22,
+   "side": -1,
+   "lateral": -9,
+   "front": 9,
+   "depth": 0.6,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 0
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 6.52,
+   "d1": 30.92,
+   "side": -1,
+   "lateral": -9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 0
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 31.12,
+   "d1": 55.52,
+   "side": -1,
+   "lateral": -9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 0
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 55.72,
+   "d1": 80.12,
+   "side": -1,
+   "lateral": -10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 0
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 80.32,
+   "d1": 104.72,
+   "side": -1,
+   "lateral": -9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 1
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 104.92,
+   "d1": 129.32,
+   "side": -1,
+   "lateral": -9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 1
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 129.52,
+   "d1": 153.92,
+   "side": -1,
+   "lateral": -10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 1
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 154.12,
+   "d1": 178.52,
+   "side": -1,
+   "lateral": -9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 1
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 178.72,
+   "d1": 203.12,
+   "side": -1,
+   "lateral": -9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 2
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 203.32,
+   "d1": 227.72,
+   "side": -1,
+   "lateral": -10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 2
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 262.2,
+   "d1": 286.6,
+   "side": -1,
+   "lateral": -9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 3
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 286.8,
+   "d1": 311.2,
+   "side": -1,
+   "lateral": -9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 3
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 311.4,
+   "d1": 335.8,
+   "side": -1,
+   "lateral": -10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 3
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 336,
+   "d1": 360.4,
+   "side": -1,
+   "lateral": -9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 4
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 360.6,
+   "d1": 385,
+   "side": -1,
+   "lateral": -9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 4
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 385.2,
+   "d1": 409.6,
+   "side": -1,
+   "lateral": -10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 4
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 409.8,
+   "d1": 434.2,
+   "side": -1,
+   "lateral": -9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 5
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 434.4,
+   "d1": 458.8,
+   "side": -1,
+   "lateral": -9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 5
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 459,
+   "d1": 483.4,
+   "side": -1,
+   "lateral": -10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 5
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 483.6,
+   "d1": 508,
+   "side": -1,
+   "lateral": -9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 6
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 508.2,
+   "d1": 532.6,
+   "side": -1,
+   "lateral": -9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 6
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 532.8,
+   "d1": 557.2,
+   "side": -1,
+   "lateral": -10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 6
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 557.4,
+   "d1": 581.8,
+   "side": -1,
+   "lateral": -9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 6
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 582,
+   "d1": 606.4,
+   "side": -1,
+   "lateral": -9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 7
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 606.6,
+   "d1": 631,
+   "side": -1,
+   "lateral": -10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 7
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 770.2,
+   "d1": 794.6,
+   "side": -1,
+   "lateral": -9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 9
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 794.8,
+   "d1": 819.2,
+   "side": -1,
+   "lateral": -9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 9
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 819.4,
+   "d1": 843.8,
+   "side": -1,
+   "lateral": -10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 10
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 844,
+   "d1": 868.4,
+   "side": -1,
+   "lateral": -9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 10
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 868.6,
+   "d1": 893,
+   "side": -1,
+   "lateral": -9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 10
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 893.2,
+   "d1": 917.6,
+   "side": -1,
+   "lateral": -10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 11
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 917.8,
+   "d1": 942.2,
+   "side": -1,
+   "lateral": -9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 11
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 942.4,
+   "d1": 966.8,
+   "side": -1,
+   "lateral": -9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 11
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 0,
+   "d1": 24.4,
+   "side": 1,
+   "lateral": 10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 0
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 24.6,
+   "d1": 49,
+   "side": 1,
+   "lateral": 9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 0
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 49.2,
+   "d1": 73.6,
+   "side": 1,
+   "lateral": 9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 0
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 73.8,
+   "d1": 98.2,
+   "side": 1,
+   "lateral": 10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 0
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 98.4,
+   "d1": 122.8,
+   "side": 1,
+   "lateral": 9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 1
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 123,
+   "d1": 147.4,
+   "side": 1,
+   "lateral": 9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 1
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 147.6,
+   "d1": 172,
+   "side": 1,
+   "lateral": 10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 1
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 172.2,
+   "d1": 196.6,
+   "side": 1,
+   "lateral": 9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 2
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 196.8,
+   "d1": 221.2,
+   "side": 1,
+   "lateral": 9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 2
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 221.4,
+   "d1": 245.8,
+   "side": 1,
+   "lateral": 10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 2
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 246,
+   "d1": 270.4,
+   "side": 1,
+   "lateral": 9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 3
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 270.6,
+   "d1": 295,
+   "side": 1,
+   "lateral": 9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 3
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 295.2,
+   "d1": 319.6,
+   "side": 1,
+   "lateral": 10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 3
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 319.8,
+   "d1": 344.2,
+   "side": 1,
+   "lateral": 9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 3
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 344.4,
+   "d1": 368.8,
+   "side": 1,
+   "lateral": 9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 4
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 369,
+   "d1": 393.4,
+   "side": 1,
+   "lateral": 10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 4
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 416.2,
+   "d1": 440.6,
+   "side": 1,
+   "lateral": 9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 5
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 440.8,
+   "d1": 465.2,
+   "side": 1,
+   "lateral": 9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 5
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 492.2,
+   "d1": 516.6,
+   "side": 1,
+   "lateral": 10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 6
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 516.8,
+   "d1": 541.2,
+   "side": 1,
+   "lateral": 9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 6
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 541.4,
+   "d1": 565.8,
+   "side": 1,
+   "lateral": 9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 6
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 566,
+   "d1": 590.4,
+   "side": 1,
+   "lateral": 10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 7
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 590.6,
+   "d1": 615,
+   "side": 1,
+   "lateral": 9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 7
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 615.2,
+   "d1": 639.6,
+   "side": 1,
+   "lateral": 9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 7
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 639.8,
+   "d1": 664.2,
+   "side": 1,
+   "lateral": 10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 7
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 664.4,
+   "d1": 688.8,
+   "side": 1,
+   "lateral": 9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 8
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 689,
+   "d1": 713.4,
+   "side": 1,
+   "lateral": 9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 8
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 713.6,
+   "d1": 738,
+   "side": 1,
+   "lateral": 10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 8
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 738.2,
+   "d1": 762.6,
+   "side": 1,
+   "lateral": 9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 9
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 762.8,
+   "d1": 787.2,
+   "side": 1,
+   "lateral": 9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 9
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 787.4,
+   "d1": 811.8,
+   "side": 1,
+   "lateral": 10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 9
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 812,
+   "d1": 836.4,
+   "side": 1,
+   "lateral": 9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 10
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 836.6,
+   "d1": 861,
+   "side": 1,
+   "lateral": 9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 10
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 861.2,
+   "d1": 885.6,
+   "side": 1,
+   "lateral": 10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 10
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 885.8,
+   "d1": 910.2,
+   "side": 1,
+   "lateral": 9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 11
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 910.4,
+   "d1": 934.8,
+   "side": 1,
+   "lateral": 9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 11
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 935,
+   "d1": 959.4,
+   "side": 1,
+   "lateral": 10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 11
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 959.6,
+   "d1": 984,
+   "side": 1,
+   "lateral": 9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 11
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 984.2,
+   "d1": 1008.6,
+   "side": 1,
+   "lateral": 9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 12
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 1008.8,
+   "d1": 1033.2,
+   "side": 1,
+   "lateral": 10.1,
+   "front": 10.1,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 12
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 1033.4,
+   "d1": 1057.8,
+   "side": 1,
+   "lateral": 9,
+   "front": 9,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 12
+  },
+  {
+   "kind": "terrace",
+   "asset": "terrace_block",
+   "d0": 1058,
+   "d1": 1082.4,
+   "side": 1,
+   "lateral": 9.5,
+   "front": 9.5,
+   "depth": 7.2,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 13
+  },
+  {
+   "kind": "parliament",
+   "asset": "parliament_riverside",
+   "d0": 1000,
+   "d1": 1055.4,
+   "side": -1,
+   "lateral": -22,
+   "front": 22,
+   "depth": 19.6,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 12
+  },
+  {
+   "kind": "parliament_bay",
+   "asset": "Parliament_Bay_3p2m",
+   "d0": 1055.4,
+   "d1": 1058.6,
+   "side": -1,
+   "lateral": -22,
+   "front": 22,
+   "depth": 9,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 13
+  },
+  {
+   "kind": "parliament_bay",
+   "asset": "Parliament_Bay_3p2m",
+   "d0": 1058.6,
+   "d1": 1061.8,
+   "side": -1,
+   "lateral": -22,
+   "front": 22,
+   "depth": 9,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 13
+  },
+  {
+   "kind": "parliament_bay",
+   "asset": "Parliament_Bay_3p2m",
+   "d0": 1061.8,
+   "d1": 1065,
+   "side": -1,
+   "lateral": -22,
+   "front": 22,
+   "depth": 9,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 13
+  },
+  {
+   "kind": "parliament_bay",
+   "asset": "Parliament_Bay_3p2m",
+   "d0": 1065,
+   "d1": 1068.2,
+   "side": -1,
+   "lateral": -22,
+   "front": 22,
+   "depth": 9,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 13
+  },
+  {
+   "kind": "tower",
+   "asset": "elizabeth_tower",
+   "d0": 1132.45,
+   "d1": 1147.55,
+   "side": 1,
+   "lateral": 8.5,
+   "front": 8.5,
+   "depth": 15.1,
+   "heading": 0,
+   "scale": 1,
+   "chunk": 14
+  }
+ ],
+ "chunkTable": [
+  {
+   "i": 0,
+   "start": 0,
+   "end": 80,
+   "length": 80,
+   "real": true,
+   "tris": {
+    "lod0": 44381,
+    "lod1": 3951,
+    "lod2": 4626
+   },
+   "draws": {
+    "lod0": 4,
+    "lod1": 4,
+    "lod2": 1
+   },
+   "families": {
+    "lod0": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod1": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod2": [
+     "masonry"
+    ]
+   },
+   "records": 27,
+   "blocks": [
+    {
+     "kind": "half_light",
+     "asset": "half_light_front",
+     "d0": 0,
+     "d1": 6.22,
+     "side": -1,
+     "front": 9,
+     "depth": 0.6,
+     "w": 6.22,
+     "H": 4.2,
+     "tone": 0
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 6.52,
+     "d1": 30.92,
+     "side": -1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 0
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 31.12,
+     "d1": 55.52,
+     "side": -1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 1
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 55.72,
+     "d1": 80.12,
+     "side": -1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 2
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 0,
+     "d1": 24.4,
+     "side": 1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 2
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 24.6,
+     "d1": 49,
+     "side": 1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 49.2,
+     "d1": 73.6,
+     "side": 1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 4
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 73.8,
+     "d1": 98.2,
+     "side": 1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 6
+    }
+   ],
+   "props": [
+    {
+     "asset": "bollard",
+     "node": null,
+     "d": 2.5,
+     "side": -1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "bollard",
+     "node": null,
+     "d": 5.5,
+     "side": -1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "bollard",
+     "node": null,
+     "d": 8.5,
+     "side": -1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "bollard",
+     "node": null,
+     "d": 11.5,
+     "side": -1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "bollard",
+     "node": null,
+     "d": 14.5,
+     "side": -1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "litter_bin",
+     "node": null,
+     "d": 34,
+     "side": -1,
+     "l": 5.6,
+     "heading": 0
+    },
+    {
+     "asset": "post_box",
+     "node": null,
+     "d": 34,
+     "side": -1,
+     "l": 5.5,
+     "heading": 0
+    },
+    {
+     "asset": "uk_signs",
+     "node": "Sign_30mph",
+     "d": 12,
+     "side": 1,
+     "l": 5.2,
+     "heading": 0
+    },
+    {
+     "asset": "uk_signs",
+     "node": "Sign_30mph",
+     "d": 12,
+     "side": -1,
+     "l": 5.2,
+     "heading": 0
+    }
+   ],
+   "lamps": [
+    {
+     "set": "lamp_victorian",
+     "kind": "victorian",
+     "d": 18,
+     "side": 1,
+     "l": 5.3,
+     "radius": 14,
+     "poolColour": [
+      255,
+      196,
+      120
+     ]
+    },
+    {
+     "set": "lamp_victorian",
+     "kind": "victorian",
+     "d": 40,
+     "side": -1,
+     "l": 5.3,
+     "radius": 14,
+     "poolColour": [
+      255,
+      196,
+      120
+     ]
+    },
+    {
+     "set": "lamp_victorian",
+     "kind": "victorian",
+     "d": 62,
+     "side": 1,
+     "l": 5.3,
+     "radius": 14,
+     "poolColour": [
+      255,
+      196,
+      120
+     ]
+    },
+    {
+     "set": "lamp_victorian",
+     "kind": "victorian",
+     "d": 26,
+     "side": -1,
+     "l": 5.3,
+     "radius": 14,
+     "poolColour": [
+      255,
+      196,
+      120
+     ]
+    },
+    {
+     "set": "lamp_victorian",
+     "kind": "victorian",
+     "d": 40,
+     "side": 1,
+     "l": 5.3,
+     "radius": 14,
+     "poolColour": [
+      255,
+      196,
+      120
+     ]
+    }
+   ],
+   "paint": 5
+  },
+  {
+   "i": 1,
+   "start": 80,
+   "end": 160,
+   "length": 80,
+   "real": true,
+   "tris": {
+    "lod0": 38838,
+    "lod1": 3812,
+    "lod2": 2744
+   },
+   "draws": {
+    "lod0": 4,
+    "lod1": 4,
+    "lod2": 1
+   },
+   "families": {
+    "lod0": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod1": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod2": [
+     "masonry"
+    ]
+   },
+   "records": 24,
+   "blocks": [
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 80.32,
+     "d1": 104.72,
+     "side": -1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 104.92,
+     "d1": 129.32,
+     "side": -1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 4
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 129.52,
+     "d1": 153.92,
+     "side": -1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 6
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 154.12,
+     "d1": 178.52,
+     "side": -1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 0
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 98.4,
+     "d1": 122.8,
+     "side": 1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 0
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 123,
+     "d1": 147.4,
+     "side": 1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 1
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 147.6,
+     "d1": 172,
+     "side": 1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 2
+    }
+   ],
+   "props": [
+    {
+     "asset": "bollard",
+     "node": null,
+     "d": 118,
+     "side": 1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "bollard",
+     "node": null,
+     "d": 120.4,
+     "side": 1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "bollard",
+     "node": null,
+     "d": 122.8,
+     "side": 1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "litter_bin",
+     "node": null,
+     "d": 150,
+     "side": 1,
+     "l": 5.6,
+     "heading": 0
+    },
+    {
+     "asset": "post_box",
+     "node": null,
+     "d": 96,
+     "side": 1,
+     "l": 5.5,
+     "heading": 0
+    },
+    {
+     "asset": "phone_box",
+     "node": null,
+     "d": 120,
+     "side": -1,
+     "l": 6.2,
+     "heading": 0
+    },
+    {
+     "asset": "uk_signs",
+     "node": "Sign_KeepLeft",
+     "d": 120,
+     "side": 1,
+     "l": 5.2,
+     "heading": 0
+    }
+   ],
+   "lamps": [
+    {
+     "set": "lamp_victorian",
+     "kind": "victorian",
+     "d": 84,
+     "side": -1,
+     "l": 5.3,
+     "radius": 14,
+     "poolColour": [
+      255,
+      196,
+      120
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 106,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 128,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 150,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    }
+   ],
+   "paint": 6
+  },
+  {
+   "i": 2,
+   "start": 160,
+   "end": 240,
+   "length": 80,
+   "real": true,
+   "tris": {
+    "lod0": 27123,
+    "lod1": 2583,
+    "lod2": 1960
+   },
+   "draws": {
+    "lod0": 4,
+    "lod1": 4,
+    "lod2": 1
+   },
+   "families": {
+    "lod0": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod1": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod2": [
+     "masonry"
+    ]
+   },
+   "records": 15,
+   "blocks": [
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 178.72,
+     "d1": 203.12,
+     "side": -1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 1
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 203.32,
+     "d1": 227.72,
+     "side": -1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 2
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 172.2,
+     "d1": 196.6,
+     "side": 1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 196.8,
+     "d1": 221.2,
+     "side": 1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 4
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 221.4,
+     "d1": 245.8,
+     "side": 1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 6
+    }
+   ],
+   "props": [
+    {
+     "asset": "uk_signs",
+     "node": "Sign_BendLeft",
+     "d": 200,
+     "side": 1,
+     "l": 5.2,
+     "heading": 0
+    }
+   ],
+   "lamps": [
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 172,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 194,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 216,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 238,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    }
+   ],
+   "paint": 5
+  },
+  {
+   "i": 3,
+   "start": 240,
+   "end": 320,
+   "length": 80,
+   "real": true,
+   "tris": {
+    "lod0": 38579,
+    "lod1": 3703,
+    "lod2": 2744
+   },
+   "draws": {
+    "lod0": 4,
+    "lod1": 4,
+    "lod2": 1
+   },
+   "families": {
+    "lod0": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod1": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod2": [
+     "masonry"
+    ]
+   },
+   "records": 22,
+   "blocks": [
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 262.2,
+     "d1": 286.6,
+     "side": -1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 286.8,
+     "d1": 311.2,
+     "side": -1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 4
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 311.4,
+     "d1": 335.8,
+     "side": -1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 6
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 246,
+     "d1": 270.4,
+     "side": 1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 0
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 270.6,
+     "d1": 295,
+     "side": 1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 1
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 295.2,
+     "d1": 319.6,
+     "side": 1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 2
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 319.8,
+     "d1": 344.2,
+     "side": 1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    }
+   ],
+   "props": [
+    {
+     "asset": "traffic_light",
+     "node": null,
+     "d": 245.5,
+     "side": -1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "traffic_light",
+     "node": null,
+     "d": 254.5,
+     "side": -1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "litter_bin",
+     "node": null,
+     "d": 310,
+     "side": -1,
+     "l": 5.6,
+     "heading": 0
+    },
+    {
+     "asset": "post_box",
+     "node": null,
+     "d": 250,
+     "side": 1,
+     "l": 5.5,
+     "heading": 0
+    },
+    {
+     "asset": "bus_stop",
+     "node": null,
+     "d": 300,
+     "side": 1,
+     "l": 5.4,
+     "heading": 180
+    },
+    {
+     "asset": "uk_signs",
+     "node": "Sign_BendRight",
+     "d": 268,
+     "side": -1,
+     "l": 5.2,
+     "heading": 0
+    },
+    {
+     "asset": "uk_signs",
+     "node": "Sign_OneWay",
+     "d": 254,
+     "side": -1,
+     "l": 5.2,
+     "heading": 0
+    }
+   ],
+   "lamps": [
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 260,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 282,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 304,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    }
+   ],
+   "paint": 5
+  },
+  {
+   "i": 4,
+   "start": 320,
+   "end": 400,
+   "length": 80,
+   "real": true,
+   "tris": {
+    "lod0": 29156,
+    "lod1": 2812,
+    "lod2": 1960
+   },
+   "draws": {
+    "lod0": 4,
+    "lod1": 4,
+    "lod2": 1
+   },
+   "families": {
+    "lod0": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod1": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod2": [
+     "masonry"
+    ]
+   },
+   "records": 20,
+   "blocks": [
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 336,
+     "d1": 360.4,
+     "side": -1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 0
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 360.6,
+     "d1": 385,
+     "side": -1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 1
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 385.2,
+     "d1": 409.6,
+     "side": -1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 2
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 344.4,
+     "d1": 368.8,
+     "side": 1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 4
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 369,
+     "d1": 393.4,
+     "side": 1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 6
+    }
+   ],
+   "props": [
+    {
+     "asset": "bollard",
+     "node": null,
+     "d": 330,
+     "side": 1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "bollard",
+     "node": null,
+     "d": 332.4,
+     "side": 1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "bollard",
+     "node": null,
+     "d": 334.8,
+     "side": 1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "uk_signs",
+     "node": "Sign_20mph",
+     "d": 330,
+     "side": 1,
+     "l": 5.2,
+     "heading": 0
+    },
+    {
+     "asset": "uk_signs",
+     "node": "Sign_20mph",
+     "d": 330,
+     "side": -1,
+     "l": 5.2,
+     "heading": 0
+    }
+   ],
+   "lamps": [
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 326,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 348,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 370,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 392,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    }
+   ],
+   "paint": 6
+  },
+  {
+   "i": 5,
+   "start": 400,
+   "end": 480,
+   "length": 80,
+   "real": true,
+   "tris": {
+    "lod0": 26857,
+    "lod1": 2887,
+    "lod2": 1960
+   },
+   "draws": {
+    "lod0": 4,
+    "lod1": 4,
+    "lod2": 1
+   },
+   "families": {
+    "lod0": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod1": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod2": [
+     "masonry"
+    ]
+   },
+   "records": 17,
+   "blocks": [
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 409.8,
+     "d1": 434.2,
+     "side": -1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 434.4,
+     "d1": 458.8,
+     "side": -1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 4
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 459,
+     "d1": 483.4,
+     "side": -1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 6
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 416.2,
+     "d1": 440.6,
+     "side": 1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 0
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 440.8,
+     "d1": 465.2,
+     "side": 1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 1
+    }
+   ],
+   "props": [
+    {
+     "asset": "traffic_light",
+     "node": null,
+     "d": 403.5,
+     "side": 1,
+     "l": 5,
+     "heading": 180
+    },
+    {
+     "asset": "traffic_light",
+     "node": null,
+     "d": 416.5,
+     "side": 1,
+     "l": 5,
+     "heading": 180
+    },
+    {
+     "asset": "traffic_light",
+     "node": null,
+     "d": 473.5,
+     "side": 1,
+     "l": 5,
+     "heading": 180
+    },
+    {
+     "asset": "litter_bin",
+     "node": null,
+     "d": 420,
+     "side": 1,
+     "l": 5.6,
+     "heading": 0
+    }
+   ],
+   "lamps": [
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 414,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 436,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 458,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    }
+   ],
+   "paint": 5
+  },
+  {
+   "i": 6,
+   "start": 480,
+   "end": 560,
+   "length": 80,
+   "real": true,
+   "tris": {
+    "lod0": 36451,
+    "lod1": 3623,
+    "lod2": 2744
+   },
+   "draws": {
+    "lod0": 4,
+    "lod1": 4,
+    "lod2": 1
+   },
+   "families": {
+    "lod0": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod1": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod2": [
+     "masonry"
+    ]
+   },
+   "records": 19,
+   "blocks": [
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 483.6,
+     "d1": 508,
+     "side": -1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 0
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 508.2,
+     "d1": 532.6,
+     "side": -1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 1
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 532.8,
+     "d1": 557.2,
+     "side": -1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 2
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 557.4,
+     "d1": 581.8,
+     "side": -1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 492.2,
+     "d1": 516.6,
+     "side": 1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 2
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 516.8,
+     "d1": 541.2,
+     "side": 1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 541.4,
+     "d1": 565.8,
+     "side": 1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 2
+    }
+   ],
+   "props": [
+    {
+     "asset": "traffic_light",
+     "node": null,
+     "d": 482.5,
+     "side": 1,
+     "l": 5,
+     "heading": 180
+    },
+    {
+     "asset": "litter_bin",
+     "node": null,
+     "d": 530,
+     "side": -1,
+     "l": 5.6,
+     "heading": 0
+    },
+    {
+     "asset": "bus_stop",
+     "node": null,
+     "d": 480,
+     "side": 1,
+     "l": 5.4,
+     "heading": 180
+    }
+   ],
+   "lamps": [
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 480,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 502,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 524,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 546,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    }
+   ],
+   "paint": 5
+  },
+  {
+   "i": 7,
+   "start": 560,
+   "end": 640,
+   "length": 80,
+   "real": true,
+   "tris": {
+    "lod0": 31696,
+    "lod1": 3140,
+    "lod2": 2352
+   },
+   "draws": {
+    "lod0": 4,
+    "lod1": 4,
+    "lod2": 1
+   },
+   "families": {
+    "lod0": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod1": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod2": [
+     "masonry"
+    ]
+   },
+   "records": 18,
+   "blocks": [
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 582,
+     "d1": 606.4,
+     "side": -1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 4
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 606.6,
+     "d1": 631,
+     "side": -1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 6
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 566,
+     "d1": 590.4,
+     "side": 1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 590.6,
+     "d1": 615,
+     "side": 1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 4
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 615.2,
+     "d1": 639.6,
+     "side": 1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 6
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 639.8,
+     "d1": 664.2,
+     "side": 1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 2
+    }
+   ],
+   "props": [
+    {
+     "asset": "post_box",
+     "node": null,
+     "d": 590,
+     "side": -1,
+     "l": 5.5,
+     "heading": 0
+    },
+    {
+     "asset": "phone_box",
+     "node": null,
+     "d": 620,
+     "side": 1,
+     "l": 6.2,
+     "heading": 0
+    }
+   ],
+   "lamps": [
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 568,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 590,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 612,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 634,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    }
+   ],
+   "paint": 6
+  },
+  {
+   "i": 8,
+   "start": 640,
+   "end": 720,
+   "length": 80,
+   "real": true,
+   "tris": {
+    "lod0": 19927,
+    "lod1": 2071,
+    "lod2": 1176
+   },
+   "draws": {
+    "lod0": 4,
+    "lod1": 4,
+    "lod2": 1
+   },
+   "families": {
+    "lod0": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod1": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod2": [
+     "masonry"
+    ]
+   },
+   "records": 18,
+   "blocks": [
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 664.4,
+     "d1": 688.8,
+     "side": 1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 689,
+     "d1": 713.4,
+     "side": 1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 4
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 713.6,
+     "d1": 738,
+     "side": 1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 6
+    }
+   ],
+   "props": [
+    {
+     "asset": "bollard",
+     "node": null,
+     "d": 700,
+     "side": 1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "bollard",
+     "node": null,
+     "d": 702.4,
+     "side": 1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "bollard",
+     "node": null,
+     "d": 704.8,
+     "side": 1,
+     "l": 5,
+     "heading": 0
+    },
+    {
+     "asset": "litter_bin",
+     "node": null,
+     "d": 640,
+     "side": 1,
+     "l": 5.6,
+     "heading": 0
+    },
+    {
+     "asset": "litter_bin",
+     "node": null,
+     "d": 705,
+     "side": -1,
+     "l": 5.6,
+     "heading": 0
+    },
+    {
+     "asset": "uk_signs",
+     "node": "Sign_KeepLeft",
+     "d": 700,
+     "side": -1,
+     "l": 5.2,
+     "heading": 0
+    },
+    {
+     "asset": "uk_signs",
+     "node": "Sign_20mph",
+     "d": 640,
+     "side": -1,
+     "l": 5.2,
+     "heading": 0
+    }
+   ],
+   "lamps": [
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 656,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 678,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 700,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    }
+   ],
+   "paint": 5
+  },
+  {
+   "i": 9,
+   "start": 720,
+   "end": 800,
+   "length": 80,
+   "real": true,
+   "tris": {
+    "lod0": 26673,
+    "lod1": 2719,
+    "lod2": 1960
+   },
+   "draws": {
+    "lod0": 4,
+    "lod1": 4,
+    "lod2": 1
+   },
+   "families": {
+    "lod0": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod1": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod2": [
+     "masonry"
+    ]
+   },
+   "records": 16,
+   "blocks": [
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 770.2,
+     "d1": 794.6,
+     "side": -1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 2
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 794.8,
+     "d1": 819.2,
+     "side": -1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 738.2,
+     "d1": 762.6,
+     "side": 1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 2
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 762.8,
+     "d1": 787.2,
+     "side": 1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 787.4,
+     "d1": 811.8,
+     "side": 1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 4
+    }
+   ],
+   "props": [
+    {
+     "asset": "post_box",
+     "node": null,
+     "d": 790,
+     "side": 1,
+     "l": 5.5,
+     "heading": 0
+    },
+    {
+     "asset": "bus_stop",
+     "node": null,
+     "d": 760,
+     "side": -1,
+     "l": 5.4,
+     "heading": 180
+    }
+   ],
+   "lamps": [
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 722,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 744,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 766,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 788,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    }
+   ],
+   "paint": 5
+  },
+  {
+   "i": 10,
+   "start": 800,
+   "end": 880,
+   "length": 80,
+   "real": true,
+   "tris": {
+    "lod0": 31318,
+    "lod1": 3112,
+    "lod2": 2352
+   },
+   "draws": {
+    "lod0": 4,
+    "lod1": 4,
+    "lod2": 1
+   },
+   "families": {
+    "lod0": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod1": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod2": [
+     "masonry"
+    ]
+   },
+   "records": 17,
+   "blocks": [
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 819.4,
+     "d1": 843.8,
+     "side": -1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 4
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 844,
+     "d1": 868.4,
+     "side": -1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 6
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 868.6,
+     "d1": 893,
+     "side": -1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 2
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 812,
+     "d1": 836.4,
+     "side": 1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 6
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 836.6,
+     "d1": 861,
+     "side": 1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 2
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 861.2,
+     "d1": 885.6,
+     "side": 1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    }
+   ],
+   "props": [
+    {
+     "asset": "litter_bin",
+     "node": null,
+     "d": 820,
+     "side": 1,
+     "l": 5.6,
+     "heading": 0
+    }
+   ],
+   "lamps": [
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 810,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 832,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 854,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 876,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    }
+   ],
+   "paint": 6
+  },
+  {
+   "i": 11,
+   "start": 880,
+   "end": 960,
+   "length": 80,
+   "real": true,
+   "tris": {
+    "lod0": 37845,
+    "lod1": 3403,
+    "lod2": 2744
+   },
+   "draws": {
+    "lod0": 4,
+    "lod1": 4,
+    "lod2": 1
+   },
+   "families": {
+    "lod0": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod1": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod2": [
+     "masonry"
+    ]
+   },
+   "records": 19,
+   "blocks": [
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 893.2,
+     "d1": 917.6,
+     "side": -1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 917.8,
+     "d1": 942.2,
+     "side": -1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 4
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 942.4,
+     "d1": 966.8,
+     "side": -1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 6
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 885.8,
+     "d1": 910.2,
+     "side": 1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 4
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 910.4,
+     "d1": 934.8,
+     "side": 1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 6
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 935,
+     "d1": 959.4,
+     "side": 1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 2
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 959.6,
+     "d1": 984,
+     "side": 1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    }
+   ],
+   "props": [
+    {
+     "asset": "litter_bin",
+     "node": null,
+     "d": 905,
+     "side": -1,
+     "l": 5.6,
+     "heading": 0
+    },
+    {
+     "asset": "phone_box",
+     "node": null,
+     "d": 890,
+     "side": 1,
+     "l": 6.2,
+     "heading": 0
+    },
+    {
+     "asset": "uk_signs",
+     "node": "Sign_20mph",
+     "d": 890,
+     "side": 1,
+     "l": 5.2,
+     "heading": 0
+    },
+    {
+     "asset": "uk_signs",
+     "node": "Sign_BendRight",
+     "d": 880,
+     "side": 1,
+     "l": 5.2,
+     "heading": 0
+    }
+   ],
+   "lamps": [
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 898,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 920,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 942,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    }
+   ],
+   "paint": 5
+  },
+  {
+   "i": 12,
+   "start": 960,
+   "end": 1040,
+   "length": 80,
+   "real": true,
+   "tris": {
+    "lod0": 25517,
+    "lod1": 1971,
+    "lod2": 4696
+   },
+   "draws": {
+    "lod0": 4,
+    "lod1": 4,
+    "lod2": 1
+   },
+   "families": {
+    "lod0": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod1": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod2": [
+     "masonry"
+    ]
+   },
+   "records": 16,
+   "blocks": [
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 984.2,
+     "d1": 1008.6,
+     "side": 1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 5
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 1008.8,
+     "d1": 1033.2,
+     "side": 1,
+     "front": 10.1,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 6
+    },
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 1033.4,
+     "d1": 1057.8,
+     "side": 1,
+     "front": 9,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 3
+    },
+    {
+     "kind": "parliament",
+     "asset": "parliament_riverside",
+     "d0": 1000,
+     "d1": 1055.4,
+     "side": -1,
+     "front": 22,
+     "depth": 19.6,
+     "w": 55.4,
+     "H": 69,
+     "tone": 3
+    }
+   ],
+   "props": [
+    {
+     "asset": "litter_bin",
+     "node": null,
+     "d": 990,
+     "side": 1,
+     "l": 5.6,
+     "heading": 0
+    },
+    {
+     "asset": "post_box",
+     "node": null,
+     "d": 1012,
+     "side": 1,
+     "l": 5.5,
+     "heading": 0
+    },
+    {
+     "asset": "uk_signs",
+     "node": "Sign_20mph",
+     "d": 1000,
+     "side": -1,
+     "l": 5.2,
+     "heading": 0
+    }
+   ],
+   "lamps": [
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 964,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 986,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 1008,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 1030,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    }
+   ],
+   "paint": 5
+  },
+  {
+   "i": 13,
+   "start": 1040,
+   "end": 1120,
+   "length": 80,
+   "real": true,
+   "tris": {
+    "lod0": 9018,
+    "lod1": 1022,
+    "lod2": 1320
+   },
+   "draws": {
+    "lod0": 4,
+    "lod1": 4,
+    "lod2": 1
+   },
+   "families": {
+    "lod0": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod1": [
+     "masonry",
+     "trim",
+     "glass",
+     "glow"
+    ],
+    "lod2": [
+     "masonry"
+    ]
+   },
+   "records": 14,
+   "blocks": [
+    {
+     "kind": "terrace",
+     "asset": "terrace_block",
+     "d0": 1058,
+     "d1": 1082.4,
+     "side": 1,
+     "front": 9.5,
+     "depth": 7.2,
+     "w": 24.4,
+     "H": 11.92,
+     "tone": 4
+    },
+    {
+     "kind": "parliament_bay",
+     "asset": "Parliament_Bay_3p2m",
+     "d0": 1055.4,
+     "d1": 1058.6,
+     "side": -1,
+     "front": 22,
+     "depth": 9,
+     "w": 3.2,
+     "H": 24.6,
+     "tone": 3
+    },
+    {
+     "kind": "parliament_bay",
+     "asset": "Parliament_Bay_3p2m",
+     "d0": 1058.6,
+     "d1": 1061.8,
+     "side": -1,
+     "front": 22,
+     "depth": 9,
+     "w": 3.2,
+     "H": 24.6,
+     "tone": 3
+    },
+    {
+     "kind": "parliament_bay",
+     "asset": "Parliament_Bay_3p2m",
+     "d0": 1061.8,
+     "d1": 1065,
+     "side": -1,
+     "front": 22,
+     "depth": 9,
+     "w": 3.2,
+     "H": 24.6,
+     "tone": 3
+    },
+    {
+     "kind": "parliament_bay",
+     "asset": "Parliament_Bay_3p2m",
+     "d0": 1065,
+     "d1": 1068.2,
+     "side": -1,
+     "front": 22,
+     "depth": 9,
+     "w": 3.2,
+     "H": 24.6,
+     "tone": 3
+    }
+   ],
+   "props": [
+    {
+     "asset": "litter_bin",
+     "node": null,
+     "d": 1060,
+     "side": 1,
+     "l": 5.6,
+     "heading": 0
+    },
+    {
+     "asset": "bus_stop",
+     "node": null,
+     "d": 1040,
+     "side": -1,
+     "l": 5.4,
+     "heading": 180
+    }
+   ],
+   "lamps": [
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 1052,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 1074,
+     "side": 1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    },
+    {
+     "set": "lamp_modern",
+     "kind": "modern",
+     "d": 1096,
+     "side": -1,
+     "l": 5.3,
+     "radius": 12,
+     "poolColour": [
+      235,
+      240,
+      255
+     ]
+    }
+   ],
+   "paint": 4
+  },
+  {
+   "i": 14,
+   "start": 1120,
+   "end": 1200,
+   "length": 80,
+   "real": true,
+   "tris": {
+    "lod0": 770,
+    "lod1": 158,
+    "lod2": 84
+   },
+   "draws": {
+    "lod0": 3,
+    "lod1": 2,
+    "lod2": 1
+   },
+   "families": {
+    "lod0": [
+     "masonry",
+     "trim",
+     "glass"
+    ],
+    "lod1": [
+     "masonry",
+     "trim"
+    ],
+    "lod2": [
+     "masonry"
+    ]
+   },
+   "records": 1,
+   "blocks": [
+    {
+     "kind": "tower",
+     "asset": "elizabeth_tower",
+     "d0": 1132.45,
+     "d1": 1147.55,
+     "side": 1,
+     "front": 8.5,
+     "depth": 15.1,
+     "w": 15.1,
+     "H": 96.2,
+     "tone": 3
+    }
+   ],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 15,
+   "start": 1200,
+   "end": 1280,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 16,
+   "start": 1280,
+   "end": 1360,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 17,
+   "start": 1360,
+   "end": 1440,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 18,
+   "start": 1440,
+   "end": 1520,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 19,
+   "start": 1520,
+   "end": 1600,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 20,
+   "start": 1600,
+   "end": 1680,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 21,
+   "start": 1680,
+   "end": 1760,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 22,
+   "start": 1760,
+   "end": 1840,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 23,
+   "start": 1840,
+   "end": 1920,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 24,
+   "start": 1920,
+   "end": 2000,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 25,
+   "start": 2000,
+   "end": 2080,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 26,
+   "start": 2080,
+   "end": 2160,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 27,
+   "start": 2160,
+   "end": 2240,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 28,
+   "start": 2240,
+   "end": 2320,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 29,
+   "start": 2320,
+   "end": 2400,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 30,
+   "start": 2400,
+   "end": 2480,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 31,
+   "start": 2480,
+   "end": 2560,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 32,
+   "start": 2560,
+   "end": 2640,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 33,
+   "start": 2640,
+   "end": 2720,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 34,
+   "start": 2720,
+   "end": 2800,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 35,
+   "start": 2800,
+   "end": 2880,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 36,
+   "start": 2880,
+   "end": 2960,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 37,
+   "start": 2960,
+   "end": 3040,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 38,
+   "start": 3040,
+   "end": 3120,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 39,
+   "start": 3120,
+   "end": 3200,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 40,
+   "start": 3200,
+   "end": 3280,
+   "length": 80,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  },
+  {
+   "i": 41,
+   "start": 3280,
+   "end": 3300,
+   "length": 20,
+   "real": false,
+   "tris": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "draws": {
+    "lod0": 0,
+    "lod1": 0,
+    "lod2": 0
+   },
+   "families": {
+    "lod0": [],
+    "lod1": [],
+    "lod2": []
+   },
+   "records": 0,
+   "blocks": [],
+   "props": [],
+   "lamps": [],
+   "paint": 0
+  }
+ ],
+ "budgets": {
+  "groupCap": 80000,
+  "drawsPerPass": 4,
+  "drawsHard": 6,
+  "recordsPerChunk": 5000,
+  "atlasMax": 2048,
+  "groupTris": {
+   "v001": 6614,
+   "v002": 4797,
+   "v003": 4588
+  },
+  "worstChunkLod0": 44381,
+  "worstChunkRecords": 27,
+  "texturesDecodedBytes": 61079552
+ },
+ "asserts": [
+  {
+   "name": "material table: every GLB material is in the pack material table",
+   "ok": true,
+   "detail": "all known"
+  },
+  {
+   "name": "group tri budget: v001 <= 80000 tris",
+   "ok": true,
+   "detail": "6614 tris"
+  },
+  {
+   "name": "group tri budget: v002 <= 80000 tris",
+   "ok": true,
+   "detail": "4797 tris"
+  },
+  {
+   "name": "group tri budget: v003 <= 80000 tris",
+   "ok": true,
+   "detail": "4588 tris"
+  },
+  {
+   "name": "per-chunk LOD0 tri budget <= 80000 tris (real chunks 0-14)",
+   "ok": true,
+   "detail": "worst chunk 0: 44381 tris"
+  },
+  {
+   "name": "draws per pass: LOD0 <= 4 families (hard 6), LOD1 <= 4, LOD2 = 1 masonry",
+   "ok": true,
+   "detail": "worst LOD0 4 families, 0 chunks over"
+  },
+  {
+   "name": "chunk instance record cap <= 5,000",
+   "ok": true,
+   "detail": "worst chunk 0: 27 records"
+  },
+  {
+   "name": "atlas size <= 2,048 px",
+   "ok": true,
+   "detail": "largest 2048 px; 12 pages"
+  },
+  {
+   "name": "no LOD missing (every required LOD present per asset)",
+   "ok": true,
+   "detail": "16 assets checked"
+  },
+  {
+   "name": "chunk LOD2 present for every real chunk",
+   "ok": true,
+   "detail": "15/15 chunks"
+  },
+  {
+   "name": "licence id present on every asset",
+   "ok": true,
+   "detail": "17 assets = PROJECT-OVERDRIVE-ORIGINAL"
+  },
+  {
+   "name": "decoded texture total <= 64 MB",
+   "ok": true,
+   "detail": "58.3 MB"
+  }
+ ],
+ "gaps": [
+  "Lamp fixtures: lamp glass is an emissive mesh with no real light; pools come from the LampPoint list (8 pool caps, 4 shadow casters are renderer work).",
+  "Facade detail is still flat tone colour in the chunk packets (hard shader path). The masonry, data and trim atlases are packed for the textured facade pass.",
+  "Parliament and the terrace have no explicit LOD2 mesh; chunk LOD2 merges the LOD1 silhouette.",
+  "No LODs for UK signs and road paint; road paint strips are 6 mm above the cambered road.",
+  "Pavement kit and city ground tiles are in the kit packet but not placed: the London road profile already draws kerbs and pavement.",
+  "Half Light has no LOD chain and no bar interior.",
+  "Parked cars, street trees, railings and benches have no slice model yet."
+ ]
+}

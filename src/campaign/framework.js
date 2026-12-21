@@ -85,7 +85,7 @@ export class Framework{
   get result(){return this.missions.result}
   blocksSim(){return this.transitions.blocksSim()}
   consumesKeys(){
-    return this.phase==='briefing'||this.phase==='cinematic'||this.phase==='result'||this.dialogue.state!=='closed'
+    return this.phase==='select'||this.phase==='briefing'||this.phase==='cinematic'||this.phase==='result'||this.dialogue.state!=='closed'
   }
   checkpointDistance(){
     const m=this.missions.mission
@@ -176,6 +176,14 @@ export class Framework{
   }
   onSuccess(){
     const r=this.missions.result
+    // Best result per mission: unassisted finishes only, lower time wins.
+    if(r.passed&&!r.assisted&&Number.isFinite(r.time)&&r.time>0){
+      const id=this.missions.missionId
+      const prev=this.saveData.best?.[id]
+      if(!prev||r.time<prev.time){
+        this.saveData.best={...(this.saveData.best||{}),[id]:{time:+r.time.toFixed(3),at:Date.now()}}
+      }
+    }
     this.phase='result'
     this.transitions.enter('result','success')
     this.saveRun('result');this.saveNow()
@@ -234,6 +242,29 @@ export class Framework{
       this.lastSaveNote=open?'debug overlay open':'debug overlay closed'
       this.overlay.render(true)
       return true
+    }
+    if(name==='open-select'){
+      if((this.phase!=='story'&&this.phase!=='select')||m.state!=='IDLE'||this.app.menu?.page)return false
+      this.phase='select'
+      this.transitions.enter('menu','mission-select')
+      this.adapter.setCampaignMission(false)
+      this.render()
+      return true
+    }
+    if(name==='close-select'){
+      if(this.phase!=='select')return false
+      this.adapter.cue('back')
+      this.phase='story'
+      this.transitions.enter('story','close-select')
+      this.render()
+      return true
+    }
+    if(name.startsWith('start-mission:')){
+      if(this.phase!=='select'||m.state!=='IDLE')return false
+      const id=name.slice('start-mission:'.length)
+      const row=this.selectModel().chapters.flatMap(c=>c.missions).find(r=>r.id===id)
+      if(!row||!row.canStart)return false
+      return this.startMission(id)
     }
     if(name==='start-test'){
       if(this.phase!=='story'||m.state!=='IDLE')return false
@@ -319,6 +350,7 @@ export class Framework{
       for(const f of ['test.done','test.choice.one','test.choice.two','scene.TEST_INTRO_01.seen','scene.TEST_INTRO_01.done','scene.TEST_CHOICE_01.seen','scene.TEST_CHOICE_01.done'])if(f in s.flags)s.flags[f]=false
       s.completed=s.completed.filter(id=>id!=='TEST-01')
       delete s.assisted['TEST-01']
+      if(this.saveData.best)delete this.saveData.best['TEST-01']
       this.missions.reset()
       this.cinematics.reset();this.dialogue.close()
       this.saveData.run=null
@@ -352,18 +384,55 @@ export class Framework{
     this.overlay.render(true)
   }
   // --- view ------------------------------------------------------------
+  // Mission select model: 4 canon chapters, 22 missions in order, states,
+  // best results from the save, and whether a start button is enabled.
+  selectModel(){
+    const best=this.saveData.best||{}
+    const reqText={prologue_done:'PR-01',london_done:'L-08',paris_done:'PA-06'}
+    const rows=[]
+    const chapters=this.chapters.list().map(ch=>{
+      const missions=ch.missions.map(m=>{
+        const b=best[m.id]
+        const state=m.state
+        const canStart=(state==='available'||state==='complete')&&m.playable&&this.missions.state==='IDLE'
+        let buttonLabel=state==='complete'?(m.playable?'Replay':'Complete'):state==='locked'?'Locked':m.playable?'Start':'Not built'
+        const row={
+          ...m,state,best:b?{...b}:null,
+          bestText:b?'Best '+b.time.toFixed(2)+' s':'No best',
+          canStart,buttonLabel,
+          note:m.playable?'':(state==='locked'?'Locked':'Mission content not built yet')
+        }
+        rows.push({...row,chapter:ch.id})
+        return row
+      })
+      return {id:ch.id,key:ch.key,name:ch.name,unlocked:ch.unlocked,requiresText:ch.requiresFlag?(reqText[ch.requiresFlag]||ch.requiresFlag):'',missions}
+    })
+    this._selectRows=rows
+    return {chapters}
+  }
   render(){
     if(!this.adapter?.root)return
     const m=this.missions,s=this.story
-    let card=null,subtitle=null,letterbox=false,skip=null,hint=null
-    if(this.phase==='briefing'&&m.mission){
+    const isTest=m.missionId==='TEST-01'
+    const chapter=m.mission?this.chapters.get(m.mission.chapter):null
+    let card=null,subtitle=null,letterbox=false,skip=null,hint=null,select=null
+    if(this.phase==='select'){
+      select=this.selectModel()
+    }else if(this.phase==='briefing'&&m.mission){
+      const gp=m.mission.gameplay||{}
+      const lines=isTest?[
+        'Wraps the existing STRADA time trial on Passo Sera.',
+        'Target time: '+gp.targetTime+' s. Enter starts. Escape abandons.',
+        'No driving, rendering or canon story data is changed by this test.'
+      ]:[
+        m.mission.place+'. Type: '+String(m.mission.type).replace(/_/g,' ')+'.',
+        gp.standIn?'Stand-in for M2: the existing STRADA time trial on Passo Sera stands in for this mission until the London map exists.':null,
+        gp.targetTime!=null?'Target time: '+gp.targetTime+' s. Finish under the target time.':null,
+        'Enter starts. Escape abandons the mission.'
+      ].filter(Boolean)
       card={
-        kicker:'TEST MISSION · NOT CANON',title:m.mission.name,
-        lines:[
-          'Wraps the existing STRADA time trial on Passo Sera.',
-          'Target time: '+m.mission.gameplay.targetTime+' s. Enter starts. Escape abandons.',
-          'No driving, rendering or canon story data is changed by this test.'
-        ],
+        kicker:isTest?'TEST MISSION · NOT CANON':[(chapter?chapter.name:'Overdrive'),'MISSION BRIEFING'].filter(Boolean).join(' · '),
+        title:m.mission.name,lines,
         actions:[{action:'begin',label:'Start',primary:true},{action:'abandon',label:'Abandon'}]
       }
     }else if(this.phase==='cinematic'){
@@ -378,9 +447,19 @@ export class Framework{
       if(passed){
         lines.push('Time: '+fmtTime(r.time)+(r.assisted?' (assisted pass, no best time)':''))
         lines.push('Saved to project-overdrive-v1: '+m.missionId+' complete'+(r.assisted?' (assisted)':'')+'.')
-        const next=m.nextMissionId()
-        lines.push(next?'Next mission: '+next:'Next: no further test mission. TEST-01 is the end of M2 test data.')
-        lines.push('Story flag: '+(m.missionId==='TEST-01'?'test.done = '+(s.has('test.done')?'true':'false'):(m.mission.flagsOnSuccess||[]).join(', ')+' saved'))
+        if(m.missionId==='IT-05'){
+          lines.push('Choice open: IT-06A The Sacrifice or IT-06B The Last Drive. Ending B is canon.')
+        }else{
+          const next=m.nextMissionId()
+          if(next){
+            const nr=this.missions.get(next)
+            lines.push('Next mission unlocked: '+next+(nr?' '+nr.name:'')+'.')
+          }else{
+            lines.push(isTest?'Next: no further test mission. TEST-01 is the end of M2 test data.':'Campaign complete.')
+          }
+        }
+        lines.push('Story flag: '+(isTest?'test.done = '+(s.has('test.done')?'true':'false'):(m.mission.flagsOnSuccess||[]).join(', ')+' saved'))
+        if(!r.assisted&&this.saveData.best?.[m.missionId])lines.push('Best result saved: '+fmtTime(this.saveData.best[m.missionId].time))
       }else{
         const reasonNames={time_over:'Target time missed (time over).',target_time:'Target time missed.',target_place:'Target place missed.',car_disabled:'Car disabled.'}
         lines.push('Reason: '+(reasonNames[r.reason]||r.reason||'failed'))
@@ -393,14 +472,15 @@ export class Framework{
         :[{action:'retry',label:'Retry',primary:true},{action:'abandon',label:'Abandon'}]
       if(!passed&&m.canSkipAfterFails())actions.push({action:'skip-mission',label:'Assisted pass'})
       card={
-        kicker:'TEST MISSION · RESULT',title:passed?'PASS':'FAIL',titleClass:passed?'pass':'fail',
+        kicker:isTest?'TEST MISSION · RESULT':[(chapter?chapter.name:'Overdrive'),'RESULT'].filter(Boolean).join(' · '),
+        title:passed?'PASS':'FAIL',titleClass:passed?'pass':'fail',
         lines,actions
       }
     }else if(this.dialogue.state!=='closed'){
       subtitle=this.dialogue.current()
     }
     this.adapter.render({
-      phase:this.phase,card,subtitle,letterbox,skip,hint,
+      phase:this.phase,card,subtitle,letterbox,skip,hint,select,
       debugOpen:this.overlay.open
     })
     this.overlay.render(true)

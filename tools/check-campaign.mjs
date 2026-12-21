@@ -55,6 +55,21 @@ try{
       cardText:document.querySelector('#campaign .od-card')?.textContent||'',
       debugHidden:document.querySelector('#campaign .od-debug').hidden,
       debugText:document.querySelector('#campaign .od-debug')?.textContent||'',
+      storyChapter:s.chapter,storyMission:s.mission,best:fw.saveData.best||{},
+      menuPage:app.menu?.page||'',
+      selectHidden:document.querySelector('#campaign .od-select').hidden,
+      selectRows:[...document.querySelectorAll('#campaign .od-select .od-mrow')].map(r=>({
+        id:r.querySelector('.od-mid')?.textContent,
+        name:r.querySelector('.od-mname')?.childNodes[0]?.textContent,
+        state:r.querySelector('.od-mstate')?.textContent,
+        best:r.querySelector('.od-mbest')?.textContent,
+        button:r.querySelector('button')?.textContent,
+        disabled:!!r.querySelector('button')?.disabled
+      })),
+      selectChapters:[...document.querySelectorAll('#campaign .od-select .od-chapter h3')].map(h=>h.textContent),
+      zCampaign:parseInt(getComputedStyle(document.querySelector('#campaign')).zIndex,10),
+      zOverlay:parseInt(getComputedStyle(document.querySelector('#overlay')).zIndex,10),
+      selectVisible:!document.querySelector('#campaign .od-select').hidden,
       save:JSON.parse(localStorage.getItem('project-overdrive-v1')||'null'),
       old:localStorage.getItem('strada-passo-sera-1')
     }
@@ -79,7 +94,7 @@ try{
   const oldBoot=c.old
   let oldJson=null
   try{oldJson=JSON.parse(oldBoot)}catch{}
-  check('fresh save written under new key only, version 1',c.save?.version===1&&c.save?.run===null)
+  check('fresh save written under new key only, version 2',c.save?.version===2&&c.save?.run===null&&JSON.stringify(c.save?.best)==='{}')
   check('old STRADA prefs key is kept and readable',!!oldJson&&oldJson.music===.25&&oldJson.sfx===.6,'music='+oldJson?.music+' sfx='+oldJson?.sfx)
   const oldAfterBoot=c.old
   await shot('01_debug_overlay_idle','Debug overlay (F9) on load: story phase, mission IDLE, save state')
@@ -169,6 +184,96 @@ try{
   await page.waitForFunction(()=>app.campaign.phase==='story',null,{timeout:5000})
   c=await camp()
   check('abandon returns to story and clears run',c.phase==='story'&&c.missionState==='IDLE'&&c.save?.run===null)
+
+  // ---- M2-T2: mission select, PR-01 stand-in chain, unlock, reload ----
+  await click('open-select')
+  await page.waitForFunction(()=>app.campaign.phase==='select',null,{timeout:5000})
+  await page.keyboard.press('F9') // hide debug panel for a clean mission select view
+  await page.waitForFunction(()=>document.querySelector('#campaign .od-debug').hidden,null,{timeout:3000})
+  c=await camp()
+  check('mission select opens before STRADA menus',c.phase==='select'&&c.transition==='menu'&&c.selectVisible===true&&c.zCampaign>c.zOverlay,'z='+c.zCampaign+'>'+c.zOverlay)
+  check('mission select has 4 canon chapters in order',c.selectChapters.length===4&&c.selectChapters[0].startsWith('Prologue')&&c.selectChapters[1].startsWith('London')&&c.selectChapters[2].startsWith('Paris')&&c.selectChapters[3].startsWith('Italy'),c.selectChapters.join(' | '))
+  check('mission select lists 22 missions in canon order',c.selectRows.length===22&&c.selectRows[0].id==='PR-01'&&c.selectRows[1].id==='L-01'&&c.selectRows[20].id==='IT-06A'&&c.selectRows[21].id==='IT-06B',c.selectRows.slice(0,3).map(r=>r.id).join(','))
+  check('PR-01 available with Start; L-01 locked; no best yet',c.selectRows[0].name==='The Last Stunt'&&c.selectRows[0].state==='available'&&c.selectRows[0].button==='Start'&&c.selectRows[0].disabled===false&&c.selectRows[0].best==='No best'&&c.selectRows[1].state==='locked'&&c.selectRows[1].button==='Locked'&&c.selectRows[1].disabled===true,JSON.stringify(c.selectRows[0]))
+  await shot('10_mission_select_initial','Mission select before progress: PR-01 available, L-01..IT-06B locked')
+
+  // Start PR-01 (time-trial stand-in).
+  await page.locator('#campaign [data-campaign-action="start-mission:PR-01"]').click()
+  await page.waitForFunction(()=>app.campaign.phase==='briefing'&&app.campaign.missions.missionId==='PR-01',null,{timeout:5000})
+  c=await camp()
+  check('PR-01 briefing opens from select and saves run.phase=briefing',c.phase==='briefing'&&c.cardTitle==='The Last Stunt'&&/Prologue/i.test(c.cardText)&&c.save?.run?.id==='PR-01'&&c.save?.run?.phase==='briefing',c.cardTitle)
+  await shot('11_pr01_briefing','PR-01 The Last Stunt briefing (time-trial stand-in) from mission select')
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(()=>app.campaign.phase==='gameplay'&&app.state.mode==='trial'&&app.state.racing&&app.campaign.missions.missionId==='PR-01',null,{timeout:8000})
+  c=await camp()
+  check('PR-01 starts the existing time trial with no intro scene',c.phase==='gameplay'&&c.driveMode==='trial'&&c.racing===true&&c.campaignMission===true&&c.blocksSim===false)
+  check('PR-01 active run saved',c.save?.run?.id==='PR-01'&&c.save?.run?.phase==='active'&&c.save?.run?.state==='ACTIVE')
+
+  // Live fail: target time over (900 s) -> FAIL result with Retry.
+  await page.evaluate(()=>{app.state.runTime=901})
+  await page.waitForFunction(()=>app.campaign.phase==='result'&&app.campaign.missions.state==='FAILED',null,{timeout:5000})
+  c=await camp()
+  check('PR-01 live fail: FAIL card with reason and Retry button',c.cardTitle==='FAIL'&&c.result?.reason==='time_over'&&c.attempts===1&&/Retry/.test(c.cardText)&&c.blocksSim===true,JSON.stringify(c.result))
+  await shot('12_pr01_fail_retry','PR-01 fail (time over): FAIL card with Retry and Abandon')
+
+  // Retry keeps the mission active, then pass via Force finish.
+  await click('retry')
+  await page.waitForFunction(()=>app.campaign.phase==='gameplay'&&app.campaign.missions.state==='ACTIVE',null,{timeout:8000})
+  c=await camp()
+  check('Retry restarts PR-01 without briefing (attempts kept)',c.phase==='gameplay'&&c.attempts===1&&c.driveMode==='trial'&&c.racing===true)
+  await page.keyboard.down('w')
+  await page.waitForFunction(()=>app.state.started&&app.state.kmh>15,null,{timeout:15000})
+  await page.keyboard.up('w')
+  c=await camp()
+  check('PR-01 time trial drives after retry',c.timing>0.2&&c.kmh>=10,JSON.stringify({kmh:c.kmh,timing:c.timing}))
+  await page.keyboard.press('F9') // show debug panel again for Force finish
+  await page.waitForFunction(()=>!document.querySelector('#campaign .od-debug').hidden,null,{timeout:3000})
+  await click('force-finish')
+  await page.waitForFunction(()=>app.campaign.phase==='result'&&app.campaign.missions.state==='SUCCESS',null,{timeout:8000})
+  c=await camp()
+  check('PR-01 PASS card shows unlocked L-01 and best result',c.cardTitle==='PASS'&&/L-01 Closing Time/.test(c.cardText)&&/Best result saved/.test(c.cardText),c.cardText.slice(0,240))
+  check('PR-01 unlock saved: prologue_done, L-01 current, chapter 1, best time',c.save?.flags?.prologue_done===true&&c.save?.mission==='L-01'&&c.save?.chapter===1&&c.save?.completed?.includes('PR-01')&&c.save?.best?.['PR-01']?.time>0,JSON.stringify({chapter:c.save?.chapter,mission:c.save?.mission,best:c.save?.best?.['PR-01']}))
+  await shot('13_pr01_result_pass','PR-01 PASS: next mission L-01 unlocked, best result saved')
+  await click('continue')
+  await page.waitForFunction(()=>app.campaign.phase==='story',null,{timeout:5000})
+  await page.keyboard.press('F9') // hide debug panel for the unlocked select screenshot
+  await page.waitForFunction(()=>document.querySelector('#campaign .od-debug').hidden,null,{timeout:3000})
+
+  // Open mission select with key L: PR-01 complete with best, L-01 available, rest locked.
+  await page.keyboard.press('l')
+  await page.waitForFunction(()=>app.campaign.phase==='select',null,{timeout:5000})
+  c=await camp()
+  const row=id=>c.selectRows.find(r=>r.id===id)
+  check('after PR-01: row is complete with Replay and best time',row('PR-01').state==='complete'&&row('PR-01').button==='Replay'&&row('PR-01').disabled===false&&/^Best \d+\.\d\d s$/.test(row('PR-01').best),row('PR-01').best)
+  check('after PR-01: London unlocks, L-01 available but not built, L-02 locked',c.selectChapters[1].startsWith('London')&&/0 \/ 8 complete/.test(c.selectChapters[1])&&row('L-01').state==='available'&&row('L-01').button==='Not built'&&row('L-01').disabled===true&&row('L-02').state==='locked',c.selectChapters[1])
+  check('after PR-01: Paris and Italy still locked',c.selectChapters[2].includes('Locked')&&c.selectChapters[3].includes('Locked')&&row('PA-01').state==='locked'&&row('IT-06B').state==='locked',c.selectChapters[2]+' | '+c.selectChapters[3])
+  await shot('14_mission_select_unlocked','Mission select after PR-01: complete with best, L-01 available, rest locked')
+
+  // Esc closes mission select; STRADA pause menu still works in free play.
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(()=>app.campaign.phase==='story'&&app.campaign.transitions.mode==='story',null,{timeout:5000})
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(()=>app.menu.page==='pause',null,{timeout:5000})
+  c=await camp()
+  check('free play unchanged: Esc still opens the STRADA pause menu',c.menuPage==='pause'&&c.phase==='story')
+  await shot('15_free_play_pause_unchanged','STRADA pause menu still opens in free play after closing campaign mission select')
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(()=>app.menu.page==='',null,{timeout:5000})
+
+  // Reload: progress fields survive; mission select shows the saved state.
+  await page.reload({waitUntil:'domcontentloaded'})
+  await ready()
+  c=await camp()
+  check('reload keeps progress: prologue_done, chapter 1, mission L-01, best PR-01',c.phase==='story'&&c.flags.includes('prologue_done')&&c.storyChapter===1&&c.storyMission==='L-01'&&c.best?.['PR-01']?.time>0,JSON.stringify({chapter:c.storyChapter,mission:c.storyMission,best:c.best?.['PR-01']}))
+  check('reload save is version 2 with best map',c.save?.version===2&&c.save?.best?.['PR-01']?.time>0)
+  await click('open-select')
+  await page.waitForFunction(()=>app.campaign.phase==='select',null,{timeout:5000})
+  await page.keyboard.press('F9')
+  await page.waitForFunction(()=>document.querySelector('#campaign .od-debug').hidden,null,{timeout:3000})
+  c=await camp()
+  const row2=id=>c.selectRows.find(r=>r.id===id)
+  check('reload mission select shows PR-01 complete with best and L-01 available',row2('PR-01').state==='complete'&&/^Best /.test(row2('PR-01').best)&&row2('L-01').state==='available'&&row2('L-02').state==='locked')
+  await shot('16_reload_mission_select_persisted','After reload: mission select shows PR-01 complete with best, L-01 available')
 
   // Old STRADA key still untouched at the end.
   check('old STRADA key unchanged for the whole run',c.old===oldAfterBoot,'oldKeySame='+(c.old===oldAfterBoot))

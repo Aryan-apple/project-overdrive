@@ -1,6 +1,6 @@
 // TransitionsManager: the only owner of when story logic freezes the simulation.
-// Modes: story | cinematic-lock | cinematic-live | mission | result.
-export const MODES=['story','cinematic-lock','cinematic-live','mission','result']
+// Modes: story | cinematic-lock | cinematic-live | mission | menu | result.
+export const MODES=['story','cinematic-lock','cinematic-live','mission','menu','result']
 
 export class TransitionsManager{
   constructor({onChange=null}={}){
@@ -18,7 +18,7 @@ export class TransitionsManager{
     return mode
   }
   // True: main.js skips the fixed-step sim. The rAF loop still draws.
-  blocksSim(){return this.mode==='cinematic-lock'||this.mode==='result'}
+  blocksSim(){return this.mode==='cinematic-lock'||this.mode==='menu'||this.mode==='result'}
   // True: driving keys and steering reach the car (unless a card is open).
   allowsDriving(){return this.mode==='story'||this.mode==='mission'||this.mode==='cinematic-live'}
   allowsInput(){return this.mode!=='story'}

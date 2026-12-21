@@ -122,8 +122,9 @@ test('targetPlace rule for race records',()=>{
 
 test('canStart refuses locked chapter, non-current mission and non-playable canon mission',()=>{
   const {story,m}=make()
-  assert.deepEqual(m.canStart('PR-01'),{ok:false,reason:'mission-not-playable'})
+  assert.deepEqual(m.canStart('PR-01'),{ok:true},'PR-01 is playable via the time-trial stand-in')
   assert.deepEqual(m.canStart('L-01'),{ok:false,reason:'mission-not-playable'})
+  assert.deepEqual(m.canStart('L-02'),{ok:false,reason:'mission-not-playable'})
   assert.deepEqual(m.canStart('NOPE'),{ok:false,reason:'unknown-mission'})
   assert.equal(m.canStart('TEST-01').ok,true)
   active(m)

@@ -2,7 +2,7 @@
 // Old STRADA keys are read once for settings and are never written or deleted.
 export const SAVE_KEY='project-overdrive-v1'
 export const OLD_PREFS_KEY='strada-passo-sera-1'
-export const SAVE_VERSION=1
+export const SAVE_VERSION=2 // v2 adds best mission results; v1 saves migrate on load
 
 export function defaultSave(){
   return {
@@ -20,6 +20,7 @@ export function defaultSave(){
     choices:{},
     scenes:{},
     stats:{distance:0,racesWon:0,crashes:0,timePlayed:0},
+    best:{}, // mission id -> {time, at} best unassisted finish
     settings:{subtitles:true,textScale:100,shake:100,units:'kmh',music:.38,sfx:.8},
     run:null, // active or finished mission run: {id,phase,state,checkpoint,attempts,result,updatedAt}
     updatedAt:0
@@ -57,6 +58,14 @@ export function sanitize(raw){
       crashes:num(raw.stats.crashes,0,0,1e6),timePlayed:num(raw.stats.timePlayed,0,0,1e9)
     }
   }
+  if(plainObject(raw.best)){
+    for(const k of Object.keys(raw.best)){
+      const b=raw.best[k]
+      if(plainObject(b)&&Number.isFinite(b.time)&&b.time>0){
+        d.best[k]={time:num(b.time,0,0,1e9),at:num(b.at,0,0,1e15)}
+      }
+    }
+  }
   if(plainObject(raw.settings)){
     const s=raw.settings
     d.settings={
@@ -90,6 +99,11 @@ export const defaultMigrations=[
     const out={...raw,version:1}
     if(!plainObject(out.flags)&&Array.isArray(raw.completed))out.flags={}
     return out
+  }},
+  // M2-T1 saves are version 1. v2 only adds the best-results map; every old
+  // field keeps its meaning, so migration is additive.
+  {from:1,to:2,migrate(raw){
+    return {...raw,version:2,best:plainObject(raw.best)?raw.best:{}}
   }}
 ]
 

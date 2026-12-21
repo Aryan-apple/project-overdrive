@@ -18,7 +18,18 @@ export class CampaignInput{
       if(!e.repeat)fw.action('toggle-debug')
       return
     }
+    // Mission select: free key L opens and closes it, outside STRADA menus.
+    if(code==='KeyL'&&!fw.app?.menu?.page&&(fw.phase==='story'||fw.phase==='select')){
+      e.preventDefault();e.stopPropagation()
+      if(!e.repeat)fw.action(fw.phase==='select'?'close-select':'open-select')
+      return
+    }
     if(!fw.consumesKeys())return
+    if(code==='Escape'&&fw.phase==='select'){
+      e.preventDefault();e.stopPropagation()
+      if(!e.repeat)fw.action('close-select')
+      return
+    }
     if(code==='Enter'||code==='KeyE'||code==='Space'){
       if(code==='Space')return // handbrake stays STRADA
       e.preventDefault();e.stopPropagation()

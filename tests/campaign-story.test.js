@@ -17,7 +17,9 @@ test('canon mission table: 22 records in canon order with one branch at IT-05',(
   assert.equal(missionMap.get('L-02').laps,3)
   assert.equal(missionMap.get('L-02').checkpointCount,18)
   assert.equal(missionMap.get('L-02').targetPlace,2)
-  assert.equal(missions.filter(m=>m.gameplay!==null).length,0,'M2 canon missions carry metadata only')
+  assert.deepEqual(missions.filter(m=>m.gameplay!==null).map(m=>m.id),['PR-01'],'only PR-01 has the M2 time-trial stand-in')
+  assert.equal(missionMap.get('PR-01').gameplay.standIn,true)
+  assert.equal(missionMap.get('PR-01').gameplay.kind,'trial')
   assert.equal(testMission.canon,false)
 })
 

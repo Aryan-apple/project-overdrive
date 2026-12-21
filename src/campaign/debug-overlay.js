@@ -20,7 +20,7 @@ export class DebugOverlay{
     const fw=this.fw,m=fw.missions
     const out=[]
     if(fw.debugEnabled){
-      if(fw.phase==='story'&&m.state==='IDLE')out.push(['start-test','Start TEST-01'])
+      if(fw.phase==='story'&&m.state==='IDLE'){out.push(['open-select','Mission select (L)']);out.push(['start-test','Start TEST-01'])}
       if(fw.phase==='briefing'||fw.phase==='cinematic')out.push(['skip-intro','Skip intro'])
       if(fw.phase==='gameplay')out.push(['force-finish','Force finish (test)'])
       if(fw.phase==='result'&&m.state==='FAILED')out.push(['retry','Retry'])

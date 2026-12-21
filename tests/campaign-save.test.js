@@ -13,9 +13,11 @@ function mockStorage(initial={}){
   }
 }
 
-test('default save has version 1 and the canon shape',()=>{
+test('default save has the current version and the canon shape',()=>{
   const d=defaultSave()
   assert.equal(d.version,SAVE_VERSION)
+  assert.equal(SAVE_VERSION,2)
+  assert.deepEqual(d.best,{})
   assert.equal(d.chapter,0)
   assert.equal(d.mission,'PR-01')
   assert.equal(d.cars.owned.ashcroft_gt,true)
@@ -29,7 +31,7 @@ test('fresh store loads defaults when the new key is absent',()=>{
   const st=mockStorage()
   const s=new SaveStore({storage:st})
   const d=s.load()
-  assert.equal(d.version,1)
+  assert.equal(d.version,SAVE_VERSION)
   assert.equal(s.loadedRaw,false)
   assert.equal(s.lastError,null)
   assert.equal(st.writes.length,0,'load never writes')
@@ -73,13 +75,14 @@ test('corrupt JSON loads defaults and reports an error',()=>{
   const st=mockStorage({[SAVE_KEY]:'{not json'})
   const s=new SaveStore({storage:st})
   const d=s.load()
-  assert.equal(d.version,1)
+  assert.equal(d.version,SAVE_VERSION)
   assert.match(s.lastError,/parse/)
 })
 
-test('version 0 migrates to version 1 through the migration list',()=>{
+test('version 0 migrates through the migration list to the current version',()=>{
   const out=migrate({flags:{prologue_done:true},settings:{subtitles:false},chapter:1})
-  assert.equal(out.version,1)
+  assert.equal(out.version,SAVE_VERSION)
+  assert.deepEqual(out.best,{})
   assert.equal(sanitize(out).flags.prologue_done,true)
   const chain=migrate({version:0,chapter:1},[
     {from:0,to:1,migrate:r=>({...r,version:1,flags:{prologue_done:true}})},

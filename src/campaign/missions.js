@@ -39,8 +39,11 @@ export class MissionManager{
     const chapter=this.chapters.get(m.chapter)
     if(!chapter)return {ok:false,reason:'unknown-chapter'}
     if(!this.chapters.isUnlocked(m.chapter))return {ok:false,reason:'chapter-locked'}
-    if(this.story.mission!==id)return {ok:false,reason:'not-current-mission'}
-    if(this.story.chapter!==m.chapter)return {ok:false,reason:'other-chapter'}
+    const replay=this.story.completed.includes(id)
+    if(!replay){
+      if(this.story.mission!==id)return {ok:false,reason:'not-current-mission'}
+      if(this.story.chapter!==m.chapter)return {ok:false,reason:'other-chapter'}
+    }
     return {ok:true}
   }
   start(id){

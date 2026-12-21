@@ -8,7 +8,13 @@ const m=(id,chapter,name,type,place,next,extra={})=>({
   ...extra
 })
 export const missions=[
-  m('PR-01',0,'The Last Stunt','story_drive','Docklands film set','L-01',{flagsOnSuccess:['prologue_done']}),
+  m('PR-01',0,'The Last Stunt','story_drive','Docklands film set','L-01',{
+    flagsOnSuccess:['prologue_done'],
+    // M2-T2 stand-in: the existing STRADA time trial stands in for the
+    // Docklands prologue until the London map exists. Not final gameplay.
+    gameplay:{kind:'trial',startDistance:0,targetTime:900,standIn:true},
+    failRules:['time_over','car_disabled']
+  }),
   m('L-01',1,'Closing Time','story_drive','The Half Light, north London','L-02'),
   m('L-02',1,'Nine Drivers','race','Rail yard and docks','L-03',{car:'ashcroft_gt',targetPlace:2,laps:3,checkpointCount:18,flagsOnSuccess:['l02.qualified']}),
   m('L-03',1,'The Handover','delivery','West London to the City','L-04',{failRules:['cargo_destroyed','time_out']}),

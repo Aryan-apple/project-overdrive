@@ -35,6 +35,27 @@ const STYLE=`
 #campaign .od-debug .od-dbuttons{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 #campaign .od-debug .od-dbuttons button{padding:5px 8px;font-size:11px;background:#122019;border:1px solid #2f6b4f;color:#cfe6d8}
 #campaign .od-badge{position:absolute;right:16px;bottom:16px;font-size:11px;letter-spacing:.08em;color:#c9d2d8aa;background:#070c10aa;padding:3px 8px}
+#campaign .od-select{position:absolute;inset:3.5vh 6vw;background:#080f14f7;border:1px solid #2a3a44;border-top:3px solid #e0452f;box-shadow:0 22px 70px #000c;padding:20px 26px 24px;overflow:auto;pointer-events:auto;display:flex;flex-direction:column}
+#campaign .od-select[hidden]{display:none}
+#campaign .od-select .od-shead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+#campaign .od-select .od-shead h2{margin:0;font-size:26px;letter-spacing:.04em;text-transform:uppercase}
+#campaign .od-select .od-shead .od-close{padding:8px 14px;background:#1c2a32;border:1px solid #38505c;color:#e9edf0;font-size:13px}
+#campaign .od-select .od-chapter{border-top:1px solid #22323c;padding:12px 0 6px}
+#campaign .od-select .od-chapter h3{margin:0 0 8px;font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:#e9edf0}
+#campaign .od-select .od-chapter h3 small{font-weight:400;font-size:12px;letter-spacing:.04em;color:#93a1ab;margin-left:8px;text-transform:none}
+#campaign .od-select .od-mrow{display:flex;align-items:center;gap:12px;padding:7px 8px;border:1px solid transparent}
+#campaign .od-select .od-mrow:hover{border-color:#22323c;background:#0d171d}
+#campaign .od-select .od-mrow .od-mid{width:58px;font:12px Consolas,"Courier New",monospace;color:#93a1ab}
+#campaign .od-select .od-mrow .od-mname{flex:1;min-width:0;font-size:15px}
+#campaign .od-select .od-mrow .od-mname small{display:block;color:#93a1ab;font-size:12px}
+#campaign .od-select .od-mrow .od-mbest{width:130px;text-align:right;font:12px Consolas,"Courier New",monospace;color:#c9d2d8}
+#campaign .od-select .od-mrow .od-mstate{width:86px;text-align:center;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:3px 6px;border:1px solid #38505c;color:#93a1ab}
+#campaign .od-select .od-mrow .od-mstate.available{color:#9fd3ff;border-color:#3b6ea5}
+#campaign .od-select .od-mrow .od-mstate.complete{color:#7fd6a4;border-color:#2f6b4f}
+#campaign .od-select .od-mrow .od-mstate.locked{opacity:.75}
+#campaign .od-select .od-mrow button{padding:6px 14px;min-width:96px;background:#1c2a32;border:1px solid #38505c;color:#e9edf0;font-size:13px}
+#campaign .od-select .od-mrow button.primary{background:#e0452f;border-color:#e0452f;color:#fff;font-weight:600}
+#campaign .od-select .od-mrow button:disabled{opacity:.4;cursor:default}
 `
 export class StradaAdapter{
   constructor(app){
@@ -56,9 +77,11 @@ export class StradaAdapter{
     if(!root){root=document.createElement('div');root.id='campaign';document.body.appendChild(root)}
     this.root=root
     root.innerHTML='<div class="od-bar top"></div><div class="od-bar bottom"></div>'+
+      '<div class="od-select" hidden></div>'+
       '<div class="od-card" hidden></div><button class="od-skip" hidden>Skip</button>'+
       '<div class="od-sub" hidden></div><div class="od-hint" hidden></div>'+
       '<div class="od-badge" hidden>M2 framework</div><div class="od-debug" hidden></div>'
+    this.selectEl=root.querySelector('.od-select')
     this.bars=[...root.querySelectorAll('.od-bar')]
     this.cardEl=root.querySelector('.od-card')
     this.subEl=root.querySelector('.od-sub')
@@ -112,8 +135,26 @@ export class StradaAdapter{
   // view: {phase, card, subtitle, cinematic, letterbox, skipLabel, hint}
   render(view){
     if(!this.root)return
-    const {card,subtitle,letterbox,skip,hint,phase}=view
+    const {card,subtitle,letterbox,skip,hint,phase,select}=view
     this.root.classList.toggle('od-cine',!!letterbox)
+    if(select){
+      this.selectEl.innerHTML='<div class="od-shead"><h2>Project Overdrive — Missions</h2><button class="od-close" data-campaign-action="close-select">Close (Esc)</button></div>'+
+        select.chapters.map(ch=>'<section class="od-chapter">'+
+          '<h3>'+ch.name+'<small>'+(ch.unlocked?(ch.missions.filter(m=>m.state==='complete').length+' / '+ch.missions.length+' complete'):'Locked — finish '+ch.requiresText)+'</small></h3>'+
+          ch.missions.map(m=>'<div class="od-mrow">'+
+            '<span class="od-mid">'+m.id+'</span>'+
+            '<span class="od-mname">'+m.name+'<small>'+m.place+'</small></span>'+
+            '<span class="od-mbest">'+m.bestText+'</span>'+
+            '<span class="od-mstate '+m.state+'">'+m.state+'</span>'+
+            '<button data-campaign-action="start-mission:'+m.id+'"'+(m.canStart?(m.state==='complete'?'':' class="primary"'):' disabled')+'>'+m.buttonLabel+'</button>'+
+          '</div>').join('')+
+        '</section>').join('')
+      this.selectEl.hidden=false
+      this.cardEl.hidden=true
+    }else{
+      this.selectEl.hidden=true
+      this.selectEl.innerHTML=''
+    }
     if(card){
       const titleClass=card.titleClass||''
       this.cardEl.innerHTML='<p class="od-kicker">'+(card.kicker||'')+'</p>'+
@@ -152,7 +193,7 @@ export class StradaAdapter{
       this.hintEl.textContent=hint
     }else this.hintEl.hidden=true
     this.badgeEl.hidden=phase==='story'&&!view.debugOpen
-    this.badgeEl.textContent='M2 framework · F9 debug'
+    this.badgeEl.textContent='L missions · F9 debug'
   }
   showDevicePixel(){}
   destroy(){

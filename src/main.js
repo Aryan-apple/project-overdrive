@@ -19,6 +19,7 @@ import {HUD} from './hud.js'
 import {Menu} from './menu.js'
 import {Duo} from './duo.js'
 import {AudioDirector,tracks} from './audio.js'
+import {Framework} from './campaign/framework.js'
 
 const params=new URLSearchParams(location.search)
 const staging=params.get('test')==='1'
@@ -72,6 +73,7 @@ export class Strada {
     this.input=new Input(this)
     this.menu=new Menu(this)
     this.duo=new Duo(this,staging)
+    this.campaign=new Framework(this,{debug:staging||params.has('debug')||!!import.meta.env?.DEV,openDebug:staging||params.has('debug')})
     this.hideHud=false
     this.record=false
     this.fps=0
@@ -111,9 +113,10 @@ export class Strada {
       setTimeout(()=>loader.hidden=true,470)
     }
     this.ready=true
+    this.campaign.start()
     this.duo.ready()
     if(staging||import.meta.env.DEV||params.has('diagnostics')){
-      Object.assign(window,{game,state:this.state,app:this,ready:true})
+      Object.assign(window,{game,state:this.state,app:this,ready:true,campaign:this.campaign})
       if(staging)this.installStudio()
     }
     if(!staging)requestAnimationFrame(this.frame)
@@ -167,7 +170,7 @@ export class Strada {
     window.show()
   }
   save(){
-    if(!staging)try{localStorage.setItem(saveKey,JSON.stringify(this.prefs))}catch{}
+    if(!staging&&!this.campaignMission)try{localStorage.setItem(saveKey,JSON.stringify(this.prefs))}catch{}
   }
   invalidate(){this.dirty=true}
   clearInput(){this.pacer.reset();this.input.clear();this.state.request=0;this.step=0;this.last=0;this.resetStats()}
@@ -336,6 +339,7 @@ export class Strada {
   }
   event(type,data){
     const {state:s,hud,game:g}=this
+    const handled=this.campaign?.onDriveEvent(type,data)
     this.audio.cue(type,data)
     if(type==='blowout')this.input.feedback.blowout()
     if(type==='impact'){
@@ -366,7 +370,7 @@ export class Strada {
       this.journey.finish(s)
       this.sectors.finish(s,this.trial,this.prefs.rival)
       this.trial.finish(s,this.record,!staging)
-      this.menu.show('finish')
+      if(!handled)this.menu.show('finish')
     }
   }
   measure(now,dt){
@@ -400,12 +404,13 @@ export class Strada {
     const s=this.state,g=this.game
     const seconds=this.last?(now-this.last)*.001:0
     this.last=now
+    this.campaign?.tick(seconds)
     const input=this.input.read()
     if(s.pair)this.duo.tickGate()
     if(g.look.update(input,seconds,!!this.menu.page,this.reducedMotion.matches))this.invalidate()
     const parked=!s.pair&&!s.time&&!s.started&&!s.autopilot&&s.rain<.01&&
       !input.brake&&!input.hand&&!input.throttle&&!input.turn
-    const still=!!this.menu.page||parked||this.duo.locked
+    const still=!!this.menu.page||parked||this.duo.locked||(this.campaign?.blocksSim()??false)
     if(this.still!==still){
       this.still=still
       this.dirty=true

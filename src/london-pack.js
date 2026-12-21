@@ -18,6 +18,7 @@
 //     normal i8[3] (x127), uv u16[2] (/65535), tone u8[3], info u8[4]
 //     (family, toneId, flags, lod)
 // Family ids: 0 masonry, 1 trim, 2 glass, 3 glow.
+import * as T from 'three'
 export const LDN_MAGIC='LDN1'
 export const LDN_FAMILIES=['masonry','trim','glass','glow']
 export const LDN_FLAG_EMISSIVE=1
@@ -126,5 +127,21 @@ export async function loadLondonPack(base){
   }
   const manifest=await (await get('manifest.json')).json()
   const bins=await Promise.all(['london-kit.bin','london-chunks.bin','london-skyline.bin'].map(async f=>decodeLDN1(new Uint8Array(await (await get(f)).arrayBuffer()))))
-  return setActivePack(buildPack(manifest,{kit:bins[0],chunks:bins[1],skyline:bins[2]}))
+  const loader=new T.TextureLoader()
+  const textures={}
+  for(const key of ['masonry_atlas','data_atlas','trim_atlas']){
+    const entry=manifest.textures?.[key]
+    if(!entry)throw new Error('London pack missing texture '+key)
+    const texture=await loader.loadAsync(new URL(entry.file,base).href)
+    texture.name='London '+key
+    texture.wrapS=texture.wrapT=T.ClampToEdgeWrapping
+    texture.minFilter=T.LinearMipmapLinearFilter
+    texture.magFilter=T.LinearFilter
+    texture.generateMipmaps=true
+    texture.anisotropy=4
+    texture.colorSpace=key==='data_atlas'?T.NoColorSpace:T.SRGBColorSpace
+    texture.needsUpdate=true
+    textures[key]=texture
+  }
+  return setActivePack(buildPack(manifest,{kit:bins[0],chunks:bins[1],skyline:bins[2],textures}))
 }

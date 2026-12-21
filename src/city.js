@@ -19,7 +19,8 @@
 import * as T from 'three'
 import {CHUNK,LENGTH,chunks as CHUNK_COUNT,chunkDelta,altitude,heading,roadPoint,random} from './route.js'
 import {districts,gaps,landmarks,skyline,TONES,TRIM_TONES} from './maps/london.js'
-import {packChunk,packSkyline,packBlocks} from './london-pack.js'
+import {packChunk,packSkyline,packBlocks,activePack} from './london-pack.js'
+import {londonMaterial} from './london-surface.js'
 
 const rgb=a=>[a[0]/255,a[1]/255,a[2]/255]
 const ROOF=rgb(TRIM_TONES.roof), CREAM=rgb(TRIM_TONES.cream), SHOP=rgb(TRIM_TONES.shop)
@@ -29,7 +30,25 @@ const GROUND=new T.Vector3(0,-1,0)
 
 // Real chunk geometry from the LDN1 pack: one merged geometry per material
 // family per LOD, already in world space (same four families as the grey-box).
-function packedGeometry(meshes){
+function atlasCell(r,g,b,manifest,family){
+  const mats=Object.values(manifest?.materials||{}).filter(m=>m.family===family&&m.colour&&
+    (family==='masonry'?Number.isFinite(m.cell):Number.isFinite(m.trimCell)))
+  let best=family==='masonry'?0:family==='trim'?3:family==='glass'?7:8,score=Infinity
+  for(const m of mats){
+    const c=m.colour,d=(r-c[0])**2+(g-c[1])**2+(b-c[2])**2
+    if(d<score){score=d;best=family==='masonry'?m.cell:m.trimCell}
+  }
+  return best
+}
+function addAtlasCells(g,manifest,family){
+  const tone=g.getAttribute('tone')?.array
+  if(!tone)return g
+  const cells=new Float32Array(tone.length/3)
+  for(let i=0;i<cells.length;i++)cells[i]=atlasCell(tone[i*3]*255,tone[i*3+1]*255,tone[i*3+2]*255,manifest,family)
+  g.setAttribute('atlasCell',new T.BufferAttribute(cells,1))
+  return g
+}
+function packedGeometry(meshes,manifest,family){
   let vc=0,ic=0
   for(const m of meshes){vc+=m.vertexCount;ic+=m.indexCount}
   const pos=new Float32Array(vc*3),nor=new Int8Array(vc*3),uv=new Float32Array(vc*2),tone=new Uint8Array(vc*3)
@@ -45,6 +64,7 @@ function packedGeometry(meshes){
   g.setAttribute('normal',new T.BufferAttribute(nor,3,true))
   g.setAttribute('uv',new T.BufferAttribute(uv,2))
   g.setAttribute('tone',new T.BufferAttribute(tone,3,true))
+  addAtlasCells(g,manifest,family)
   g.setIndex(new T.BufferAttribute(idx,1))
   g.computeBoundingBox()
   g.computeBoundingSphere()
@@ -324,27 +344,20 @@ export class CityWorld {
     this.root=new T.Group()
     this.root.name='London grey-box city'
     scene.add(this.root)
-    const base=materials.hard
+    const pack=activePack(),base=materials.hard
+    const fallback=new T.DataTexture(new Uint8Array([128,128,128,0]),1,1,T.RGBAFormat)
+    fallback.needsUpdate=true
+    const atlases={masonry:pack?.textures?.masonry_atlas||fallback,data:pack?.textures?.data_atlas||fallback,trim:pack?.textures?.trim_atlas||fallback}
     this.mats={}
-    for(const name of ['masonry','trim','glass','glow']){
-      const m=base.clone()
-      m.uniforms=u                 // share the live light/weather uniforms
-      m.side=T.DoubleSide
-      m.name='City '+name
-      m.userData.city=name
-      m.userData.own=false
-      this.mats[name]=m
-    }
-    this.skyMat=base.clone()
-    this.skyMat.uniforms=u
-    this.skyMat.side=T.DoubleSide
-    this.skyMat.name='City skyline'
+    for(const [index,family] of ['masonry','trim','glass','glow'].entries())this.mats[family]=londonMaterial(u,index,atlases)
+    this.groundMat=londonMaterial(u,4,atlases)
+    this.skyMat=this.mats.masonry
     this.chunks=[]
     this.triangles=0
     this.drawables=0
     for(let i=0;i<CHUNK_COUNT;i++)this.chunks.push(this.buildChunk(i))
     const realSky=packSkyline()
-    const sg=realSky?packedGeometry(realSky):skylineMesh(this.mats)
+    const sg=realSky?packedGeometry(realSky,pack?.manifest,'masonry'):addAtlasCells(skylineMesh(this.mats),pack?.manifest,'masonry')
     this.sky=new T.Mesh(sg,this.skyMat)
     this.sky.name='London real skyline'
     if(!realSky)this.sky.name='City skyline'
@@ -368,7 +381,7 @@ export class CityWorld {
       // Real assets: merged LDN1 chunk mesh per LOD per family.
       for(let k=0;k<3;k++)for(const fam of real[k]||[]){
         if(!fam.meshes.length)continue
-        const g=packedGeometry(fam.meshes)
+        const g=packedGeometry(fam.meshes,activePack()?.manifest,fam.family)
         const mesh=new T.Mesh(g,this.mats[fam.family])
         mesh.name='London '+i+' LOD'+k+' '+fam.family
         mesh.userData.own=true
@@ -385,7 +398,7 @@ export class CityWorld {
     for(const b of chunkBlocks(i))addBlock(lod,b)
     for(const lm of landmarks)if(Math.floor(lm.d/CHUNK)===i)addLandmark(lod,lm)
     for(let k=0;k<3;k++)for(const family in lod[k]){
-      const g=lod[k][family].geometry()
+      const g=addAtlasCells(lod[k][family].geometry(),activePack()?.manifest,family)
       if(!g)continue
       const mesh=new T.Mesh(g,this.mats[family])
       mesh.name='City '+i+' LOD'+k+' '+family

@@ -125,8 +125,9 @@ test('city.js swaps placeholder chunks and skyline for the real pack',{skip:!has
       assert.equal(g.getAttribute('tone').array instanceof Uint8Array,true)
       assert.equal(g.getAttribute('uv').itemSize,2)
     }
-    // no extra shaders: same source as the hard base material
-    assert.equal(world.mats.masonry.fragmentShader,'void main(){}')
+    // London gets its own atlas shader while the original hard shader stays intact.
+    assert.match(world.mats.masonry.fragmentShader,/londonMasonry/)
+    assert.notEqual(world.mats.masonry.fragmentShader,'void main(){}')
     // tower chunk 14: real tower height above 90 m
     const t14=world.chunks[14]
     assert.ok(t14.box.max.y-t14.box.min.y>90,'tower bounds '+t14.box.max.y)

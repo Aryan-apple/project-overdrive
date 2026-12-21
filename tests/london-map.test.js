@@ -167,16 +167,16 @@ test('building draw path: four families per chunk, merged meshes, skyline layer'
   for(const n of names){
     const m=world.mats[n]
     assert.notEqual(m,base)
-    assert.equal(m.uniforms,base.uniforms,'shared live uniforms')
-    assert.equal(m.vertexShader,base.vertexShader,'no shader edit')
-    assert.equal(m.fragmentShader,base.fragmentShader,'no shader edit')
-    assert.equal(m.defines.RAIL,1)
+    for(const key of Object.keys(base.uniforms))assert.equal(m.uniforms[key],base.uniforms[key],`shared live uniform ${key}`)
+    assert.match(m.vertexShader,/atlasCell/)
+    assert.match(m.fragmentShader,/londonMasonry/)
+    assert.equal(m.uniforms.londonFamily.value,['masonry','trim','glass','glow'].indexOf(n))
     assert.equal(m.side,T.DoubleSide)
   }
   // Skyline: one merged mesh, layer 1 (main camera + probe camera only).
   assert.equal(world.sky.layers.mask,1<<1)
-  assert.equal(world.sky.material.uniforms,base.uniforms)
-  assert.equal(world.sky.material.vertexShader,base.vertexShader)
+  assert.equal(world.sky.material,world.mats.masonry)
+  assert.equal(world.sky.material.uniforms.time,base.uniforms.time)
   assert.ok(world.skylineTriangles>100&&world.skylineTriangles<5000)
   let meshes=0,lod0=0,lod1=0,lod2=0
   for(const rec of world.chunks){
@@ -186,7 +186,8 @@ test('building draw path: four families per chunk, merged meshes, skyline layer'
     assert.ok(rec.groups[1].length>=3)
     assert.ok(rec.groups[2].length===1&&rec.groups[2][0].userData.family==='masonry','LOD2 single family')
     for(const m of rec.groups.flat()){
-      assert.equal(m.material.uniforms,base.uniforms)
+      assert.ok(m.material.uniforms.londonMasonry.value)
+      assert.ok(m.geometry.getAttribute('atlasCell'))
       assert.equal(m.matrixAutoUpdate,false)
       assert.ok(m.geometry.index.count>0)
       meshes++

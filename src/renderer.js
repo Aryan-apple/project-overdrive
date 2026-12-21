@@ -56,6 +56,7 @@ import {loadBasin} from './basin.js'
 import {CHUNK,LENGTH,chunks as CHUNK_COUNT,chunkDelta,wrap,roadPoint,heading,curve,grade,bank,clamp,smooth,blend,forests,mix} from './route.js'
 import {CITY} from './maps/index.js'
 import {CityWorld} from './city.js'
+import {activePack} from './london-pack.js'
 
 const V=T.Vector3, M=T.Matrix4
 const defaultViews=[
@@ -242,6 +243,18 @@ export class Renderer {
     if(CITY){
       this.nature.depth=this.shadowDepth
       this.city=new CityWorld(this.u,this.materials,this.scene)
+      this.materials.hill=this.city.groundMat
+      this.materials.apron=this.city.groundMat
+      this.lampShadowTarget=target(1024,1024,true)
+      this.lampShadowTarget.depthTexture.compareFunction=T.LessEqualCompare
+      this.lampShadowTarget.depthTexture.minFilter=this.lampShadowTarget.depthTexture.magFilter=T.LinearFilter
+      this.lampShadowCameras=Array.from({length:4},()=>new T.PerspectiveCamera(84,1,.25,30))
+      this.lampShadowPending=[]
+      this.lampShadowValid=[false,false,false,false]
+      this.lampShadowSignature=''
+      this.lampShadowMark=-Infinity
+      this.lampShadowCursor=0
+      this.u.lampShadowAtlas.value=this.lampShadowTarget.depthTexture
     }
     this.data[0]=data
     await this.changeCar(0)
@@ -429,6 +442,76 @@ export class Renderer {
     u.playerPos.value.copy(this.car.position);u.playerDir.value.set(Math.sin(a),0,-Math.cos(a))
     u.brakePower.value=brake;u.lampsOn.value=light
     u.forest.value=blend(d,forests,76)
+  }
+  collectLondonPools(d){
+    if(!this.city)return
+    const manifest=activePack()?.manifest
+    const records=manifest?.lampPools?.lamps||[]
+    const fixtures=manifest?.fixtures||[]
+    const p=this.camera.position
+    const candidates=[]
+    for(const lamp of records){
+      const pos=lamp.worldPoint||lamp.pos
+      if(!pos)continue
+      const dx=pos[0]-p.x,dy=pos[1]-p.y,dz=pos[2]-p.z,dist=dx*dx+dy*dy+dz*dz
+      if(dist>92*92)continue
+      candidates.push({key:'lamp:'+lamp.chunk+':'+lamp.d,source:lamp,pos,colour:lamp.poolColour||[255,196,120],radius:lamp.radius||14,power:1.1,dist,shadow:true,d:lamp.d})
+    }
+    for(const f of fixtures){
+      const pos=f.pos,dx=pos[0]-p.x,dy=pos[1]-p.y,dz=pos[2]-p.z,dist=dx*dx+dy*dy+dz*dz
+      if(dist>34*34)continue
+      candidates.push({key:'fixture:'+f.label,source:f,pos,colour:f.colour||[255,214,170],radius:f.radius||5,power:(f.strength||1)*.36,dist,shadow:false,d:f.d||d})
+    }
+    candidates.sort((a,b)=>a.dist-b.dist)
+    const chosen=candidates.slice(0,8)
+    const casters=chosen.filter(x=>x.shadow).slice(0,4)
+    for(let i=0;i<8;i++){
+      const v=this.u.lampPositionRadius.value[i],c=this.u.lampColourPower.value[i],pool=chosen[i]
+      if(!pool){v.set(1e4,0,1e4,1);c.set(0,0,0,0);continue}
+      v.set(pool.pos[0],pool.pos[1],pool.pos[2],pool.radius)
+      const slot=casters.indexOf(pool)
+      c.set(pool.colour[0]/255*pool.power,pool.colour[1]/255*pool.power,pool.colour[2]/255*pool.power,slot>=0&&this.lampShadowValid[slot]?slot+1:0)
+    }
+    const signature=casters.map(x=>x.key).join('|')
+    const moved=Math.abs(d-this.lampShadowMark)>5
+    if(signature!==this.lampShadowSignature||moved){
+      this.lampShadowSignature=signature
+      this.lampShadowMark=d
+      this.lampShadowPending=[0,1,2,3].filter(i=>i<casters.length)
+      this.lampShadowValid=[false,false,false,false]
+    }
+    this.lampShadowRecords=casters
+    for(let slot=0;slot<casters.length;slot++){
+      const pool=casters[slot],cam=this.lampShadowCameras[slot]
+      const center=roadPoint(pool.d,0,0)
+      cam.position.fromArray(pool.pos)
+      cam.lookAt(center.x,center.y+.4,center.z)
+      cam.far=Math.max(22,pool.radius+10)
+      cam.updateProjectionMatrix();cam.updateMatrixWorld()
+      this.u.lampShadowVP.value[slot].multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+    }
+    if(this.lampShadowPending.length){
+      const update=this.lampShadowPending.splice(0,2)
+      const old=this.scene.overrideMaterial,oldPass=this.pass,oldSky=this.city.sky.visible
+      const oldViewport=this.r.getViewport(new T.Vector4()),oldScissor=this.r.getScissor(new T.Vector4()),oldScissorTest=this.r.getScissorTest()
+      this.scene.overrideMaterial=this.shadowDepth
+      this.r.setRenderTarget(this.lampShadowTarget)
+      this.r.setScissorTest(true)
+      for(const slot of update){
+        const x=(slot%2)*512,y=Math.floor(slot/2)*512,cam=this.lampShadowCameras[slot],pool=casters[slot]
+        this.r.setViewport(x,y,512,512);this.r.setScissor(x,y,512,512);this.r.clear(true,true,false)
+        this.pass=3;this.city.sky.visible=false
+        this.visible(pool.d,28,28)
+        this.r.render(this.scene,cam)
+      }
+      this.scene.overrideMaterial=old;this.pass=oldPass;this.city.sky.visible=oldSky
+      this.r.setViewport(oldViewport);this.r.setScissor(oldScissor);this.r.setScissorTest(oldScissorTest)
+      if(!this.lampShadowPending.length)for(let slot=0;slot<casters.length;slot++)this.lampShadowValid[slot]=true
+    }
+    for(let i=0;i<chosen.length;i++){
+      const slot=casters.indexOf(chosen[i])
+      this.u.lampColourPower.value[i].w=slot>=0&&this.lampShadowValid[slot]?slot+1:0
+    }
   }
   // A second driver has the same bodywork and deformation mesh as the
   // local car. Both can select the same model: their paint, wheel frames,
@@ -664,6 +747,7 @@ export class Renderer {
     this.lampGlass.update(this.car,s,!this.cockpit.root.visible&&!this.crashes.player?.damaged)
     collectLamps(this.u.lampOutput.value,this.car,this.localCars,this.reflector)
     this.scene.updateMatrixWorld()
+    this.collectLondonPools(d)
     const around=!!orbit||this.look.enabled||this.incident
     this.crinale.update(d,this.view,around)
     this.bridges.update(d,this.view,around)

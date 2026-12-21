@@ -33,6 +33,10 @@ export class LightRig {
       damp:U(1), rain:U(0), rainCloud:U(0), canopySample:U(new T.Vector2()),under:U(0), tunnelHue:U(V(.98,.90,.76)), odometer:U(0), forest:U(0), sight:U(650),
       eyePos:U(V()),playerPos:U(V()),playerDir:U(V()), brakePower:U(0),lampsOn:U(0),wind:U(0),
       lampOutput:U(lampField()),
+      lampPositionRadius:U(Array.from({length:8},()=>new T.Vector4(1e4,0,1e4,1))),
+      lampColourPower:U(Array.from({length:8},()=>new T.Vector4(0,0,0,0))),
+      lampShadowAtlas:U(null),
+      lampShadowVP:U(Array.from({length:4},()=>new T.Matrix4())),
       cars:U(Array.from({length:6},()=>new T.Vector4(1e4,0,1e4,0))),
       axes:U(Array.from({length:6},()=>V(0,0,-1))),
     }

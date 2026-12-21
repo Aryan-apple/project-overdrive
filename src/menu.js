@@ -12,8 +12,16 @@ import {lineup,colours} from './motor.js'
 import {designOptions,designFor,raceNumbers} from './livery.js'
 import {weatherNames} from './climate.js'
 import {tracks} from './audio.js'
+import {CITY} from './maps/index.js'
+export const ORIGINAL_URL='./original/'
+export function mapUrl(id,href=typeof location!=='undefined'?location.href:'http://127.0.0.1/'){
+  const url=new URL(href)
+  if(id==='london')url.searchParams.set('map','london')
+  else url.searchParams.delete('map')
+  return url.pathname+url.search+url.hash
+}
 const $=id=>document.getElementById(id)
-const row=(id,label,pic,right='')=>'<button class="row" data-action="'+id+'">'+(pic?.startsWith('#')?'<span class="ordinal">'+pic.slice(1)+'</span>':pic?icon(pic):'')+'<span>'+label+'</span>'+(right?'<span class="end">'+right+'</span>':'')+'</button>'
+const row=(id,label,pic,right='',extra='')=>'<button class="row'+(extra?' '+extra:'')+'" data-action="'+id+'">'+(pic?.startsWith('#')?'<span class="ordinal">'+pic.slice(1)+'</span>':pic?icon(pic):'')+'<span>'+label+'</span>'+(right?'<span class="end">'+right+'</span>':'')+'</button>'
 const adjust=(id,label,right,pic)=>row(id,label,pic,icon('left',14)+right+icon('arrow',14))
 const hints=(...list)=>'<div class="hints">'+list.map(([id,label,key])=>'<button data-action="'+id+'"><kbd>'+key+'</kbd>'+label+'</button>').join('')+'</div>'
 const stats=list=>'<div class="dataRows">'+list.map(([label,val])=>'<div><span>'+label+'</span><b>'+val+'</b></div>').join('')+'</div>'
@@ -141,11 +149,13 @@ export class Menu {
     this.index=select
     this.root.hidden=false
     $('hud').hidden=true
-    const narrow=['pause','photo'].includes(page)
+    const narrow=['title','pause','photo'].includes(page)
     this.root.className=page+(narrow?'':' wide')
     if(page==='photo'){
       this.photoIndex=this.app.prefs.camera===4?interiorFirst:0
       this.orbit=photoView(this.photoIndex,this.app.state.carId)
+    }else if(page==='title'){
+      this.orbit={azimuth:.42,pitch:.14,radius:6.65,height:.76,fov:40,shift:.22}
     }else if(page==='garage'||page==='workshop'){
       if(!this.orbit?.garage)this.orbit={azimuth:.759,pitch:.205,radius:7.78,height:.66,fov:37,shift:.193,garage:true}
     }else if(page==='finish'){
@@ -181,7 +191,8 @@ export class Menu {
   build(){
     const {state:s,prefs:p}=this.app
     const event=s.racing||s.competing
-    const labelsMap={lobby:'Private drive',duoFinish:'Punta Stella',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
+    const labelsMap={title:'Overdrive',lobby:'Private drive',duoFinish:'Punta Stella',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
+    const mapName=CITY?'London':'Passo Sera'
     const km=km=>(km*(p.imperial?.621371:1)).toFixed(1)+(p.imperial?' mi':' km')
     const car=lineup[s.carId]
     const mark=this.app.journey.option(s)
@@ -195,7 +206,7 @@ export class Menu {
         (s.racing?'':row('race','Road race','chequers'))+row('trial',s.racing?'Leave time trial':'Time trial','timer')
       body='<nav>'+row('resume','Resume','resume')+(event&&s.started?'':row('garage','Change car','car'))+
         (!event&&this.app.duo.online?row('lobby','Private drive','duo'):'')+bookmark+row('route','Route map','pin')+challenge+times+
-        row('photo','Photo mode','photo')+row('settings','Settings','tune')+row('controls','Controls','controls')+row('restart','Restart','restart')+'</nav>'
+        row('photo','Photo mode','photo')+row('settings','Settings','tune')+row('controls','Controls','controls')+row('restart','Restart','restart')+row('title','Main menu','left')+'</nav>'
       if(s.pair){
         const t=s.pair.peer
         body='<nav>'+row('resume','Resume','resume')+
@@ -321,7 +332,32 @@ export class Menu {
         row('restartNow',s.racing?'Retry trial':'Drive again','restart')+times+(s.racing?row('freeNow','Free drive','road'):row('trialNow','Time trial','timer'))+row('photo','Photo mode','photo')+(s.racing?'':row('route','Route map','pin'))+'</div>'
       footer=hints(['select','Select','Enter'])
     }
-    if(this.page==='photo'){
+    if(this.page==='title'){
+      const dist=km(LENGTH/1000)
+      const mapSwitch='<div class="odMapGroup" role="group" aria-label="Location">'+
+        '<span class="odKicker">Location</span>'+
+        '<div class="odMapSwitch">'+
+          '<button type="button" class="odMapBtn" data-action="map-passo" aria-pressed="'+(!CITY)+'"><span class="odDot" aria-hidden="true"></span><span>Passo Sera</span></button>'+
+          '<button type="button" class="odMapBtn" data-action="map-london" aria-pressed="'+CITY+'"><span class="odDot" aria-hidden="true"></span><span>London</span></button>'+
+        '</div></div>'
+      const nav='<nav class="odNav" aria-label="Main menu">'+
+        row('resume','Drive','resume','','odPrimary')+
+        bookmark+
+        row('race','Road race','chequers')+
+        row('trial','Time trial','timer')+
+        row('garage','Garage','car')+
+        row('settings','Settings','tune')+
+        row('controls','Controls','controls')+
+      '</nav>'
+      const originalBtn='<div class="odFoot"><button type="button" class="odOriginal" data-action="original-strada" aria-label="Open original STRADA game">'+icon('left',15)+'<span>Original STRADA</span></button></div>'
+      const meta='<div class="breadcrumb odMeta"><span>'+car.name+'</span><i></i><span class="dim">'+mapName+'</span></div>'
+      const titleHints=hints(['select','Select','Enter'],['map-switch','Location','← / →'],['resume','Drive','Esc'])
+      this.root.innerHTML='<div class="odScrim" aria-hidden="true"></div>'+
+        '<div class="panel odTitle">'+
+          '<header class="odBrand"><div class="odWordmark" role="img" aria-label="Project Overdrive">OVERDRIVE</div><span class="odRule" aria-hidden="true"></span><p class="odSub">'+mapName+' &nbsp;·&nbsp; '+dist+'</p></header>'+
+          mapSwitch+nav+originalBtn+
+        '</div>'+meta+titleHints
+    }else if(this.page==='photo'){
       const seated=!!this.orbit.seat
       const title=photoLabels[this.photoIndex]+(seated?' · Drag to look around':' · Drag to orbit')
       const focus=seated?cabinFocus:focusLabels
@@ -330,7 +366,7 @@ export class Menu {
         (this.orbit.aperture?'<button data-action="focus" aria-label="Focus distance" title="Focus distance (G)">'+icon('view',17)+focus[this.orbit.focus]+'</button>':'')+'</div><div class="hints">'+
         ['front','set-sky','download','back'].map((a,i)=>'<button data-action="'+a+'">'+icon(['view','sun','save','close'][i])+' '+['Camera','Light','Save photo','Exit'][i]+'</button>').join('')+'</div>'
     }else{
-      const meta=car.name+'<i></i><span class="dim">'+km(s.d/1000)+'</span>'
+      const meta=car.name+'<i></i><span class="dim">'+mapName+' · '+km(s.d/1000)+'</span>'
       this.root.innerHTML='<div class="panel">'+brand+'<h1>'+labelsMap[this.page]+'</h1>'+body+'</div><div class="breadcrumb">'+meta+'</div>'+footer
     }
     if(this.page==='lobby')this.app.duo.bind()
@@ -404,13 +440,40 @@ export class Menu {
     }
     if(name==='lobby'&&(event||s.pair||!app.duo.online))return
     if(s.pair&&['set-traffic','set-sky','set-weather','set-cinematic','set-rival','garage','route','race','trial','restart','restartNow'].includes(name))return
+    if(name==='map-passo'||name==='map-london'){
+      const target=name==='map-london'?'london':'passo'
+      if((target==='london')===CITY)return
+      app.audio.cue('confirm')
+      const next=mapUrl(target)
+      if(app.openUrl)app.openUrl(next)
+      else location.assign(next)
+      return
+    }
+    if(name==='map-switch'){
+      this.act(CITY?'map-passo':'map-london')
+      return
+    }
+    if(name==='original-strada'){
+      app.audio.cue('back')
+      if(app.openUrl)app.openUrl(ORIGINAL_URL)
+      else location.assign(ORIGINAL_URL)
+      return
+    }
+    if(name==='title'){
+      app.audio.cue('back')
+      this.history=[]
+      this.show('title')
+      return
+    }
     if(name==='select'){
       if(this.items[this.index])this.act(this.items[this.index].dataset.action,step)
       return
     }
     if(name==='increase'||name==='decrease'){
       const right=name==='increase'
-      if(this.page==='garage'){
+      if(this.page==='title'){
+        this.act(right?'map-london':'map-passo')
+      }else if(this.page==='garage'){
         this.act('paint-'+((p.paints[s.carId]+colours.length+(right?1:-1))%colours.length))
       }else if(this.page==='photo'){
         this.orbit.azimuth+=right?.139:-.139;limitView(this.orbit);app.invalidate()

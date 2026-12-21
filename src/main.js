@@ -116,8 +116,10 @@ export class Strada {
       setTimeout(()=>loader.hidden=true,470)
     }
     this.ready=true
+    if(typeof document!=='undefined')document.title=CITY?'Project Overdrive — London':'Project Overdrive — Passo Sera'
     this.campaign.start()
     this.duo.ready()
+    if(!staging&&!this.menu.page&&!params.has('nomenu'))this.menu.show('title')
     if(staging||import.meta.env.DEV||params.has('diagnostics')){
       Object.assign(window,{game,state:this.state,app:this,ready:true,campaign:this.campaign})
       if(staging)this.installStudio()

@@ -12,6 +12,84 @@ import {buildStandIn,prepareFigure,disposeFigure,figureStats,ANIMATIONS} from '.
 export const ROLES=['player','passenger','speaker']
 export const GLB_DIR='./data/characters/'
 
+// Chat 7's MPFB Elias model exports geometry and facial morphs separately
+// from the UAL1 source rig. Retarget its named clips once at load time so
+// the campaign mixer can use the same clip names as the stand-in.
+const UAL_BONE_MAP={
+  'mixamorig:Hips':'pelvis','mixamorig:Spine':'spine_01','mixamorig:Spine1':'spine_02','mixamorig:Spine2':'spine_03',
+  'mixamorig:Neck':'neck_01','mixamorig:Head':'Head','mixamorig:HeadTop_End':'Head',
+  'mixamorig:LeftShoulder':'clavicle_l','mixamorig:LeftArm':'upperarm_l','mixamorig:LeftForeArm':'lowerarm_l','mixamorig:LeftHand':'hand_l',
+  'mixamorig:RightShoulder':'clavicle_r','mixamorig:RightArm':'upperarm_r','mixamorig:RightForeArm':'lowerarm_r','mixamorig:RightHand':'hand_r',
+  'mixamorig:LeftUpLeg':'thigh_l','mixamorig:LeftLeg':'calf_l','mixamorig:LeftFoot':'foot_l','mixamorig:LeftToeBase':'ball_l',
+  'mixamorig:RightUpLeg':'thigh_r','mixamorig:RightLeg':'calf_r','mixamorig:RightFoot':'foot_r','mixamorig:RightToeBase':'ball_r'
+}
+const normBone=n=>String(n||'').replace(/[^A-Za-z0-9_]/g,'')
+
+export function retargetClips(target,sourceRoot,sourceClips,wanted=['Idle_Loop','Walk_Loop','Idle_Talking_Loop','Interact','PickUp_Table']){
+  const targetBones=target?.skeleton?.bones||[]
+  let sourceSkin=null
+  sourceRoot?.traverse?.(o=>{if(!sourceSkin&&o.isSkinnedMesh)sourceSkin=o})
+  const sourceBones=sourceSkin?.skeleton?.bones||[]
+  if(!targetBones.length||!sourceBones.length)return []
+  sourceRoot.updateMatrixWorld(true)
+  const targetRoot=target.parent
+  targetRoot?.updateMatrixWorld?.(true)
+  const sourceByName=new Map(sourceBones.map(b=>[b.name,b]))
+  const mapped=new Map()
+  for(const tb of targetBones){
+    for(const [mixamo,ual] of Object.entries(UAL_BONE_MAP)){
+      if(normBone(mixamo)===normBone(tb.name)){
+        const sb=sourceByName.get(ual)
+        if(sb)mapped.set(tb,sb)
+        break
+      }
+    }
+  }
+  const boneSet=new Set(targetBones),order=[]
+  const walk=b=>{order.push(b);for(const c of b.children)if(boneSet.has(c))walk(c)}
+  for(const b of targetBones)if(!boneSet.has(b.parent))walk(b)
+  const parent=new Map(order.map(b=>[b,boneSet.has(b.parent)?b.parent:null]))
+  const restLocal=new Map(order.map(b=>[b,b.quaternion.clone()]))
+  const pelvisT=targetBones.find(b=>normBone(b.name)==='mixamorigHips')
+  const pelvisS=sourceBones.find(b=>b.name==='pelvis')
+  if(!pelvisT||!pelvisS)return []
+  const pelvisRest=pelvisT.position.clone()
+  const mixer=new T.AnimationMixer(sourceRoot)
+  const out=[]
+  for(const clip of sourceClips||[]){
+    if(!wanted.includes(clip.name))continue
+    const action=mixer.clipAction(clip);action.play()
+    const count=Math.max(2,Math.ceil(clip.duration*30)+1)
+    const times=new Float32Array(count),qData=new Map(),worldQ=new Map(),pData=new Float32Array(count*3)
+    const sourceRest=pelvisS.getWorldPosition(new T.Vector3())
+    for(let f=0;f<count;f++){
+      const time=Math.min(f/30,clip.duration);times[f]=time
+      mixer.setTime(time);sourceRoot.updateMatrixWorld(true)
+      worldQ.clear()
+      for(const b of order){
+        const src=mapped.get(b),p=parent.get(b)
+        const pWorld=p?worldQ.get(p).clone():new T.Quaternion()
+        if(src){
+          const q=src.getWorldQuaternion(new T.Quaternion())
+          worldQ.set(b,q)
+          const local=pWorld.invert().multiply(q)
+          if(!qData.has(b))qData.set(b,new Float32Array(count*4))
+          local.toArray(qData.get(b),f*4)
+        }else worldQ.set(b,pWorld.multiply(restLocal.get(b)))
+      }
+      const delta=pelvisS.getWorldPosition(new T.Vector3()).sub(sourceRest)
+      pelvisRest.clone().add(delta).toArray(pData,f*3)
+    }
+    const tracks=[]
+    for(const b of order){const data=qData.get(b);if(data)tracks.push(new T.QuaternionKeyframeTrack('.bones['+b.name+'].quaternion',times,data))}
+    tracks.push(new T.VectorKeyframeTrack('.bones['+pelvisT.name+'].position',times,pData))
+    out.push(new T.AnimationClip(clip.name,clip.duration,tracks))
+    action.stop();mixer.uncacheAction(clip,sourceRoot)
+  }
+  mixer.stopAllAction();mixer.uncacheRoot(sourceRoot)
+  return out
+}
+
 const DEFAULT_POSITION={
   player:[-1.4,0,1.8],
   passenger:[1.4,0,1.8],
@@ -23,7 +101,7 @@ const DEFAULT_POSITION={
 export function projectGlbUrls(){
   const out={}
   try{
-    if(typeof import.meta!=='undefined'&&typeof import.meta.glob==='function'){
+    if(typeof import.meta!=='undefined'){
       const map=import.meta.glob('./data/characters/*.glb',{eager:true,query:'?url',import:'default'})
       for(const [p,u] of Object.entries(map)){
         const name=p.split('/').pop().replace(/\.glb$/i,'')
@@ -150,7 +228,7 @@ export class CharacterManager{
     // Try a real .glb when one exists for this character.
     if(this.autoGlb&&glb!==false){
       const url=typeof glb==='string'?glb:this.glbUrls?.[id]||null
-      if(url)slot.pending=this.swap(role,url)
+      if(url)slot.pending=this.swap(role,url,{animationUrl:this.glbUrls?.[id+'_animations']||null})
       else this.warnOnce('glb:'+id,`[campaign] character glb missing for ${id} (${this.glbPath(id)}); stand-in stays`)
     }
     return slot
@@ -281,7 +359,7 @@ export class CharacterManager{
     return [...this.slots.values()].map(s=>({
       role:s.role,id:s.characterId,sharedFrom:s.sharedFrom||null,
       source:s.source,anim:s.anim,position:[...s.position],facing:s.facing,
-      visible:s.visible,tris:s.tris,drawCalls:s.drawCalls
+      visible:s.visible,tris:s.tris,drawCalls:s.drawCalls,clips:[...(s.clips||[])]
     }))
   }
   // --- stage hooks -------------------------------------------------------
@@ -303,7 +381,7 @@ export class CharacterManager{
   // Replace the stand-in (or an older glb) in the same slot. Keeps the slot
   // character id, position, facing and clip names. Missing file: warning and
   // stand-in stays. Never throws.
-  async swap(role,url,{loader=null}={}){
+  async swap(role,url,{loader=null,animationUrl=null}={}){
     const owner=this.ownerSlot(role)
     if(!owner)return {ok:false,role,reason:'no-slot',url:url||null}
     if(!url){
@@ -327,12 +405,22 @@ export class CharacterManager{
       root.rotation.y=oldRoot.rotation.y
       root.visible=oldRoot.visible
       const stats=figureStats(gltf.scene)
-      const clips=(gltf.animations||[]).map(c=>c.name)
-      const mixer=new T.AnimationMixer(root)
-      const actions={}
-      for(const clip of gltf.animations||[])actions[clip.name]=mixer.clipAction(clip)
       let glbMesh=null
       root.traverse(o=>{if(!glbMesh&&(o.isMesh||o.isSkinnedMesh))glbMesh=o})
+      let sourceClips=gltf.animations||[]
+      if(!sourceClips.length&&animationUrl){
+        try{
+          const animGltf=await loadGlbFile(animationUrl,loader||this.loader)
+          const baked=retargetClips(glbMesh,animGltf.scene,animGltf.animations||[])
+          sourceClips=baked
+          disposeFigure(animGltf.scene)
+          if(!baked.length)this.warnOnce('retarget:'+owner.characterId,`[campaign] animation retarget found no campaign clips for ${owner.characterId}`)
+        }catch(err){this.warnOnce('retarget:'+owner.characterId,`[campaign] animation retarget failed for ${owner.characterId}: ${String(err?.message||err)}`)}
+      }
+      const clips=sourceClips.map(c=>c.name)
+      const mixer=new T.AnimationMixer(root)
+      const actions={}
+      for(const clip of sourceClips)actions[clip.name]=mixer.clipAction(clip,glbMesh)
       const glbBones=glbMesh?.skeleton?.bones||[]
       owner.root=root
       owner.mesh=glbMesh

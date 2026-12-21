@@ -83,7 +83,7 @@ try{
       stageHidden:document.querySelector('#campaign .od-stage').hidden,
       stageLive:document.querySelector('#campaign .od-stage').classList.contains('od-stage-live'),
       stageFigures:fw.stage?.scene?fw.stage.scene.children.filter(o=>o.userData?.characterId).map(o=>({id:o.userData.characterId,source:o.userData.source,visible:o.visible,layer:o.layers?.mask||0})):[],
-      castSlots:(fw.characters?.slotsList?.()||[]).map(s=>({role:s.role,id:s.characterId,shared:s.sharedFrom||null,source:s.source,anim:s.anim,pos:[...s.position],facing:s.facing,visible:s.visible,tris:s.tris,drawCalls:s.drawCalls})),
+      castSlots:(fw.characters?.slotsList?.()||[]).map(s=>({role:s.role,id:s.characterId,shared:s.sharedFrom||null,source:s.source,anim:s.anim,clips:[...(s.clips||[])],pos:[...s.position],facing:s.facing,visible:s.visible,tris:s.tris,drawCalls:s.drawCalls})),
       stageBack:(()=>{const c=document.querySelector('#campaign .od-stage-back');return c?{w:c.width,h:c.height,filter:c.style.filter}:null})(),
       stageFront:(()=>{const c=document.querySelector('#campaign .od-stage-front');return c?{w:c.width,h:c.height}:null})(),
       barH:Math.round(document.querySelector('#campaign .od-bar.top').getBoundingClientRect().height),
@@ -255,13 +255,14 @@ try{
   // ---- M2-T3: PR-01 canon intro cutscene (shots + canon lines) ----
   await page.keyboard.press('Enter')
   await page.waitForFunction(()=>app.campaign.phase==='cinematic'&&app.campaign.cinematics.id==='PR01_INTRO_01',null,{timeout:5000})
+  await page.waitForFunction(()=>{const s=app.campaign.characters.slot('player');return s?.source==='glb'&&['Idle_Loop','Walk_Loop','Idle_Talking_Loop'].every(n=>s.clips?.includes(n))},null,{timeout:30000})
   await page.waitForFunction(()=>app.campaign.cinematics.shot()?.index===0&&app.campaign.cinematics.view()?.reveal?.complete===true,null,{timeout:7000})
   await page.waitForTimeout(250)
   c=await camp()
   check('intro cutscene: locked sim, letterbox, stage shot 1, canon line ISABELLA',c.phase==='cinematic'&&c.transition==='cinematic-lock'&&c.blocksSim===true&&c.missionState==='BRIEFING'&&c.save?.run?.phase==='briefing'&&c.cine?.shot?.id==='intro-01-wide'&&c.cine.shot.focalLength===28&&c.cine.shot.letterbox===true&&c.cine.shot.dof?.blurPx===0&&c.barH>20&&c.stageHidden===false&&c.stageBack?.w>0&&c.stageFront?.w>0&&c.subSpeaker==='ISABELLA'&&c.subText==='I am driving the shot myself.',JSON.stringify({shot:c.cine?.shot?.id,bar:c.barH,stage:c.stageBack,sub:c.subSpeaker,text:c.subText}))
-  check('intro shot 1: locked cutscene shows Elias and Isabella stand-ins; speaker Isabella talks; sim paused',slotOf(c,'player')?.id==='elias'&&slotOf(c,'passenger')?.id==='isabella'&&slotOf(c,'speaker')?.id==='isabella'&&slotOf(c,'speaker')?.shared==='passenger'&&slotOf(c,'passenger')?.anim==='Idle_Talking_Loop'&&slotOf(c,'player')?.anim==='Idle_Loop'&&slotOf(c,'player')?.source==='stand-in'&&slotOf(c,'passenger')?.source==='stand-in'&&slotOf(c,'player')?.tris>=1800&&slotOf(c,'player')?.tris<=3500&&slotOf(c,'player')?.drawCalls<=6&&c.stageFigures.length===2&&c.stageFigures.every(f=>f.visible&&f.layer===2)&&slotOf(c,'player')?.pos[0]===-2.1&&slotOf(c,'passenger')?.pos[0]===1.2&&c.blocksSim===true&&c.missionState==='BRIEFING'&&c.save?.run?.phase==='briefing',JSON.stringify({slots:c.castSlots,figs:c.stageFigures}))
-  check('missing character glb logs a warning and keeps the stand-in',report.warnings.some(w=>/character glb missing for elias/i.test(w)&&/stand-in stays/i.test(w)),report.warnings.join(' | ').slice(0,240))
-  await shot('11a_pr01_intro_shot1','PR-01 intro cutscene shot 1: Half Light street stage, Elias and Isabella stand-ins, letterbox, ISABELLA line')
+  check('intro shot 1: Elias GLB replaces stand-in in the same player mark with campaign clips',slotOf(c,'player')?.id==='elias'&&slotOf(c,'player')?.source==='glb'&&slotOf(c,'player')?.clips?.includes('Idle_Loop')&&slotOf(c,'player')?.clips?.includes('Walk_Loop')&&slotOf(c,'player')?.clips?.includes('Idle_Talking_Loop')&&slotOf(c,'player')?.tris>=60000&&slotOf(c,'player')?.tris<=66000&&slotOf(c,'player')?.drawCalls<=10&&slotOf(c,'player')?.pos[0]===-2.1&&slotOf(c,'player')?.facing===1.45&&slotOf(c,'passenger')?.source==='stand-in'&&c.stageFigures.length===2&&c.stageFigures.every(f=>f.visible&&f.layer===2)&&c.blocksSim===true&&c.missionState==='BRIEFING',JSON.stringify({slots:c.castSlots,figs:c.stageFigures}))
+  check('Elias swap includes all five source clips and the three campaign clip names',slotOf(c,'player')?.clips?.length===5&&['Idle_Loop','Walk_Loop','Idle_Talking_Loop','Interact','PickUp_Table'].every(n=>slotOf(c,'player')?.clips?.includes(n)),JSON.stringify(slotOf(c,'player')?.clips))
+  await shot('11a_pr01_intro_shot1','PR-01 intro cutscene shot 1: Half Light stage, real Elias GLB and Isabella, letterbox')
 
   // Shot 2 plays in order on its own after shot 1 duration; near focus blurs backdrop.
   await page.waitForFunction(()=>app.campaign.cinematics.shot()?.index===1&&app.campaign.cinematics.view()?.reveal?.complete===true,null,{timeout:12000})
@@ -270,7 +271,7 @@ try{
   check('intro shot 2 plays in order on its own: ELIAS line, near focus blurs the backdrop',c.phase==='cinematic'&&c.cine?.shot?.id==='intro-02-coupe'&&c.cine.shot.focalLength===45&&c.cine.shot.dof?.blurPx>0&&/blur\(/.test(c.stageBack?.filter||'')&&c.subSpeaker==='ELIAS'&&c.subText==='No. The gantry falls right behind the car.',JSON.stringify({shot:c.cine?.shot?.id,filter:c.stageBack?.filter,sub:c.subSpeaker,text:c.subText}))
   check('intro shot 2: speaker follows the line to Elias; both figures hold their marks while sim stays paused',slotOf(c,'speaker')?.id==='elias'&&slotOf(c,'speaker')?.shared==='player'&&slotOf(c,'speaker')?.anim==='Idle_Talking_Loop'&&slotOf(c,'passenger')?.anim==='Idle_Loop'&&c.stageFigures.length===2&&c.blocksSim===true&&c.missionState==='BRIEFING',JSON.stringify(c.castSlots))
   await shot('11b_pr01_intro_shot2','PR-01 intro shot 2: coupe medium shot with figures, near focus, ELIAS line')
-  await shot('18a_pr01_intro_figures','PR-01 intro figures: Elias and Isabella stand-ins beside the red coupé in frame')
+  await shot('19a_pr01_intro_real_elias','PR-01 intro figures: real Elias GLB and Isabella beside the red coupé')
 
   // Enter advances lines 3 and 4; shots follow the line index.
   await page.keyboard.press('Enter')
@@ -341,8 +342,8 @@ try{
   await page.waitForTimeout(250)
   c=await camp()
   check('outro cutscene plays first: sim locked, stage shot 1, ISABELLA line, pass already saved',c.phase==='cinematic'&&c.transition==='cinematic-lock'&&c.blocksSim===true&&c.missionState==='SUCCESS'&&c.cine?.shot?.id==='outro-01-bay'&&c.barH>20&&c.stageHidden===false&&c.subSpeaker==='ISABELLA'&&c.subText==='The camera in the car is still recording. I have the memory card.'&&c.save?.best?.['PR-01']?.time>0&&c.save?.run?.phase==='result',JSON.stringify({shot:c.cine?.shot?.id,sub:c.subSpeaker}))
-  check('outro shot 1: locked cutscene brings back Elias and Isabella stand-ins; Isabella speaks',c.phase==='cinematic'&&c.blocksSim===true&&c.stageHidden===false&&c.stageLive===false&&c.stageFigures.length===2&&slotOf(c,'player')?.id==='elias'&&slotOf(c,'passenger')?.id==='isabella'&&slotOf(c,'speaker')?.id==='isabella'&&slotOf(c,'passenger')?.anim==='Idle_Talking_Loop'&&slotOf(c,'player')?.anim==='Idle_Loop',JSON.stringify(c.castSlots))
-  await shot('13a_pr01_outro_shot1','PR-01 outro cutscene shot 1: hidden bay reveal with figures, ISABELLA canon line')
+  check('outro shot 1: locked cutscene brings back real Elias and Isabella; Isabella speaks',c.phase==='cinematic'&&c.blocksSim===true&&c.stageHidden===false&&c.stageLive===false&&c.stageFigures.length===2&&slotOf(c,'player')?.id==='elias'&&slotOf(c,'player')?.source==='glb'&&slotOf(c,'player')?.tris>=60000&&slotOf(c,'player')?.clips?.includes('Idle_Loop')&&slotOf(c,'passenger')?.id==='isabella'&&slotOf(c,'speaker')?.id==='isabella'&&slotOf(c,'passenger')?.anim==='Idle_Talking_Loop'&&slotOf(c,'player')?.anim==='Idle_Loop',JSON.stringify(c.castSlots))
+  await shot('19b_pr01_outro_real_elias','PR-01 outro hidden bay: real Elias GLB and Isabella, first dialogue line')
   // Enter through 4 spoken lines -> action-only taxi line (shot 5, taxi prop visible).
   for(let i=0;i<4;i++){await page.keyboard.press('Enter');await page.waitForTimeout(90)}
   await page.waitForTimeout(300)

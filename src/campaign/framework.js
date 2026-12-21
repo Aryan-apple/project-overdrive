@@ -130,18 +130,14 @@ export class Framework{
       this.cinematics.tick(dt)
       if(this.phase==='cinematic'){
         this.syncCharacters()
-        const shot=this.cinematics.shot()
-        if(shot&&this.stage){this.stage.show();this.stage.update(shot,dt)}
-        this.render()
+        this.render(dt)
       }
     }else if(this.phase==='gameplay'&&this.dialogue.state!=='closed'&&this.transitions.mode==='cinematic-live'){
       // Drive-and-talk: subtitles advance beside the running sim.
       this.dialogue.tick(dt)
       if(this.phase==='gameplay'&&this.dialogue.state!=='closed'){
         this.syncCharacters()
-        const live=this.dialogue.scene?.liveShot
-        if(live&&this.stage){this.stage.showLive();this.stage.update(live,dt,{live:true})}
-        this.render()
+        this.render(dt)
       }
     }
     if(this.phase==='gameplay'&&this.missions.state==='ACTIVE'){
@@ -509,14 +505,14 @@ export class Framework{
     const line=dlg.reply||dlg.scene.lines?.[dlg.index]||null
     this.characters.applyScene(dlg.scene,{line,speaker:line?.speaker??null})
   }
-  render(){
+  render(dt=0){
     const m=this.missions,s=this.story
     const stageShot=this.phase==='cinematic'?this.cinematics.shot():null
     const talkShot=this.phase==='gameplay'&&this.dialogue.state!=='closed'?this.dialogue.scene?.liveShot||null:null
     this.syncCharacters()
     if(this.stage){
-      if(stageShot){this.stage.show();this.stage.update(stageShot,0)}
-      else if(talkShot){this.stage.showLive();this.stage.update(talkShot,0,{live:true})}
+      if(stageShot){this.stage.show();this.stage.update(stageShot,dt)}
+      else if(talkShot){this.stage.showLive();this.stage.update(talkShot,dt,{live:true})}
       else this.stage.hide()
     }
     if(!this.adapter?.root)return

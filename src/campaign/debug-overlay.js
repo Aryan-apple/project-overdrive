@@ -49,6 +49,7 @@ export class DebugOverlay{
       ['mission', m.state+'  '+(m.missionId||'-')+'  cp '+m.checkpoint+'  tries '+m.attempts],
       ['drive', st.mode?(st.mode+'  racing='+st.racing+'  started='+st.started+'  kmh='+Math.round(st.kmh)+'  t='+(st.timing||0).toFixed(2)):'not ready'],
       ['flags', flags.length?flags.join(', '):'(none)'],
+      ['cast', fw.characters?.slotsList?.().filter(s=>!s.sharedFrom).map(s=>s.role+':'+s.characterId+' ('+s.source+', '+s.anim+')').join('  ')||'(none)'],
       ['save', save.key+' v'+fw.saveData.version+'  '+(save.lastWrite?(save.lastWrite.ok?'written '+new Date(save.lastWrite.at).toISOString().slice(11,19):'ERROR '+save.lastWrite.error):'not written yet')],
       ['run', run?JSON.stringify({id:run.id,phase:run.phase,state:run.state,cp:run.checkpoint}):'(none)'],
       ['last', fw.lastSaveNote||'-']

@@ -5,13 +5,23 @@
 // Shots are placeholder staging on the stand-in street (Half Light feel).
 // Camera: position and lookAt in metres, focalLength in mm (36 mm sensor),
 // duration in seconds, letterbox on/off, dof = {focus (m), blurPx, rackFrom}.
+// M2-T4 cast: canon PR-01 is at the Docklands film set with Elias (stunt
+// driver/coordinator) and Isabella (lead actress) beside the red coupé;
+// Daniel is not in PR-01. Roles: player = Elias, passenger = Isabella.
+// speaker = the character of the current line. line.cast overrides position,
+// facing or visibility for that line (for example the taxi in the outro).
 const SHOT=(id,duration,position,lookAt,focalLength,dof,props=[])=>({id,duration,position,lookAt,focalLength,letterbox:true,dof,props})
+const CAST=(player,passenger)=>({player,passenger})
 
 export const scenes={
   PR01_INTRO_01:{
     id:'PR01_INTRO_01',context:'cutscene',title:'PR-01 The Last Stunt',chapter:0,
     location:'Docklands film set',standIn:true,
     characters:['elias','isabella'],
+    cast:CAST(
+      {id:'elias',position:[-2.1,0,1.4],facing:1.45},
+      {id:'isabella',position:[1.2,0,1.5],facing:-1.6}
+    ),
     purpose:'Isabella insists on driving the shot herself. Elias argues, then agrees to coach her.',
     seenFlag:'scene.PR01_INTRO_01.seen',doneFlag:'scene.PR01_INTRO_01.done',skipFlag:'scene.PR01_INTRO_01.skipped',
     lines:[
@@ -31,6 +41,10 @@ export const scenes={
     id:'PR01_DRIVE_01',context:'drive',title:'PR-01 The Last Stunt',chapter:0,
     location:'Docklands film set',standIn:true,autoAdvance:true,
     characters:['elias','isabella'],
+    // Isabella drives the red coupé; Elias coaches on the radio. The live
+    // stage window shows the driver at the car, not a radio speaker figure.
+    cast:CAST({id:'isabella',position:[0.55,0,1.35],facing:2.6},null),
+    liveShot:SHOT('drive-talk-car',4,[2.6,1.35,4.2],[0.3,0.95,1.0],50,{focus:6,blurPx:0}),
     purpose:'Coach radio during the stand-in time trial. Runs beside the sim. Not a cutscene.',
     seenFlag:'scene.PR01_DRIVE_01.seen',doneFlag:'scene.PR01_DRIVE_01.done',skipFlag:'scene.PR01_DRIVE_01.skipped',
     lines:[
@@ -43,6 +57,10 @@ export const scenes={
     id:'PR01_OUTRO_01',context:'cutscene',title:'PR-01 The Last Stunt',chapter:0,
     location:'Docklands film set, hidden bay',standIn:true,
     characters:['elias','isabella'],
+    cast:CAST(
+      {id:'elias',position:[-1.6,0,1.35],facing:1.55},
+      {id:'isabella',position:[1.1,0,1.35],facing:-1.55}
+    ),
     purpose:'The camera is still recording. Isabella wants the police. Elias takes the blame and sends her away.',
     seenFlag:'scene.PR01_OUTRO_01.seen',doneFlag:'scene.PR01_OUTRO_01.done',skipFlag:'scene.PR01_OUTRO_01.skipped',
     lines:[
@@ -50,8 +68,8 @@ export const scenes={
       {speaker:'ISABELLA',text:'I am giving it to the police.',mood:'tense'},
       {speaker:'ELIAS',text:'No. The production needs a name to blame. Give it my name.',mood:'quiet'},
       {speaker:'ELIAS',text:'The shot was mine. I drove too fast.',mood:'quiet'},
-      {speaker:null,action:'Elias sends Isabella away in a taxi. He stays.'},
-      {speaker:null,action:'Police lights reach the gate. A man in a long coat watches from the far end of the bay, for one second.'}
+      {speaker:null,action:'Elias sends Isabella away in a taxi. He stays.',cast:{passenger:{position:[-4.9,0,2.5],facing:-1.2}}},
+      {speaker:null,action:'Police lights reach the gate. A man in a long coat watches from the far end of the bay, for one second.',cast:{passenger:{visible:false}}}
     ],
     shots:[
       SHOT('outro-01-bay',4.2,[8,2.1,8.2],[4.5,1.2,-3],32,{focus:18,blurPx:0},['crates']),

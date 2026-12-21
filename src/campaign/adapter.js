@@ -9,6 +9,8 @@ const STYLE=`
 #campaign .od-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #campaign .od-stage-back{z-index:1}
 #campaign .od-stage-front{z-index:2}
+#campaign .od-stage.od-stage-live{inset:auto;right:22px;top:calc(9vh + 58px);left:auto;bottom:auto;width:min(420px,30vw);height:auto;aspect-ratio:16/9;background:#05080d55;border:1px solid #2a3a44;box-shadow:0 10px 30px #000b;overflow:hidden;z-index:5}
+#campaign .od-stage.od-stage-live .od-stage-back{display:none}
 #campaign .od-bar{position:absolute;left:0;right:0;height:0;background:#04070acc;transition:height .22s ease;z-index:6}
 #campaign .od-bar.top{top:0}#campaign .od-bar.bottom{bottom:0}
 #campaign.od-cine .od-bar{height:9vh}

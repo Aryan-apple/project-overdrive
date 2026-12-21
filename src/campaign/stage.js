@@ -2,11 +2,13 @@
 // NOT final art, NOT the Docklands layout and NOT the London map. It is a
 // simple night street set with the Half Light feel (oxblood and cream front,
 // warm windows, wet dark road) plus a film-stage lane with crates, a gantry,
-// a pool of light and a red coupé placeholder. No characters yet.
+// a pool of light and a red coupé placeholder. M2-T4 adds character figure
+// roots on the sharp foreground layer (layer 1) and a small live stage window
+// for drive-and-talk beside the running sim.
 // A shot from the shot list drives the camera (position, look-at, focal
 // length, depth-of-field blur) and the sequence manager drives the order.
 // Two canvases: the blurred backdrop (layer 0) and the sharp foreground
-// (layer 1: red coupé, taxi placeholder, rain).
+// (layer 1: red coupé, taxi placeholder, rain, characters).
 import * as T from 'three'
 import {fovFromFocal,dofBlur} from './cinematics.js'
 
@@ -166,7 +168,7 @@ export class CampaignStage{
     taxi.visible=false
     this.taxi=taxi
 
-    // Rain: short streaks, layer 1.
+    // Rain: short streaks, layer 1 (characters are attached later on layer 1).
     const N=170
     const pos=new Float32Array(N*2*3)
     const r=rng(19)
@@ -184,8 +186,22 @@ export class CampaignStage{
     S.add(rain)
     this.rain={mesh:rain,pos,drops:this.drops}
   }
-  show(){this.el.hidden=false}
-  hide(){this.el.hidden=true}
+  // Attach/detach a character figure root (stand-in or glb) on layer 1.
+  attachFigure(root){
+    if(!root?.isObject3D)return false
+    root.traverse(o=>{if(o.layers)o.layers.set(1)})
+    if(root.parent!==this.scene)this.scene.add(root)
+    return true
+  }
+  detachFigure(root){
+    if(!root)return false
+    if(root.parent===this.scene)this.scene.remove(root)
+    return true
+  }
+  show(){this.el.hidden=false;this.el.classList?.remove('od-stage-live')}
+  // Drive-and-talk: transparent small window over the running game.
+  showLive(){this.el.hidden=false;this.el.classList?.add('od-stage-live')}
+  hide(){this.el.hidden=true;this.el.classList?.remove('od-stage-live')}
   resize(){
     const w=this.el.clientWidth||this.backCanvas.clientWidth,h=this.el.clientHeight||this.backCanvas.clientHeight
     if(!w||!h)return false
@@ -198,7 +214,8 @@ export class CampaignStage{
     return true
   }
   // Apply a shot view (see CinematicManager.shot()) and draw one frame.
-  update(shot,dt=0){
+  // live: drive-and-talk window; draws the transparent foreground only.
+  update(shot,dt=0,{live=false}={}){
     if(!shot)return
     if(!this.resize())return
     this.time+=Math.max(0,dt)
@@ -207,7 +224,7 @@ export class CampaignStage{
     cam.position.set(shot.position[0],shot.position[1],shot.position[2])
     cam.lookAt(shot.lookAt[0],shot.lookAt[1],shot.lookAt[2])
     cam.updateProjectionMatrix()
-    const blur=dofBlur(shot.dof,shot.progress||0)
+    const blur=live?0:dofBlur(shot.dof,shot.progress||0)
     if(blur!==this.lastBlur){
       this.lastBlur=blur
       this.backCanvas.style.filter=blur>0?'blur('+blur+'px)':'none'
@@ -229,6 +246,11 @@ export class CampaignStage{
       pos[i*6+1]=d.y;pos[i*6+4]=d.y-d.len
     }
     this.rain.mesh.geometry.attributes.position.needsUpdate=true
+    if(live){
+      cam.layers.set(1)
+      this.rf.render(this.scene,cam)
+      return
+    }
     cam.layers.set(0)
     this.rb.render(this.scene,cam)
     cam.layers.set(1)

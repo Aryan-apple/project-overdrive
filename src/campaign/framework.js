@@ -51,6 +51,7 @@ export class Framework{
     this.adapter=new StradaAdapter(app)
     this.adapter.setCampaign(this)
     this.stage=this.adapter.stageEl?createStage(this.adapter.stageEl):null
+    this.characters.attachStage(this.stage)
     this.input=new CampaignInput(this)
     this.overlay=new DebugOverlay(this,{enabled:this.debugEnabled,open:this.debugEnabled&&!!openDebug})
     this.phase='story' // story | briefing | cinematic | gameplay | result
@@ -124,9 +125,11 @@ export class Framework{
   }
   tick(dt=0){
     if(!this.ready)return
+    this.characters.update(dt)
     if(this.phase==='cinematic'&&this.cinematics.state==='playing'){
       this.cinematics.tick(dt)
       if(this.phase==='cinematic'){
+        this.syncCharacters()
         const shot=this.cinematics.shot()
         if(shot&&this.stage){this.stage.show();this.stage.update(shot,dt)}
         this.render()
@@ -134,7 +137,12 @@ export class Framework{
     }else if(this.phase==='gameplay'&&this.dialogue.state!=='closed'&&this.transitions.mode==='cinematic-live'){
       // Drive-and-talk: subtitles advance beside the running sim.
       this.dialogue.tick(dt)
-      if(this.phase==='gameplay'&&this.dialogue.state!=='closed')this.render()
+      if(this.phase==='gameplay'&&this.dialogue.state!=='closed'){
+        this.syncCharacters()
+        const live=this.dialogue.scene?.liveShot
+        if(live&&this.stage){this.stage.showLive();this.stage.update(live,dt,{live:true})}
+        this.render()
+      }
     }
     if(this.phase==='gameplay'&&this.missions.state==='ACTIVE'){
       const st=this.adapter.driveState()
@@ -194,8 +202,7 @@ export class Framework{
     this.transitions.enter('result','outro-done')
     this.saveNow()
     this.render()
-  }
-  startGameplay({distance=0}={}){
+  }  startGameplay({distance=0}={}){
     this.phase='gameplay'
     this.transitions.enter('mission','gameplay')
     this.adapter.startTrial({distance})
@@ -410,6 +417,7 @@ export class Framework{
       this.missions.reset()
       this.cinematics.reset()
       this.dialogue.close()
+      this.characters.clearAll()
       const fresh=defaultSave()
       fresh.settings=this.saveStore.seedSettings(fresh.settings)
       this.saveData=fresh
@@ -432,6 +440,7 @@ export class Framework{
       if(this.saveData.best)delete this.saveData.best['TEST-01']
       this.missions.reset()
       this.cinematics.reset();this.dialogue.close()
+      this.characters.clearAll()
       this.saveData.run=null
       this.phase='story'
       this.transitions.enter('story','clear-test')
@@ -489,14 +498,28 @@ export class Framework{
     this._selectRows=rows
     return {chapters}
   }
+  // Character slots follow the active dialogue scene and line: scene data
+  // gives the cast, the line gives the speaker. Cleared when no scene runs.
+  syncCharacters(){
+    const dlg=this.dialogue
+    if(!dlg.scene||dlg.state==='closed'){
+      if(this.characters.slots.size)this.characters.clearAll()
+      return
+    }
+    const line=dlg.reply||dlg.scene.lines?.[dlg.index]||null
+    this.characters.applyScene(dlg.scene,{line,speaker:line?.speaker??null})
+  }
   render(){
-    if(!this.adapter?.root)return
     const m=this.missions,s=this.story
     const stageShot=this.phase==='cinematic'?this.cinematics.shot():null
+    const talkShot=this.phase==='gameplay'&&this.dialogue.state!=='closed'?this.dialogue.scene?.liveShot||null:null
+    this.syncCharacters()
     if(this.stage){
       if(stageShot){this.stage.show();this.stage.update(stageShot,0)}
+      else if(talkShot){this.stage.showLive();this.stage.update(talkShot,0,{live:true})}
       else this.stage.hide()
     }
+    if(!this.adapter?.root)return
     const isTest=m.missionId==='TEST-01'
     const chapter=m.mission?this.chapters.get(m.mission.chapter):null
     let card=null,subtitle=null,letterbox=false,skip=null,hint=null,select=null

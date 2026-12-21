@@ -81,6 +81,9 @@ try{
       subText:document.querySelector('#campaign .od-sub .od-text')?.textContent||'',
       subAction:document.querySelector('#campaign .od-sub .od-action')?.textContent||'',
       stageHidden:document.querySelector('#campaign .od-stage').hidden,
+      stageLive:document.querySelector('#campaign .od-stage').classList.contains('od-stage-live'),
+      stageFigures:fw.stage?.scene?fw.stage.scene.children.filter(o=>o.userData?.characterId).map(o=>({id:o.userData.characterId,source:o.userData.source,visible:o.visible,layer:o.layers?.mask||0})):[],
+      castSlots:(fw.characters?.slotsList?.()||[]).map(s=>({role:s.role,id:s.characterId,shared:s.sharedFrom||null,source:s.source,anim:s.anim,pos:[...s.position],facing:s.facing,visible:s.visible,tris:s.tris,drawCalls:s.drawCalls})),
       stageBack:(()=>{const c=document.querySelector('#campaign .od-stage-back');return c?{w:c.width,h:c.height,filter:c.style.filter}:null})(),
       stageFront:(()=>{const c=document.querySelector('#campaign .od-stage-front');return c?{w:c.width,h:c.height}:null})(),
       barH:Math.round(document.querySelector('#campaign .od-bar.top').getBoundingClientRect().height),
@@ -94,6 +97,17 @@ try{
   const click=async(action)=>{
     await page.waitForFunction(a=>{const b=document.querySelector('#campaign [data-campaign-action="'+a+'"]');return b&&!b.hidden&&!b.disabled},action,{timeout:8000})
     await page.locator('#campaign [data-campaign-action="'+action+'"]').first().click()
+  }
+  const slotOf=(c,role)=>c.castSlots.find(s=>s.role===role)||null
+  const figOf=(c,id)=>c.stageFigures.find(f=>f.id===id)||null
+  // If a STRADA menu (for example the title menu) is open, close it with Esc
+  // before opening the campaign mission select.
+  const closeStradaMenu=async()=>{
+    const open=await page.evaluate(()=>app.menu?.page||'')
+    if(!open)return false
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(()=>!app.menu?.page,null,{timeout:4000}).catch(()=>{})
+    return true
   }
 
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000})
@@ -203,6 +217,7 @@ try{
   check('abandon returns to story and clears run',c.phase==='story'&&c.missionState==='IDLE'&&c.save?.run===null)
 
   // ---- M2-T2: mission select, PR-01 stand-in chain, unlock, reload ----
+  await closeStradaMenu()
   await click('open-select')
   await page.waitForFunction(()=>app.campaign.phase==='select',null,{timeout:5000})
   await page.keyboard.press('F9') // hide debug panel for a clean mission select view
@@ -244,14 +259,18 @@ try{
   await page.waitForTimeout(250)
   c=await camp()
   check('intro cutscene: locked sim, letterbox, stage shot 1, canon line ISABELLA',c.phase==='cinematic'&&c.transition==='cinematic-lock'&&c.blocksSim===true&&c.missionState==='BRIEFING'&&c.save?.run?.phase==='briefing'&&c.cine?.shot?.id==='intro-01-wide'&&c.cine.shot.focalLength===28&&c.cine.shot.letterbox===true&&c.cine.shot.dof?.blurPx===0&&c.barH>20&&c.stageHidden===false&&c.stageBack?.w>0&&c.stageFront?.w>0&&c.subSpeaker==='ISABELLA'&&c.subText==='I am driving the shot myself.',JSON.stringify({shot:c.cine?.shot?.id,bar:c.barH,stage:c.stageBack,sub:c.subSpeaker,text:c.subText}))
-  await shot('11a_pr01_intro_shot1','PR-01 intro cutscene shot 1: Half Light street stage, letterbox, ISABELLA line')
+  check('intro shot 1: locked cutscene shows Elias and Isabella stand-ins; speaker Isabella talks; sim paused',slotOf(c,'player')?.id==='elias'&&slotOf(c,'passenger')?.id==='isabella'&&slotOf(c,'speaker')?.id==='isabella'&&slotOf(c,'speaker')?.shared==='passenger'&&slotOf(c,'passenger')?.anim==='Idle_Talking_Loop'&&slotOf(c,'player')?.anim==='Idle_Loop'&&slotOf(c,'player')?.source==='stand-in'&&slotOf(c,'passenger')?.source==='stand-in'&&slotOf(c,'player')?.tris>=1800&&slotOf(c,'player')?.tris<=3500&&slotOf(c,'player')?.drawCalls<=6&&c.stageFigures.length===2&&c.stageFigures.every(f=>f.visible&&f.layer===2)&&slotOf(c,'player')?.pos[0]===-2.1&&slotOf(c,'passenger')?.pos[0]===1.2&&c.blocksSim===true&&c.missionState==='BRIEFING'&&c.save?.run?.phase==='briefing',JSON.stringify({slots:c.castSlots,figs:c.stageFigures}))
+  check('missing character glb logs a warning and keeps the stand-in',report.warnings.some(w=>/character glb missing for elias/i.test(w)&&/stand-in stays/i.test(w)),report.warnings.join(' | ').slice(0,240))
+  await shot('11a_pr01_intro_shot1','PR-01 intro cutscene shot 1: Half Light street stage, Elias and Isabella stand-ins, letterbox, ISABELLA line')
 
   // Shot 2 plays in order on its own after shot 1 duration; near focus blurs backdrop.
   await page.waitForFunction(()=>app.campaign.cinematics.shot()?.index===1&&app.campaign.cinematics.view()?.reveal?.complete===true,null,{timeout:12000})
   await page.waitForTimeout(250)
   c=await camp()
   check('intro shot 2 plays in order on its own: ELIAS line, near focus blurs the backdrop',c.phase==='cinematic'&&c.cine?.shot?.id==='intro-02-coupe'&&c.cine.shot.focalLength===45&&c.cine.shot.dof?.blurPx>0&&/blur\(/.test(c.stageBack?.filter||'')&&c.subSpeaker==='ELIAS'&&c.subText==='No. The gantry falls right behind the car.',JSON.stringify({shot:c.cine?.shot?.id,filter:c.stageBack?.filter,sub:c.subSpeaker,text:c.subText}))
-  await shot('11b_pr01_intro_shot2','PR-01 intro shot 2: coupe medium shot, near focus, ELIAS line')
+  check('intro shot 2: speaker follows the line to Elias; both figures hold their marks while sim stays paused',slotOf(c,'speaker')?.id==='elias'&&slotOf(c,'speaker')?.shared==='player'&&slotOf(c,'speaker')?.anim==='Idle_Talking_Loop'&&slotOf(c,'passenger')?.anim==='Idle_Loop'&&c.stageFigures.length===2&&c.blocksSim===true&&c.missionState==='BRIEFING',JSON.stringify(c.castSlots))
+  await shot('11b_pr01_intro_shot2','PR-01 intro shot 2: coupe medium shot with figures, near focus, ELIAS line')
+  await shot('18a_pr01_intro_figures','PR-01 intro figures: Elias and Isabella stand-ins beside the red coupé in frame')
 
   // Enter advances lines 3 and 4; shots follow the line index.
   await page.keyboard.press('Enter')
@@ -265,8 +284,9 @@ try{
   await page.keyboard.press('Enter')
   await page.waitForFunction(()=>app.campaign.phase==='gameplay'&&app.state.mode==='trial'&&app.state.racing&&app.campaign.missions.missionId==='PR-01',null,{timeout:8000})
   c=await camp()
-  check('intro ends -> race starts (existing time trial), sim no longer blocked',c.phase==='gameplay'&&c.driveMode==='trial'&&c.racing===true&&c.campaignMission===true&&c.blocksSim===false&&c.stageHidden===true,JSON.stringify({phase:c.phase,transition:c.transition,racing:c.racing}))
+  check('intro ends -> race starts (existing time trial), sim no longer blocked',c.phase==='gameplay'&&c.driveMode==='trial'&&c.racing===true&&c.campaignMission===true&&c.blocksSim===false,JSON.stringify({phase:c.phase,transition:c.transition,racing:c.racing}))
   check('PR-01 active run saved',c.save?.run?.id==='PR-01'&&c.save?.run?.phase==='active'&&c.save?.run?.state==='ACTIVE')
+  check('drive-and-talk live window: Isabella stand-in in frame over the running game',c.transition==='cinematic-live'&&c.stageHidden===false&&c.stageLive===true&&c.stageFigures.length===1&&figOf(c,'isabella')?.visible===true&&figOf(c,'isabella')?.layer===2&&slotOf(c,'player')?.id==='isabella'&&slotOf(c,'player')?.source==='stand-in'&&!slotOf(c,'speaker')&&slotOf(c,'player')?.anim==='Idle_Loop'&&c.blocksSim===false&&c.racing===true,JSON.stringify({live:c.stageLive,figs:c.stageFigures,slots:c.castSlots}))
   check('intro scene flags: seen + done, not skipped',c.flags.includes('scene.PR01_INTRO_01.seen')&&c.flags.includes('scene.PR01_INTRO_01.done')&&!c.flags.includes('scene.PR01_INTRO_01.skipped'))
 
   // ---- M2-T3: drive-and-talk beside the running sim ----
@@ -279,15 +299,18 @@ try{
   c=await camp()
   check('drive-and-talk: race timer runs while the subtitle is on screen',c.timing>talkT&&c.blocksSim===false&&c.subHidden===false&&c.racing===true&&c.transition==='cinematic-live',JSON.stringify({before:talkT,after:c.timing}))
   await shot('11d_pr01_drive_talk','PR-01 drive-and-talk: canon coach subtitle beside the running time trial')
+  await shot('18b_pr01_drive_talk_figures','PR-01 drive-and-talk figures: live stage window with Isabella stand-in in frame')
   await page.waitForFunction(()=>app.campaign.dialogue.current()?.speaker==='ISABELLA'&&app.campaign.dialogue.current()?.reveal?.complete===true,null,{timeout:10000})
   c=await camp()
   check('drive-and-talk auto-advances to line 2 without pausing the sim',c.phase==='gameplay'&&c.transition==='cinematic-live'&&c.blocksSim===false&&c.talk?.speaker==='ISABELLA'&&c.subText==='I see the pool of light.'&&c.racing===true,c.subText)
+  check('drive-and-talk line 2: driver figure moves to the talking loop while the race runs',slotOf(c,'speaker')?.id==='isabella'&&slotOf(c,'speaker')?.shared==='player'&&slotOf(c,'player')?.anim==='Idle_Talking_Loop'&&c.stageLive===true&&c.stageFigures.length===1&&c.blocksSim===false,JSON.stringify(c.castSlots))
   await page.keyboard.press('Enter')
   await page.waitForTimeout(120)
   await page.keyboard.press('Enter')
   await page.waitForFunction(()=>app.campaign.transitions.mode==='mission'&&app.campaign.dialogue.state==='closed',null,{timeout:5000})
   c=await camp()
   check('drive-and-talk ends back in mission mode; sim never paused',c.phase==='gameplay'&&c.transition==='mission'&&c.blocksSim===false&&c.stageHidden===true&&c.flags.includes('scene.PR01_DRIVE_01.done'),c.transition)
+  check('drive-and-talk end: live window closes and character figures are removed',c.stageHidden===true&&c.stageLive===false&&c.stageFigures.length===0&&c.castSlots.length===0,JSON.stringify({figs:c.stageFigures,slots:c.castSlots}))
 
   // Live fail: target time over (900 s) -> FAIL result with Retry.
   await page.evaluate(()=>{app.state.runTime=901})
@@ -318,23 +341,27 @@ try{
   await page.waitForTimeout(250)
   c=await camp()
   check('outro cutscene plays first: sim locked, stage shot 1, ISABELLA line, pass already saved',c.phase==='cinematic'&&c.transition==='cinematic-lock'&&c.blocksSim===true&&c.missionState==='SUCCESS'&&c.cine?.shot?.id==='outro-01-bay'&&c.barH>20&&c.stageHidden===false&&c.subSpeaker==='ISABELLA'&&c.subText==='The camera in the car is still recording. I have the memory card.'&&c.save?.best?.['PR-01']?.time>0&&c.save?.run?.phase==='result',JSON.stringify({shot:c.cine?.shot?.id,sub:c.subSpeaker}))
-  await shot('13a_pr01_outro_shot1','PR-01 outro cutscene shot 1: hidden bay reveal, ISABELLA canon line')
+  check('outro shot 1: locked cutscene brings back Elias and Isabella stand-ins; Isabella speaks',c.phase==='cinematic'&&c.blocksSim===true&&c.stageHidden===false&&c.stageLive===false&&c.stageFigures.length===2&&slotOf(c,'player')?.id==='elias'&&slotOf(c,'passenger')?.id==='isabella'&&slotOf(c,'speaker')?.id==='isabella'&&slotOf(c,'passenger')?.anim==='Idle_Talking_Loop'&&slotOf(c,'player')?.anim==='Idle_Loop',JSON.stringify(c.castSlots))
+  await shot('13a_pr01_outro_shot1','PR-01 outro cutscene shot 1: hidden bay reveal with figures, ISABELLA canon line')
   // Enter through 4 spoken lines -> action-only taxi line (shot 5, taxi prop visible).
   for(let i=0;i<4;i++){await page.keyboard.press('Enter');await page.waitForTimeout(90)}
   await page.waitForTimeout(300)
   c=await camp()
   check('outro action line (taxi): no speaker name, action text shown, taxi prop on shot 5',c.phase==='cinematic'&&c.cine?.shot?.id==='outro-05-taxi'&&c.cine.shot.props.includes('taxi')&&c.taxiVisible===true&&c.subSpeaker===''&&/taxi/i.test(c.subAction)&&c.subText==='',JSON.stringify({shot:c.cine?.shot?.id,speaker:c.subSpeaker,action:c.subAction,taxi:c.taxiVisible}))
-  await shot('13b_pr01_outro_taxi','PR-01 outro shot 5: action line, taxi placeholder leaves, ELIAS stays')
+  check('outro taxi line: Isabella figure moves to the taxi while Elias stays',slotOf(c,'passenger')?.pos?.[0]===-4.9&&slotOf(c,'passenger')?.visible===true&&slotOf(c,'player')?.pos?.[0]===-1.6&&slotOf(c,'player')?.visible===true&&c.stageFigures.length===2,JSON.stringify(c.castSlots))
+  await shot('13b_pr01_outro_taxi','PR-01 outro shot 5: action line, Isabella figure by the taxi, ELIAS stays')
   await page.keyboard.press('Enter')
   await page.waitForFunction(()=>app.campaign.cinematics.shot()?.index===5,null,{timeout:4000})
   await page.waitForTimeout(350)
   c=await camp()
   check('outro last shot: police lights and long-coat action line, no character shown',c.phase==='cinematic'&&c.cine?.shot?.id==='outro-06-gate'&&c.cine.shot.props.includes('police')&&c.policeVisible===true&&c.subSpeaker===''&&/long coat/.test(c.subAction),JSON.stringify({shot:c.cine?.shot?.id,action:c.subAction,police:c.policeVisible}))
-  await shot('13c_pr01_outro_police','PR-01 outro last shot: police lights at the gate, long-coat action line')
+  check('outro gate line: Isabella hidden in the taxi, Elias stays on stage',slotOf(c,'passenger')?.visible===false&&slotOf(c,'player')?.visible===true&&figOf(c,'isabella')?.visible===false&&figOf(c,'elias')?.visible===true,JSON.stringify({slots:c.castSlots,figs:c.stageFigures}))
+  await shot('13c_pr01_outro_police','PR-01 outro last shot: police lights at the gate, Elias stays, long-coat action line')
   await page.keyboard.press('Enter')
   await page.waitForFunction(()=>app.campaign.phase==='result'&&app.campaign.missions.state==='SUCCESS',null,{timeout:8000})
   c=await camp()
   check('outro ends -> PASS card with unlocked L-01 and best result',c.cardTitle==='PASS'&&/L-01 Closing Time/.test(c.cardText)&&/Best result saved/.test(c.cardText)&&c.transition==='result'&&c.stageHidden===true,c.cardText.slice(0,240))
+  check('after outro result: stage hidden and character figures cleared',c.stageHidden===true&&c.stageFigures.length===0&&c.castSlots.length===0,JSON.stringify({figs:c.stageFigures,slots:c.castSlots}))
   check('outro flags: seen + done, not skipped; prologue_done saved',c.flags.includes('scene.PR01_OUTRO_01.seen')&&c.flags.includes('scene.PR01_OUTRO_01.done')&&!c.flags.includes('scene.PR01_OUTRO_01.skipped')&&c.save?.flags?.prologue_done===true)
   check('PR-01 unlock saved: prologue_done, L-01 current, chapter 1, best time',c.save?.flags?.prologue_done===true&&c.save?.mission==='L-01'&&c.save?.chapter===1&&c.save?.completed?.includes('PR-01')&&c.save?.best?.['PR-01']?.time>0,JSON.stringify({chapter:c.save?.chapter,mission:c.save?.mission,best:c.save?.best?.['PR-01']}))
   await shot('13_pr01_result_pass','PR-01 PASS after the outro: next mission L-01 unlocked, best result saved')
@@ -371,6 +398,7 @@ try{
   c=await camp()
   check('reload keeps progress: prologue_done, chapter 1, mission L-01, best PR-01',c.phase==='story'&&c.flags.includes('prologue_done')&&c.storyChapter===1&&c.storyMission==='L-01'&&c.best?.['PR-01']?.time>0,JSON.stringify({chapter:c.storyChapter,mission:c.storyMission,best:c.best?.['PR-01']}))
   check('reload save is version 2 with best map',c.save?.version===2&&c.save?.best?.['PR-01']?.time>0)
+  await closeStradaMenu()
   await click('open-select')
   await page.waitForFunction(()=>app.campaign.phase==='select',null,{timeout:5000})
   await page.keyboard.press('F9')

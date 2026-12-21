@@ -10,6 +10,9 @@ import {erect,finishKit} from './placards.js'
 import {cuts} from './scatter.js'
 import {tunnelLampColors} from './tunnels-light.js'
 import {CHUNK,LENGTH,STAGE,drift,RAIL,PAVE,sidePoint,groundPoint,roadPoint,bank,heading,curve,grade,tunnels,ranges,bridges,towns,noise,random,mix,smooth,clamp} from './route.js'
+import {CITY} from './maps/index.js'
+import {cuts as cityCuts} from './maps/london.js'
+const APRON_COL=[.155,.165,.18]
 
 const V=T.Vector3
 const zinc=[.302,.314,.322], black=[.071,.068,.064], concrete=[.507,.478,.421], dark=[.137,.148,.157]
@@ -209,7 +212,81 @@ function joinBanks(packet,start,end){
   }
 }
 
+// London grey-box roadway and city ground. Same road ribbon and wet-road
+// shader; the ground is the 10-cut city profile (camber, kerb, pavement,
+// flat yard). No rails, signs, markers, creek or bridge joints.
+const cityCol=(r,g,b)=>[r/255,g/255,b/255]
+const KERB_COL=cityCol(164,162,154), PAVE_COL=cityCol(146,144,138), YARD_COL=cityCol(136,134,128)
+const LAMP_TONE=[.42,.33,.21]
+function cityGround(l){
+  const a=Math.abs(l)
+  if(a<=4.605)return [KERB_COL,.14]
+  if(a<=4.785)return [KERB_COL,.18]
+  if(a<=9.0)return [PAVE_COL,.16]
+  return [YARD_COL,.10]
+}
+function cityNormals(packet,start,end){
+  const n=cityCuts.length,normal=packet.normal
+  const a=new V(),b=new V(),c=new V()
+  let vi=0
+  for(let d=start;d<=end;d+=2){
+    const d0=Math.max(start,d-2),d1=Math.min(end,d+2)
+    for(const s of [-1,1]){
+      for(let j=0;j<n;j++){
+        const v=s>0?cityCuts[j]:cityCuts[n-1-j],l=s*v
+        a.subVectors(groundPoint(d1,l),groundPoint(d0,l))
+        b.subVectors(groundPoint(d,l+.04),groundPoint(d,l-.04))
+        c.crossVectors(b,a).normalize()
+        if(c.y<0)c.negate()
+        c.toArray(normal,vi*3)
+        vi++
+      }
+    }
+  }
+}
+function cityRoadData(start){
+  const end=Math.min(start+CHUNK,LENGTH)
+  const road=new Batch(),hill=new Batch()
+  strip(road,[-4.585,-3.96,-2.36,0,2.36,3.96,4.585],start,end,2,(d,l)=>roadPoint(d,l,-.00117*l*l))
+  // Periodic warm road tint feeds the road shader's existing lamp-pool term
+  // so the wet street shows soft pools of light even in the grey-box.
+  for(let d=start;d<=end;d+=2)for(let i=0;i<7;i++)road.tone.push(LAMP_TONE[0],LAMP_TONE[1],LAMP_TONE[2])
+  for(const s of [-1,1]){
+    const offsets=cityCuts.slice()
+    if(s<0)offsets.reverse()
+    const n=offsets.length
+    for(let d=start;d<=end;d+=2){
+      for(let j=0;j<n;j++){
+        const l=s*offsets[j]
+        const [col,spec]=cityGround(l)
+        const index=hill.vertex(groundPoint(d,l),spec,0,col)
+        if(j&&d>start)hill.quad(index-n-1,index-n,index,index-1)
+      }
+    }
+  }
+  // Flat apron beyond the 60 m yard so the sky's lake layer never shows
+  // through the city in overhead views. Fog closes it long before its edge.
+  const apron=new Batch()
+  for(const s of [-1,1]){
+    const n=2
+    for(let d=start;d<=end;d+=2){
+      for(let j=0;j<n;j++){
+        const l=s*(j===0?60:300)
+        const index=apron.vertex(groundPoint(d,l),.04,0,APRON_COL)
+        if(j&&d>start)apron.quad(index-n,index-n-1,index-1,index)
+      }
+    }
+  }
+  const data=[]
+  const rp=road.packet(),hp=hill.packet(),ap=apron.packet()
+  if(rp){crownNormals(rp);data.push({name:'road',packet:rp})}
+  if(hp){cityNormals(hp,start,end);data.push({name:'hill',packet:hp})}
+  if(ap){data.push({name:'apron',packet:ap})}
+  return data
+}
+
 export function roadData(start){
+  if(CITY)return cityRoadData(start)
   const end=start+CHUNK
   const data=[]
   const b=new Batch(),hill=new Batch(),road=new Batch(),sig=new Batch()
@@ -257,8 +334,10 @@ export function corridor(start,materials,data=roadData(start)){
     for(const key of ['position','normal','uv','tone']){
       if(packet[key])geometry.setAttribute(key,new T.BufferAttribute(packet[key],key==='uv'?2:3))
     }
-    if(name==='hard'){
+    if(name==='hard'||(name==='hill'||name==='apron')&&materials[name]?.userData?.enamel){
       geometry.setAttribute('enamel',new T.BufferAttribute(new Uint8Array(4*geometry.attributes.position.count),4,true))
+    }
+    if(name==='hard'){
       if(packet.rails){
         g.userData.rails=packet.rails
         g.userData.endNodes=packet.endNodes
@@ -285,7 +364,7 @@ export function corridor(start,materials,data=roadData(start)){
     }
     mesh.userData.own=true
     mesh.layers.set(name==='road'?1:name==='stream'?4:0)
-    mesh.renderOrder=name==='road'?-3:name==='hill'?8:0
+    mesh.renderOrder=name==='road'?-3:name==='hill'?8:name==='apron'?9:0
     g.add(mesh)
     if(name==='hill'&&materials.bankDepth){
       // Geometry and transforms are shared. Its single owner is mesh.

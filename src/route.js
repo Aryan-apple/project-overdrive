@@ -1,9 +1,16 @@
 import {Vector3, MathUtils} from 'three'
+import {CITY} from './maps/index.js'
+import * as London from './maps/london.js'
 export const {clamp,lerp}=MathUtils
 export const mix=lerp
 export const TAU=Math.PI*2
-export const LENGTH=24000, STAGE=4000, CHUNK=80, PAVE=4.25, RAIL=4.68
-export const sections=[
+// Passo Sera values are set here and never change. When the London map pack
+// is active, the city switch at the bottom of this file rebinds the exported
+// survey queries to src/maps/london.js. The valley tables still build so no
+// existing call site has to know about the map switch.
+export let LENGTH=24000, STAGE=4000
+export const CHUNK=80, PAVE=4.25, RAIL=4.68
+export let sections=[
   {name:'Lago di Sera',label:'Lakeside',start:0},
   {name:'Bosco Verde',label:'Old forest',start:4000},
   {name:'San Luca',label:'The villages',start:8000},
@@ -11,12 +18,12 @@ export const sections=[
   {name:'Passo delle Aquile',label:'Mountain pass',start:16000},
   {name:'Costa d’Oro',label:'Sunset coast',start:20000}
 ]
-export const finishName='Punta Stella'
-export const tunnels=[[1472,1648],[5352,5512],[7112,7352],[10400,10560],[12912,13128],[14800,14944],[16312,16720],[19040,19144],[21136,21336],[22960,23152]]
-export const bridges=[[712,1032],[2896,3128],[5896,6080],[8936,9312],[11304,11576],[14104,14456],[17832,18144],[19712,19928],[20600,20976],[22520,22704],[23592,23792]]
-export const towns=[[2096,2392],[3248,3520],[7792,8544],[9632,9920],[10720,11112],[12128,12400],[15304,15648],[18640,18840],[21456,21920],[23232,23472]]
-export const creeks=[[3720,4676],[4968,5264]]
-export const forests=[[185,593],[1100,1440],[1730,1920],[2512,2776],[3696,5312],[5528,5856],[6224,7056],[7384,7624],[9440,9592],[11592,11960],[12600,12880],[13296,13904],[15016,15208],[15920,16200],[18360,18592],[19360,19648],[22064,22416]]
+export let finishName='Punta Stella'
+export let tunnels=[[1472,1648],[5352,5512],[7112,7352],[10400,10560],[12912,13128],[14800,14944],[16312,16720],[19040,19144],[21136,21336],[22960,23152]]
+export let bridges=[[712,1032],[2896,3128],[5896,6080],[8936,9312],[11304,11576],[14104,14456],[17832,18144],[19712,19928],[20600,20976],[22520,22704],[23592,23792]]
+export let towns=[[2096,2392],[3248,3520],[7792,8544],[9632,9920],[10720,11112],[12128,12400],[15304,15648],[18640,18840],[21456,21920],[23232,23472]]
+export let creeks=[[3720,4676],[4968,5264]]
+export let forests=[[185,593],[1100,1440],[1730,1920],[2512,2776],[3696,5312],[5528,5856],[6224,7056],[7384,7624],[9440,9592],[11592,11960],[12600,12880],[13296,13904],[15016,15208],[15920,16200],[18360,18592],[19360,19648],[22064,22416]]
 export const ranges=(d,arr,pad=0)=>{
   for(let i=0;i<arr.length;i++){
     const a=arr[i]
@@ -113,7 +120,7 @@ function buildPath(){
 }
 buildPath()
 const get=(data,d)=>{const a=clamp(d+pad,1,size-3),i=Math.floor(a);return mix(data[i],data[i+1],a-i)}
-export const heading=d=>get(A,d), grade=d=>get(S,d), altitude=d=>get(Y,d), curve=d=>get(K,d), bank=d=>get(B,d)
+export let heading=d=>get(A,d), grade=d=>get(S,d), altitude=d=>get(Y,d), curve=d=>get(K,d), bank=d=>get(B,d)
 export function roadPoint(d,l=0,h=0,target=new Vector3()){
   const a=heading(d)
   return target.set(get(X,d)+l*Math.cos(a),get(Y,d)+h+l*bank(d),get(Z,d)+l*Math.sin(a))
@@ -128,11 +135,11 @@ export function sidePoint(d,l,h=0,target=new Vector3()){
   target.x+=l-limited
   return target
 }
-export const creekExtent=d=>blend(d,creeks,31)
-export const creekWidth=d=>10.84+1.38*noise(d*.034,932)+.516*noise(d*.093,388)
+export let creekExtent=d=>blend(d,creeks,31)
+export let creekWidth=d=>10.84+1.38*noise(d*.034,932)+.516*noise(d*.093,388)
 // Sample the longitudinal profile through a monotone warp. Closely
 // spaced contours form little pools and rapids without reversing the flow.
-export const creekHead=d=>altitude(d+1.538*Math.sin(.45*d)+.171*Math.sin(1.34*d))-.388+bank(d)*5.25
+export let creekHead=d=>altitude(d+1.538*Math.sin(.45*d)+.171*Math.sin(1.34*d))-.388+bank(d)*5.25
 // Uneven banks left by the plough. Their height also controls the snow
 // coverage in the ground material. Keep the kerbs and bridge joints clear.
 export function drift(d,l){
@@ -238,3 +245,20 @@ export function tunnelShade(d){
   const m=ranges(d,tunnels,9)
   return m?smooth(-7,9,Math.min(d-m[0],m[1]-d)):0
 }
+// London map switch. The queries above stay the Passo Sera default. The
+// London pack owns the 3,300 m closed loop, its 42 chunks, its wrap and its
+// city ground profile; all exports below are the same live bindings every
+// module already imports.
+if(CITY){
+  LENGTH=London.LENGTH;STAGE=London.STAGE;finishName=London.finishName
+  sections=London.sections
+  tunnels=London.tunnels;bridges=London.bridges;towns=London.towns;creeks=London.creeks;forests=London.forests
+  heading=London.heading;grade=London.grade;altitude=London.altitude;curve=London.curve;bank=London.bank
+  roadPoint=London.roadPoint;direction=London.direction;sidePoint=London.sidePoint
+  terrainHeight=London.terrainHeight;groundPoint=London.groundPoint;tunnelShade=London.tunnelShade
+  creekExtent=London.creekExtent;creekWidth=London.creekWidth;creekHead=London.creekHead;drift=London.drift
+}
+export const wrap=CITY?London.wrap:(d=>d)
+export const chunks=CITY?London.chunks:300
+export const chunkDelta=London.chunkDelta
+

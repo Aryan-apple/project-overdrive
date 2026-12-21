@@ -15,7 +15,9 @@ export function orbitCamera(cam,s,carPosition,orbit){
   const lift=orbit.radius*sin(orbit.pitch)
   const above=sqrt(max(0,3.8*3.8-length*length))
   const station=d-length*cos(a),offset=l-length*cross
-  const roof=ranges(station,tunnels,14)?4.69:9.25
+  // Test/photo hook: an explicit orbit.roof lifts the 9.25 m evidence-camera
+  // ceiling for overhead survey shots. The game UI never sets it.
+  const roof=orbit.roof??(ranges(station,tunnels,14)?4.69:9.25)
   let height=.61+max(lift,above)
   if(s.nearby)for(const t of s.nearby){
     const dx=t.l-offset,dz=t.d-station

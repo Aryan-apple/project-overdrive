@@ -53,7 +53,9 @@ import {loadStella} from './stella.js'
 import {loadFunivia} from './funivia.js'
 import {loadBridges} from './bridges.js'
 import {loadBasin} from './basin.js'
-import {CHUNK,roadPoint,heading,curve,grade,bank,clamp,smooth,blend,forests,mix} from './route.js'
+import {CHUNK,LENGTH,chunks as CHUNK_COUNT,chunkDelta,wrap,roadPoint,heading,curve,grade,bank,clamp,smooth,blend,forests,mix} from './route.js'
+import {CITY} from './maps/index.js'
+import {CityWorld} from './city.js'
 
 const V=T.Vector3, M=T.Matrix4
 const defaultViews=[
@@ -117,6 +119,7 @@ export class Renderer {
     this.partners=new Map()
     this.models=new Map()
     this.position=0
+    this.pass=0
     this.lens=new PhotoLens()
   }
   async prepare(index=0,redraw){
@@ -133,13 +136,21 @@ export class Renderer {
     ])
     maps.bosco={value:loam}
     maps.onda={value:windTable}
+    if(CITY){
+      // The London sky has no alpine ridge: the mountain layer reads a flat
+      // transparent 1x1 texture so mountain() returns the sky unchanged.
+      const flat=new T.DataTexture(new Uint8Array([0,0,0,0]),1,1,T.RGBAFormat)
+      flat.minFilter=flat.magFilter=T.LinearFilter
+      flat.needsUpdate=true
+      maps.aretes={value:flat}
+    }
     this.trafficData=lite
     this.rival=new Rival(this.scene,lite)
     this.trafficPool=new Map()
     this.localCars=[]
     this.standby=lite.map(()=>[])
     this.trafficLookup=t=>this.trafficPool.get(t)
-    maps.signs={value:signage()}
+    maps.signs={value:CITY?null:signage()}
     this.preloadMaps=Object.keys(maps)
     this.rig=new LightRig(maps)
     this.u=this.rig.u
@@ -151,41 +162,66 @@ export class Renderer {
     this.precipitation=new Rainfall(this.scene,this.u)
     this.crashes=new CrashFX(this.scene,this.u)
     this.u.crashLight={value:this.crashes.heat}
-    const [villages,bridges,basin,cockpit,tunnels,funivia,stella,forte,wings,porto,ivy,sprigs,cascade,observatory,timing,understory,relief,strata,bankBeds,crinale,lampGlass,coast]=await Promise.all([
-      loadVillages(this.u,this.r,images),loadBridges(this.u,images),loadBasin(this.u),loadCockpit(this.u),
-      loadTunnels(this.u,images),loadFunivia(this.u),loadStella(this.u,images),loadForte(this.u,images),loadWings(this.u),loadPorto(this.u),loadIvy(this.u),loadSprigs(this.u,habitat),loadCascata(this.u),loadObservatory(this.u),loadTiming(this.u),loadSottobosco(this.u),falesiaData(),pietraData(),argineData(),loadCrinale(this.u),loadLampGlass(this.u),readRiva()
-    ].map(pending=>Promise.resolve(pending).then(result=>{notify();return result})))
-    this.crinale=crinale
-    this.lampGlass=lampGlass
-    this.scene.add(crinale.root,lampGlass.root)
-    this.forte=forte
-    this.wings=wings
-    this.porto=porto
-    this.understory=understory
-    this.ivy=ivy
-    this.sprigs=sprigs
-    this.cascade=cascade
-    this.observatory=observatory
-    this.timing=timing
-    this.scene.add(observatory.root,timing.root)
-    basin.root.add(forte.root,wings.root,porto.root)
-    this.stella=stella
-    this.funivia=funivia
-    this.villages=villages
-    this.bridges=bridges
-    this.tunnels=tunnels
-    this.basin=basin
-    basin.crossings=bridges.root
-    this.cockpit=cockpit
-    this.scene.add(villages.root,bridges.root,basin.root,cockpit.root,tunnels.root,funivia.root,stella.root)
     this.materials=surfaceMaterials(this.u)
-    this.nature=new Nature(habitat,this.u,this.landscape,relief,strata,bankBeds)
-    this.nature.view=this.view
-    this.nature.density=this.view.density
-    this.u.sight.value=this.view.sight
-    this.landscape.configure(this.view)
-    this.riva=new Riva(habitat,this.u,coast)
-    this.scene.add(this.riva.root,this.nature.root,ivy.root,sprigs.root,cascade.root,understory.root)
+    if(CITY){
+      // London grey-box: only the cockpit and lamp glass load. Valley sites,
+      // vegetation, water, tunnels, villages and their workers stay off.
+      const [cockpit,lampGlass]=await Promise.all([loadCockpit(this.u),loadLampGlass(this.u)])
+      this.cockpit=cockpit
+      this.lampGlass=lampGlass
+      this.scene.add(lampGlass.root,cockpit.root)
+      const ground=this.materials.hard.clone()
+      ground.uniforms=this.u
+      ground.side=T.DoubleSide
+      ground.name='City ground'
+      ground.userData.enamel=true
+      this.materials.hill=ground
+      this.materials.apron=ground
+      const noop={update(){}}
+      this.nature={root:new T.Group(),view:this.view,density:this.view.density,depth:null,sets:[],populate(){},selectPass(){}}
+      this.basin={root:new T.Group(),crossings:null,update(){}}
+      this.riva={root:new T.Group(),update(){}}
+      this.crinale=noop;this.forte=noop;this.cascade=noop;this.observatory=noop
+      this.timing=noop;this.porto=noop;this.wings=noop;this.villages=noop
+      this.funivia=noop;this.stella=noop;this.bridges=noop;this.tunnels=noop
+      this.ivy=noop;this.sprigs=noop;this.understory=noop;this.soil=noop
+      this.scene.add(this.nature.root,this.basin.root,this.riva.root)
+    }else{
+      const [villages,bridges,basin,cockpit,tunnels,funivia,stella,forte,wings,porto,ivy,sprigs,cascade,observatory,timing,understory,relief,strata,bankBeds,crinale,lampGlass,coast]=await Promise.all([
+        loadVillages(this.u,this.r,images),loadBridges(this.u,images),loadBasin(this.u),loadCockpit(this.u),
+        loadTunnels(this.u,images),loadFunivia(this.u),loadStella(this.u,images),loadForte(this.u,images),loadWings(this.u),loadPorto(this.u),loadIvy(this.u),loadSprigs(this.u,habitat),loadCascata(this.u),loadObservatory(this.u),loadTiming(this.u),loadSottobosco(this.u),falesiaData(),pietraData(),argineData(),loadCrinale(this.u),loadLampGlass(this.u),readRiva()
+      ].map(pending=>Promise.resolve(pending).then(result=>{notify();return result})))
+      this.crinale=crinale
+      this.lampGlass=lampGlass
+      this.scene.add(crinale.root,lampGlass.root)
+      this.forte=forte
+      this.wings=wings
+      this.porto=porto
+      this.understory=understory
+      this.ivy=ivy
+      this.sprigs=sprigs
+      this.cascade=cascade
+      this.observatory=observatory
+      this.timing=timing
+      this.scene.add(observatory.root,timing.root)
+      basin.root.add(forte.root,wings.root,porto.root)
+      this.stella=stella
+      this.funivia=funivia
+      this.villages=villages
+      this.bridges=bridges
+      this.tunnels=tunnels
+      this.basin=basin
+      basin.crossings=bridges.root
+      this.cockpit=cockpit
+      this.scene.add(villages.root,bridges.root,basin.root,cockpit.root,tunnels.root,funivia.root,stella.root)
+      this.nature=new Nature(habitat,this.u,this.landscape,relief,strata,bankBeds)
+      this.nature.view=this.view
+      this.nature.density=this.view.density
+      this.u.sight.value=this.view.sight
+      this.landscape.configure(this.view)
+      this.riva=new Riva(habitat,this.u,coast)
+      this.scene.add(this.riva.root,this.nature.root,ivy.root,sprigs.root,cascade.root,understory.root)
+    }
     this.shadowCamera=new T.OrthographicCamera(-55,55,33,-33,1,238)
     this.sunCache=new SunCache()
     this.shadowDepth=new T.MeshDepthMaterial({side:T.DoubleSide})
@@ -203,6 +239,10 @@ export class Renderer {
     this.u.probe.value=this.cubeTarget.texture
     this.cubeCam.layers.enable(1)
     this.cubeCam.layers.enable(3)
+    if(CITY){
+      this.nature.depth=this.shadowDepth
+      this.city=new CityWorld(this.u,this.materials,this.scene)
+    }
     this.data[0]=data
     await this.changeCar(0)
     this.setupPost()
@@ -310,11 +350,29 @@ export class Renderer {
     this.optics.valid=false
   }
   stream(d,jump=false){
-    const c=Math.floor(d/CHUNK)
+    const c=CITY?Math.floor(wrap(d)/CHUNK):Math.floor(d/CHUNK)
     if(this.index===c&&!jump)return
     this.index=c
     this.landscape.warm(c)
     const {road,rear}=this.view
+    if(CITY){
+      // 42-chunk loop: chunk keys wrap modulo 42 (chunk 41 is the 20 m tail).
+      const keep=new Set()
+      for(let k=c-rear;k<=c+road;k++){
+        const key=((k%CHUNK_COUNT)+CHUNK_COUNT)%CHUNK_COUNT
+        keep.add(key)
+        if(this.chunks.has(key))continue
+        const g=corridor(key*CHUNK,this.materials,this.landscape.get('road',key))
+        this.chunks.set(key,g)
+        this.stage.add(g)
+        g.updateMatrixWorld(true)
+        g.traverse(node=>{node.matrixAutoUpdate=false;node.matrixWorldAutoUpdate=false})
+      }
+      for(const [k,g] of this.chunks)if(!keep.has(k)){
+        this.chunks.delete(k);release(g)
+      }
+      return
+    }
     for(const [k,g] of this.chunks)if(k<c-rear||k>c+road){
       this.chunks.delete(k);release(g)
     }
@@ -329,7 +387,7 @@ export class Renderer {
   }
   visible(d,back,ahead){
     for(const [i,g] of this.chunks){
-      const offset=i*CHUNK-d
+      const offset=CITY?chunkDelta(d,i*CHUNK):i*CHUNK-d
       g.visible=offset<ahead&&offset+CHUNK> -back
       const {panel,farCount,works,worksCount,bankDepth}=g.userData
       if(bankDepth)bankDepth.visible=g.visible&&offset>=-223&&offset<203
@@ -343,6 +401,7 @@ export class Renderer {
         works.drawRange.count=distant?contour:far?worksCount:worksFull
       }
     }
+    if(this.city)this.city.visible(this.pass,this.camera,d,back,ahead)
   }
   setupPost(){
     this.mainTarget=target(1,1,true)
@@ -498,6 +557,7 @@ export class Renderer {
     this.sky.visible=false
     u.clock.value=plan.phase
     this.r.setRenderTarget(this.shadowTex)
+    this.pass=3
     this.visible(plan.anchor,77,162)
     c.layers.set(0)
     this.r.render(this.scene,c)
@@ -510,10 +570,12 @@ export class Renderer {
     u.clock.value=now
     this.scene.overrideMaterial=old
     this.sky.visible=true
+    this.pass=0
     if(plan.complete(u))this.lightMark=plan.anchor
   }
   reflections(d){
     this.u.passId.value=2
+    this.pass=2
     this.visible(d,106,144)
     const cube=this.cubeCam
     cube.position.copy(this.car.position);cube.position.y+=1.224
@@ -529,6 +591,7 @@ export class Renderer {
       this.nextFace=(this.nextFace+1)%8
     }
     this.probeMark=d
+    this.pass=0
     this.u.passId.value=0
   }
   mirror(d){
@@ -546,6 +609,7 @@ export class Renderer {
     c.updateProjectionMatrix();c.updateMatrixWorld()
     u.mirrorVP.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)
     u.passId.value=1
+    this.pass=1
     this.visible(d,this.look.enabled||this.incident?267:this.cockpit.root.visible?155:79,267)
     this.nature.selectPass(1)
     const target=this.mirrorTex
@@ -555,6 +619,7 @@ export class Renderer {
     target.scissorTest=rows!==target.height
     this.r.setRenderTarget(target)
     this.r.render(this.scene,c)
+    this.pass=0
     u.passId.value=0
   }
   // Reuse the same simulation instant, shadow map, mirrors and world
@@ -636,7 +701,9 @@ export class Renderer {
     this.wasLooking=this.look.enabled
     this.wasIncident=this.incident
     if(this.cockpit.root.visible){
+      this.pass=1
       this.visible(d,165,102)
+      this.pass=0
       this.nature.selectPass(1)
       this.cockpit.reflect(this.r,this.scene,s,this.car,reframe)
       // Auto's zero is a request for the adaptive atlas, not unlit trim.
@@ -655,7 +722,7 @@ export class Renderer {
       cover.geometry=this.car.shell.geometry
       cover.visible=!!(this.bodyDepth!==false&&restore)
     }
-    const combined=this.mergeStrips!==false&&this.adaptive&&!around&&!still
+    const combined=!CITY&&this.mergeStrips!==false&&this.adaptive&&!around&&!still
     if(combined)this.bands.begin(this.camera)
     try{
       this.r.render(this.scene,this.camera)

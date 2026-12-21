@@ -3,6 +3,7 @@ import {scatter} from './scatter.js'
 import {roadData} from './road.js'
 import {soilTile,casters} from './soil.js'
 import {CHUNK} from './route.js'
+import {CITY} from './maps/index.js'
 
 // A single worker for both the roadway and its vegetation. One packet in
 // flight keeps the queue bounded when drivers jump between distant sectors.
@@ -11,6 +12,10 @@ export class Landscape {
   grove=new Map()
   soil=new Map()
   constructor(){
+    // The inline worker does not carry the ?map URL switch. In London the
+    // road and city ground are small and build synchronously on the main
+    // thread, so no worker is started.
+    if(CITY)return
     try{
       const SceneryWorker=WorkerModule.default
       this.worker=typeof Worker==='function'?new SceneryWorker():null
@@ -42,6 +47,7 @@ export class Landscape {
     return step>=-this.rear&&step<=(kind==='grove'?this.forest:this.ahead)
   }
   warm(at){
+    if(CITY){this.at=at;return}
     if(at===this.at)return
     this.at=at
     this.next=[]

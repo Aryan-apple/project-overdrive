@@ -14,6 +14,7 @@ import {Renderer} from './renderer.js'
 import {Drive,TICK} from './drive.js'
 import {lineup,colours,paint} from './motor.js'
 import {clamp,tunnelShade,sections} from './route.js'
+import {CITY} from './maps/index.js'
 import {Input} from './input.js'
 import {HUD} from './hud.js'
 import {Menu} from './menu.js'
@@ -233,10 +234,12 @@ export class Strada {
   applyPrefs(){
     const p=this.prefs,g=this.game,s=this.state
     const light=s.pair&&this.duo.setup||p
-    const style=['journey','afternoon','sunset'][light.sky]
-    if(g.rig.style!==style||g.rig.weather!==light.weather)g.force=true
-    s.weather=g.rig.weather=light.weather
-    climate(s,light.weather,s.d)
+    // London grey-box: fixed rainy dusk (style 'london', weather mode 2 Rain).
+    const style=CITY?'london':['journey','afternoon','sunset'][light.sky]
+    const weather=CITY?2:light.weather
+    if(g.rig.style!==style||g.rig.weather!==weather)g.force=true
+    s.weather=g.rig.weather=weather
+    climate(s,weather,s.d)
     g.rig.style=style
     g.camIndex=p.camera;g.motion=p.motion
     if(s.pair||!p.cinematic||this.reducedMotion.matches)s.incident=null

@@ -47,7 +47,11 @@ export class LightRig {
     u.rain.value=rain
     u.damp.value=wetness
     u.rainCloud.value=cover
-    const a=this.style==='sunset'?1:this.style==='journey'?smooth(12500,23500,d):0
+    // London: a fixed rainy dusk across the loop. Rain climate (mode 2)
+    // supplies the wetness and overcast; only the sun direction and base
+    // colours differ from the valley styles. No shader change.
+    const london=this.style==='london'
+    const a=london?.92:this.style==='sunset'?1:this.style==='journey'?smooth(12500,23500,d):0
     const az=-.536
     const h=mix(.206,.062,a)
     u.canopySample.value.set(0,0)
@@ -58,11 +62,27 @@ export class LightRig {
     u.keyLight.value.set(mix(1.09,1.22,a),mix(.94,.639,a),mix(.71,.32,a))
     u.bounce.value.set(mix(.465,.378,a),mix(.495,.341,a),mix(.547,.39,a))
     u.mist.value.set(mix(.728,.803,a),mix(.805,.623,a),mix(.871,.571,a))
+    if(london){
+      u.keyLight.value.set(1.42,1.3,1.14)
+      u.bounce.value.set(.45,.48,.54)
+      u.mist.value.set(.62,.66,.72)
+    }
     if(cover>0){
       const k=u.keyLight.value,b=u.bounce.value,m=u.mist.value
       k.multiplyScalar(1-.933*cover)
       b.set(mix(b.x,.489-a*.079,cover),mix(b.y,.541-a*.131,cover),mix(b.z,.593-a*.151,cover))
       m.set(mix(m.x,.566-a*.107,cover),mix(m.y,.625-a*.159,cover),mix(m.z,.675-a*.171,cover))
+    }
+    if(london){
+      // Grey-box readability under the rain deck: brighter cool ambient on the
+      // street walls and a soft warm key, while rain, wetness and the storm
+      // sky stay exactly as climate(2) and the rainCloud branch set them.
+      u.keyLight.value.set(.36,.33,.29)
+      u.bounce.value.set(.62,.64,.68)
+      u.mist.value.set(.45,.48,.54)
+      // Thinner rain haze than the mountain storm: landmarks stay readable
+      // at 400 m. Rain density (u.rain) is unchanged.
+      u.rainCloud.value=.58
     }
     u.under.value=tunnelShade(d)
     u.odometer.value=d

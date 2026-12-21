@@ -1,5 +1,8 @@
 import {CHUNK,roadPoint,groundPoint,creekWidth,creeks,bridges,tunnels,ranges} from './route.js'
 import {cuts} from './scatter.js'
+import {CITY} from './maps/index.js'
+import {chunkBlocks} from './city.js'
+import {chunks as CHUNK_COUNT,LENGTH} from './route.js'
 
 const {min,max,ceil,sign}=Math
 const stations=[-540,-380,-258,...cuts.slice(0,20).reverse().map(v=>-v),...cuts]
@@ -70,6 +73,15 @@ export class Chart{
   structures=[]
   attach(game){
     this.structures=[]
+    if(CITY){
+      // Grey-box London minimap: placeholder block footprints only (no valley
+      // waterline, contours, lift or bridges). The real pack swaps this data.
+      for(let i=0;i<CHUNK_COUNT;i++)for(const b of chunkBlocks(i)){
+        const dc=(b.d0+b.d1)/2,side=b.side
+        this.structures.push({d:dc,a:roadPoint(dc,side*b.front),b:roadPoint(dc,side*(b.front+b.depth)),width:b.w})
+      }
+      return
+    }
     for(const {d,l,depth,width} of game.villages?.plots??[]){
       const front=roadPoint(d,l)
       const rear=roadPoint(d,l+depth*sign(l))
@@ -88,6 +100,21 @@ export class Chart{
     }
   }
   paint(c,d,pos,a,scale){
+    if(CITY){
+      c.save()
+      c.rotate(-a);c.scale(scale,scale);c.translate(-pos.x,-pos.z)
+      c.strokeStyle='#d5e2ecab';c.lineCap='butt'
+      for(const item of this.structures){
+        let dd=item.d-d
+        while(dd>LENGTH/2)dd-=LENGTH
+        while(dd< -LENGTH/2)dd+=LENGTH
+        if(dd< -420||dd>650)continue
+        c.lineWidth=item.width
+        c.beginPath();c.moveTo(item.a.x,item.a.z);c.lineTo(item.b.x,item.b.z);c.stroke()
+      }
+      c.restore()
+      return
+    }
     const lo=Math.floor((d-512)/CHUNK),hi=Math.floor((d+744)/CHUNK)
     if(this.last!==lo||this.end!==hi){
       this.last=lo;this.end=hi

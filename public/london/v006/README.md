@@ -1,10 +1,10 @@
 # London free asset staging — v006
 
-Research date: 2026-12-21 (round 1), updated 2026-12-22 (rounds 2–4). Budget: £0. Staged sources, ready copies and runtime textures only; nothing here is placed in the map, shader or game pack.
+Research date: 2026-12-21 (round 1), updated 2026-12-22 (rounds 2–5). Budget: £0. Staged sources, ready copies, runtime textures and landmark LOD chains only; nothing here is placed in the map, shader or game pack.
 
 **Licence status (checked on the source pages 2026-12-22):** Poly Haven items are CC0 1.0. The 14 Vinish.dev GLBs are **CC BY 4.0, credit required**. The two `3dmr` GLBs (`elizabeth_tower_3dmr117_r4.glb`, `tower_bridge_3dmr122_r4.glb`) are **CC0 1.0 Universal**, author **ysimonx**; the earlier ON HOLD note is resolved. Licence rows with source page, author and exact credit line: `docs/knowledge/assets/licences.md`, section "London v006 external assets: owners, credit lines and ready copies (checked 2026-12-22)". Paste-ready in-game credits: `docs/pipeline/OVERDRIVE_LONDON_V006_CREDITS.md` and `ready/v1/CREDITS_v006.txt`.
 
-This folder is at `E:/PROJECT_OVERDRIVE_WEB/assets/london/v006/`, outside the game Git root (`E:/PROJECT_OVERDRIVE_WEB/game`), and is kept out of Git (138 files, 107,738,386 B / 102.7 MiB). A copy of this README is tracked in the game repo at `public/london/v006/README.md`. Full shortlist, rejected list, test numbers and canon notes: `E:/PROJECT_OVERDRIVE_REPO/docs/pipeline/OVERDRIVE_LONDON_FREE_ASSETS.md`. Handoff table for Chat 7: `E:/PROJECT_OVERDRIVE_REPO/docs/pipeline/OVERDRIVE_LONDON_V006_HANDOFF.md`.
+This folder is at `E:/PROJECT_OVERDRIVE_WEB/assets/london/v006/`, outside the game Git root (`E:/PROJECT_OVERDRIVE_WEB/game`), and is kept out of Git (167 files, 132,987,536 B / 126.8 MiB). A copy of this README is tracked in the game repo at `public/london/v006/README.md`. Full shortlist, rejected list, test numbers and canon notes: `E:/PROJECT_OVERDRIVE_REPO/docs/pipeline/OVERDRIVE_LONDON_FREE_ASSETS.md`. Handoff table for Chat 7: `E:/PROJECT_OVERDRIVE_REPO/docs/pipeline/OVERDRIVE_LONDON_V006_HANDOFF.md`.
 
 ## Contents
 
@@ -20,8 +20,9 @@ This folder is at `E:/PROJECT_OVERDRIVE_WEB/assets/london/v006/`, outside the ga
 | `runtime/` | v1 mixed atlases: 3 × 2048² PNG + JSON manifest. **Kept, do not import as-is** (failed mixed-page test) | 11,887,414 | CC0 1.0 sources |
 | `runtime_v007/` | **Runtime set v007**: 9 single-purpose 1024² textures + `london_v006_runtime_manifest_v007.json` (section below) | 11,341,271 | CC0 1.0 sources |
 | `ready/v1/` | 16 cleaned ready GLBs + `ready_manifest.json` + `CREDITS_v006.txt` + `logs/` | 19,484,671 | CC0 1.0 / CC BY 4.0 (Vinish) |
+| `ready/landmarks/` | **Landmark LOD chains**: Elizabeth Tower + Tower Bridge LOD0/1/2 GLBs, 6 atlas PNGs, 6 previews, `landmarks_manifest.json`, logs | 25,149,114 | CC0 1.0 sources (3DMR, ambientCG) |
 | `previews/` | 15 source previews, 16 ready previews + GLB contact sheet, atlas previews, v006 and v007 atlas Three.js samples | 13,336,624 | own renders |
-| `tools/` | `glb_info.py`, `glb_tree.py`, `glb_prims.py`, `glb_strip_base.py`, `verify_one.py`, `verify_batch.py`, `verify_models.py`, `pack_runtime.py`, `split_runtime_v007.py`, `atlas_three_test.mjs`, `atlas_three_page.js`, `atlas_v007_three_test.mjs`, `atlas_v007_three_page.js`, `glb_three_check.mjs`, `glb_three_page.js`, `build_ready_manifest.py`, `sf_hunt.py`, `sf_detail.py`, UID lists | 175,761 | own work |
+| `tools/` | `glb_info.py`, `glb_tree.py`, `glb_prims.py`, `glb_strip_base.py`, `verify_one.py`, `verify_batch.py`, `verify_models.py`, `pack_runtime.py`, `split_runtime_v007.py`, `atlas_three_test.mjs`, `atlas_three_page.js`, `atlas_v007_three_test.mjs`, `atlas_v007_three_page.js`, `glb_three_check.mjs`, `glb_three_page.js`, `landmark_inspect.py`, `landmark_build.py`, `landmark_finish.py`, `landmarks_three_preview.mjs`, `landmarks_three_page.js`, `build_landmarks_manifest.py`, `build_ready_manifest.py`, `sf_hunt.py`, `sf_detail.py`, UID lists | 272,189 | own work |
 
 ### Vinish.dev London pieces (CC BY 4.0)
 
@@ -52,8 +53,8 @@ Made by the sourcing lane on 2026-12-22 with `tools/glb_strip_base.py` + `tools/
 
 | Ready file (under `ready/v1/`) | Cleaned | Tris | LOD grade | Size X × Y × Z (m) | Bytes |
 |---|---|---:|---|---|---:|
-| `elizabeth_tower_3dmr117_r4.glb` | none needed (byte-identical copy) | 6,194 | hero | 16.58 × 96.5 × 16.58 | 1,454,640 |
-| `tower_bridge_3dmr122_r4_scaled_v1.glb` | transforms baked, scaled to 141 × 303 × 69 m | 9,184 | hero | 141.0 × 69.0 × 303.0 | 2,786,592 |
+| `elizabeth_tower_3dmr117_r4.glb` | none needed (byte-identical copy); LOD chain now in `ready/landmarks/` | 6,194 | hero | 16.58 × 96.5 × 16.58 | 1,454,640 |
+| `tower_bridge_3dmr122_r4_scaled_v1.glb` | transforms baked, scaled to 141 × 303 × 69 m; LOD chain now in `ready/landmarks/` | 9,184 | hero | 141.0 × 69.0 × 303.0 | 2,786,592 |
 | `vinish_london/gothic-riverside-palace_clean_v1.glb` | slab removed, y = 0 | 19,558 | hero | 271.3 × 118.0 × 63.61 | 1,742,164 |
 | `vinish_london/gothic-clock-tower_clean_v1.glb` | slab removed, y = 0 | 2,356 | mid | 14.4 × 101.6 × 14.4 | 345,828 |
 | `vinish_london/green-iron-bridge_clean_v1.glb` | water slab removed, deck kept, y = 0 | 9,650 | mid | 122.0 × 10.58 × 32.39 | 833,132 |
@@ -73,15 +74,41 @@ Made by the sourcing lane on 2026-12-22 with `tools/glb_strip_base.py` + `tools/
 - **Slab strip:** the root base mesh (12–24 tris) is removed from all 12 Vinish pieces; bridge deck footpaths stay. In the two scenes the whole ground node is removed (`River_Banks_And_Roads` / `River_Embankments_And_Square`, incl. roads, embankment, water), unused materials/textures dropped (56 → 50 and 47 → 42 materials), BIN repacked, re-based to y = 0 (root shift −3.0 / −4.2 m). Cleaned Vinish files keep the credit line in `asset.copyright` and add `asset.extras.modifications`.
 - **Tower Bridge:** scaled from 141.00 × 69.00 × 303.33 m to exactly 141.00 (X) × 303.00 (Z, length) × 69.00 (Y, height) m; root rotation and 0.001 scale baked into world metres +Y up; bounds [−70.616, −4.0, −151.223] to [70.384, 65.0, 151.777]. Note: real Tower Bridge is 244 m between abutments, so the 303 m deck reads ~24 % long; flagged for placement.
 - **Re-check in Blender 5.3.1 EEVEE:** all 16 ready files load and render (`logs/blender_verify_ready_v1.txt`, previews in `previews/ready_v1/`); previews of 8 files were viewed — clean, no slab, sitting at y = 0.
-- **Load check in three r180 WebGL2** (separate worktree `E:/PROJECT_OVERDRIVE_WEB/game_wt_v006_assets`, detached `cd7b183`; main game copy not written): `tools/glb_three_check.mjs` + `glb_three_page.js`, log `logs/glb_three_check.json`, sheet `previews/ready_v1/glb_three_sheet.png` (viewed). 16 / 16 load with 0 errors and 0 warnings. Bounds and upright match the manifest within 0.0004 m; min y = 0 (Elizabeth Tower −0.5 m and Tower Bridge −4.0 m pier bases kept on purpose); triangle counts exact (scenes 134,994 and 148,646 drawn); 130 / 130 embedded images decoded; base-colour maps sRGB, normal maps linear, no textured mesh without UVs; Vinish pieces carry base colour + normal maps only (no ORM maps); 4 flat-colour items have 0 images. Credit line in place on all 14 Vinish GLBs (`asset.copyright` + `extras.credit` = `"<Title>" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0`, plus title, author, licence, source, modifications); 3DMR pair has no credit fields (CC0). No breakage found.
+- **Load check in three r180 WebGL2:** `tools/glb_three_check.mjs` + `glb_three_page.js`, log `logs/glb_three_check.json`, sheet `previews/ready_v1/glb_three_sheet.png` (viewed). 16 / 16 load with 0 errors and 0 warnings. Bounds and upright match the manifest within 0.0004 m; min y = 0 (Elizabeth Tower −0.5 m and Tower Bridge −4.0 m pier bases kept on purpose); triangle counts exact (scenes 134,994 and 148,646 drawn); 130 / 130 embedded images decoded; base-colour maps sRGB, normal maps linear, no textured mesh without UVs; Vinish pieces carry base colour + normal maps only (no ORM maps); 4 flat-colour items have 0 images. Credit line in place on all 14 Vinish GLBs (`asset.copyright` + `extras.credit` = `"<Title>" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0`, plus title, author, licence, source, modifications); 3DMR pair has no credit fields (CC0). No breakage found. (The separate worktree used for that run was removed afterwards; the main game copy was never written.)
+
+## Landmark LOD chains (`ready/landmarks/`) — use these for the two landmarks
+
+Built 2026-12-22 by `tools/landmark_build.py` (Blender 5.3.1) + `tools/landmark_finish.py` from the ready/v1 landmarks (read-only); checked and rendered in three r180 by `tools/landmarks_three_preview.mjs` + `landmarks_three_page.js`. Manifest: `ready/landmarks/landmarks_manifest.json`. Logs: `ready/landmarks/logs/landmark_build.json`, `landmarks_three_check.json` (+ `_stdout.txt`). **CC0 (3DMR / ambientCG), no credit line needed; courtesy note: footprint data © OpenStreetMap contributors (ODbL).**
+
+| Landmark | LOD | File (`ready/landmarks/`) | Tris | Budget | Share of LOD0 | Bytes | Bounds X × Y × Z (m) |
+|---|---:|---|---:|---:|---:|---:|---|
+| Elizabeth Tower | 0 | `elizabeth_tower_lod0_v1.glb` | 6,194 | 15,000 | 100 % | 3,088,808 | 16.578 × 96.5 × 16.578 |
+| | 1 | `elizabeth_tower_lod1_v1.glb` | 1,452 | 1,500 | 23.4 % | 2,832,120 | 16.578 × 96.5007 × 16.578 |
+| | 2 | `elizabeth_tower_lod2_v1.glb` | 556 | < 600 | 9.0 % | 2,709,572 | 15.694 × 96.5028 × 15.7375 |
+| Tower Bridge | 0 | `tower_bridge_lod0_v1.glb` | 9,184 | 15,000 | 100 % | 3,543,568 | 141.0 × 69.0 × 303.0 |
+| | 1 | `tower_bridge_lod1_v1.glb` | 1,406 | 1,500 | 15.3 % | 2,913,324 | 141.0 × 69.0182 × 303.0 |
+| | 2 | `tower_bridge_lod2_v1.glb` | 519 | < 600 | 5.7 % | 2,789,440 | 141.0 × 69.0182 × 303.0 |
+
+- **Budgets:** all six pass (LOD0 ≤ 15,000; LOD1 ≤ 1,500 = 10 % of the 15k cap; LOD2 < 600).
+- **Pivot and base:** origin at the footprint centre (x = 0, z = 0), lowest vertex at y = 0, identical on all three LODs (measured in three r180: bounds centre x/z 0.0000, min y 0.0000). Shift from ready/v1: Elizabeth Tower glTF (0, +0.50, 0) m; Tower Bridge (+0.116, +4.000, −0.277) m, so the pier bases now start at y = 0. Tower Bridge scale locked: X 141.0, Z 303.0, Y 69.0 (LOD1/LOD2 69.02). LOD0 geometry is unchanged (hero); LOD1/LOD2 are per-part collapse decimations of the LOD0 atlas mesh (welded at 0.5 mm first, iterative collapse).
+- **One material each:** `landmark_elizabeth_tower_v1`, `landmark_tower_bridge_v1` — `MeshStandardMaterial` with albedo (sRGB) + normal (linear) + ORM (linear: R AO, G roughness, B metal, also bound as occlusion), tangents exported, clamp sampler, plain mipmaps, flat shading. Each landmark's 4–5 tiling material slots were welded, smart-UV unwrapped and Cycles-baked 1024 from the original mesh (albedo EMIT, normal TANGENT, roughness / metallic EMIT, AO 24 samples).
+- **Atlas pages** (`ready/landmarks/atlas/`, 1024 × 1024 PNG, also embedded in each GLB): Elizabeth Tower — albedo 496,976 B, normal 1,065,329 B, ORM 1,060,591 B (2.62 MB); Tower Bridge — albedo 785,349 B, normal 960,695 B, ORM 963,492 B (2.71 MB). GPU estimate with mips: 3 × 5.59 = 16.78 MB per landmark (33.55 MB both) vs 10 × 5.59 = 55.9 MB per landmark for the source maps and 5 / 4 materials before. Close-up stone detail is softer than the original tiling textures (raw non-black texels 73.2 % / 57.5 %).
+- **LOD notes:** Elizabeth Tower LOD1 is near-identical to LOD0; LOD2 is a 350 m+ silhouette (stone corners chamfer to 15.69 × 15.74 m, dial faces and gold frames rough). Tower Bridge LOD1/LOD2 high walkways are convex-hull boxes (12 tris each) instead of lattice; LOD2 is the bridge outline. Tower Bridge LOD1/LOD2 height 69.02 m (+2 cm).
+- **Three r180 check:** 6 / 6 load, 0 console errors/warnings, tris exact, 1 material each, albedo sRGB / normal linear / ORM linear + aoMap all 1024², bounds ok, pivot and min y = 0 on all six.
+- **Previews (viewed):** `ready/landmarks/previews/elizabeth_tower_dusk_v1.png`, `elizabeth_tower_night_v1.png`, `tower_bridge_dusk_v1.png`, `tower_bridge_night_v1.png` (1280 × 800 dusk / night rigs in three r180, with floodlights and sodium points at night) and `elizabeth_tower_lods_v1.png`, `tower_bridge_lods_v1.png` (LOD0 / LOD1 / LOD2 side by side, labelled tris).
+- **Placement note (one line each, for Chat 7 / Chat 13):**
+  - Elizabeth Tower: London loop sector 2 (Westminster), d ≈ 1,000–1,140 m at Parliament Square on the north bank; footprint off the racing line, clock dials turned to the road approach; base y = 0, pivot at the footprint centre.
+  - Tower Bridge: London loop sector 4 (Tower Bridge and the City), d ≈ 1,650–1,770 m; crosses the river on the loop heading with its 303 m length (Z) along the road axis; base y = 0, pivot at the deck footprint centre.
+- **Open:** clock dial is not emissive (night preview uses floodlights; a lit dial needs an emissive mask or a light at import/look); no LDN1 import yet; no perf-probe run; Tower Bridge keeps the 303 m length (real 244 m).
 
 ## Licences and credits
 
 - **Poly Haven (CC0 1.0, no credit required):** https://polyhaven.com/license — assets: https://polyhaven.com/a/rollershutter_window_01 (author MP), https://polyhaven.com/a/asphalt_03 (Dario Barresi, Charlotte Baglioni), https://polyhaven.com/a/brick_pavement_04 (Charlotte Baglioni), https://polyhaven.com/a/cobblestone_street_night (Greg Zaal, Jenelle van Heerden).
-- **3DMR (CC0 1.0 Universal, no credit required; author ysimonx):** `https://3dmr.eu/model/117` (Elizabeth Tower) and `https://3dmr.eu/model/122` (Tower Bridge), rev 4 uploaded 2026-12-06. Source pages: "This 3d model is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication". Description note: footprint data © OpenStreetMap contributors (ODbL); scripts CC0. The earlier ON HOLD note is resolved.
+- **3DMR (CC0 1.0 Universal, no credit required; author ysimonx):** `https://3dmr.eu/model/117` (Elizabeth Tower) and `https://3dmr.eu/model/122` (Tower Bridge), rev 4 uploaded 2026-12-06. Source pages: "This 3d model is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication". Description note: footprint data © OpenStreetMap contributors (ODbL); scripts CC0. The earlier ON HOLD note is resolved. The landmark LOD chains in `ready/landmarks/` are derived from these and stay CC0.
+- **ambientCG (CC0 1.0, no credit required):** Plaster001, Metal032, Metal027, RoofingTiles003 — baked into the landmark atlases.
 - **Vinish.dev (CC BY 4.0, credit required):** 14 GLBs in `models/vinish_london/` (12 pieces + 2 full scenes). Each file carries its credit line in `asset.copyright` / `extras.license`: `"<Title>" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0`. For the ready copies the line to show is: `"<Title>" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified by PROJECT OVERDRIVE: ground slab removed, re-based to y = 0.` (scenes: "ground base removed"). Licence text: https://creativecommons.org/licenses/by/4.0/ . One line per title that ships; full paste block in `ready/v1/CREDITS_v006.txt` and `docs/pipeline/OVERDRIVE_LONDON_V006_CREDITS.md`.
 - **Excluded file:** `models/rollershutter_window_01/textures/rollershutter_window_01_graffiti_diff_1k.jpg` contains readable tags and foreign-language words on the shutter. It is not packed into any runtime texture and must not ship.
-- Licence rows were added to `docs/knowledge/assets/licences.md` on 2026-12-22 in the new section "London v006 external assets: owners, credit lines and ready copies": 2 3DMR CC0 rows, 4 Poly Haven CC0 rows, 14 Vinish CC BY 4.0 rows, the v006 atlas pages and the v007 split texture set.
+- Licence rows were added to `docs/knowledge/assets/licences.md` on 2026-12-22 in the section "London v006 external assets: owners, credit lines and ready copies": 2 3DMR CC0 rows, 4 Poly Haven CC0 rows, 14 Vinish CC BY 4.0 rows, the v006 atlas pages, the v007 split texture set and the landmark LOD chains.
 
 ## Runtime set v007 (`runtime_v007/`) — use this set
 
@@ -115,14 +142,14 @@ Built by `python tools/pack_runtime.py`: 3 × 2048² PNG, 4 quadrants of 1024² 
 
 ## Verification
 
-- Headless Blender 5.3.1 (EEVEE): all 15 source GLB/GLTF files imported with no error, triangle counts and sizes measured, previews rendered to `previews/`. All 16 ready files in `ready/v1/` imported and rendered with no error; 8 ready previews viewed (clean, no slab, y = 0).
-- `tools/glb_info.py` parsed every source GLB directly; `tools/glb_tree.py` / `glb_prims.py` / `verify_batch.py` checked structure before and after stripping.
-- Three.js r180 WebGL2: v1 atlas test (§5.1), v007 texture test (§5.2), ready GLB load check in a separate worktree (section "Ready copies").
-- Atlas PNGs and the v006 / v007 test samples and the GLB contact sheet viewed.
+- Headless Blender 5.3.1 (EEVEE): all 15 source GLB/GLTF files imported with no error, triangle counts and sizes measured, previews rendered to `previews/`. All 16 ready files in `ready/v1/` imported and rendered with no error; 8 ready previews viewed (clean, no slab, y = 0). Both landmark builds ran headless (Cycles bake ×5, decimation, GLB export) with the per-LOD tri budgets met.
+- `tools/glb_info.py` parsed every source GLB directly; `tools/glb_tree.py` / `glb_prims.py` / `verify_batch.py` checked structure before and after stripping; `tools/landmark_inspect.py` / `landmark_finish.py` / `build_landmarks_manifest.py` check the landmark LOD GLBs (tris, bound centre and min y, 1 material, 3 atlas pages).
+- Three.js r180 WebGL2: v1 atlas test (§5.1), v007 texture test (§5.2), ready GLB load check (§6.2), landmark LOD check with dusk/night previews (`ready/landmarks/logs/landmarks_three_check.json`).
+- Atlas PNGs, the v006 / v007 test samples, the GLB contact sheet and the six landmark previews viewed.
 - Sketchfab hunt: public API only; 34 queries, 428 downloadable CC0/CC BY results kept in the research JSON, 57 candidate details fetched; every Sketchfab download endpoint returned 401 without auth, so no Sketchfab file was downloaded. They wait on Aryan's login.
 - Grab3D is blocked by ruling (no AI-generated content) and stays rejected.
-- Not tested: no ready GLB or runtime texture has been imported into the game pack (no LDN1 importer), no perf-probe run, no placement, and no visual review in the game.
+- Not tested: no ready GLB, runtime texture or landmark LOD chain has been imported into the game pack (no LDN1 importer), no perf-probe run, no placement, and no visual review in the game.
 
 ## Use boundary
 
-Staged source material, cleaned ready copies and runtime textures only. Do not replace the STRADA wet-road shader, add the HDRI as a runtime sky, place the assets in the map, or carry any model graffiti/text into a shipped facade. Keep the Art Bible muted wet London palette and one warm/red accent rule. Assets go only at Story Bible / London track locations when placement work is authorised (Chat 7).
+Staged source material, cleaned ready copies, runtime textures and landmark LOD chains only. Do not replace the STRADA wet-road shader, add the HDRI as a runtime sky, place the assets in the map, or carry any model graffiti/text into a shipped facade. Keep the Art Bible muted wet London palette and one warm/red accent rule. Assets go only at Story Bible / London track locations when placement work is authorised (Chat 7 / Chat 13).

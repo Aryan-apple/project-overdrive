@@ -26,7 +26,8 @@ LOD1: 22 GLB 2.0 files. Nothing here is placed in the game or imported yet.
     (was `M_Tone_StockBrick`), `M_V008_Tone_Portland` (was `M_Tone_Portland`),
     `M_V008_Tone_Stucco` (was `M_Tone_Render`), `M_V008_Tone_WarehousePainted` (rail shed
     and yard shed `M_Tone_Slate` walls only)
-  - glass: `M_V008_Tone_GlassGrid` (was `M_GlassUnlit`)
+  - glass: `M_V008_Tone_GlassGrid` (was `M_GlassUnlit`); runtime albedo/normal/roughness
+    come from the v008 pages in `game/public/london/v008/` (see `HANDOFF.md` there)
   - unchanged v001 flat materials: `M_Tone_Stone`, `M_Tone_Concrete`, `M_Tone_Slate`
     (warehouse vents, office and Canary bodies), `M_TrimPortland`, `M_TrimCream`,
     `M_WoodCharcoal`, `M_RoofSlate`, `M_DoorOxblood`, `M_Terracotta`, `M_Iron`,
@@ -35,14 +36,19 @@ LOD1: 22 GLB 2.0 files. Nothing here is placed in the game or imported yet.
   - glow: `M_GlassLit` (emissive strength 2.2, trim cell 8 = lit window pane)
   All 28 material names are in the LDN1 importer table (`game/tools/strada/import-london-kit.mjs`);
   the 6 v008 rows were appended last so existing trim atlas cell ids do not move.
-- GLBs embed the v008 basecolor page only (same pattern as the v001 terrace GLBs) and
-  store scalar mean roughness; the full albedo + normal + roughness node graphs live in
-  `london_building_kit_v007.blend`. Normal and roughness pages are applied there and in
-  the Cycles contact sheet. Total exports: 22 GLB, 19,706,444 B, 45 embedded basecolor PNGs.
-- New atlas pages are not packed by this kit. The runtime shader still samples
-  `masonry_atlas` (2,048 x 1,024), `data_atlas` (2,048 x 1,024) and `trim_atlas`
-  (1,024 x 1,024); the v008 materials alias the same family cells until an importer
-  atlas pass packs the pages (see `assets/london/v008/README.md`).
+- Runtime GLBs are geometry-only (2026-12-22 strip pass, `build_v007.py` lite mode):
+  no images, textures, samplers or texture references. v008 facade materials keep the
+  flat `baseColorFactor` and scalar `roughnessFactor` = `roughnessMean` from the v008
+  manifest. The full albedo + normal + roughness node graphs live in
+  `london_building_kit_v007.blend` (`FULL=True` in `build_v007.py`). Total exports:
+  22 GLB, **3,097,732 B**, 0 embedded images (tri counts unchanged: 37,218 LOD0 /
+  4,382 LOD1).
+- Runtime facade textures are the three v008 pages in `game/public/london/v008/`
+  (4,767,312 B on disk, 33.55 MB decoded with mips, 2048 x 1024 each: albedo sRGB,
+  normal linear, roughness linear). The pack v001 atlases `masonry_atlas`,
+  `data_atlas` and `trim_atlas` still draw trim, iron, roofs, glow and the fallback
+  paths. Sampling change for `london-buildings.js` / `london-surface.js`:
+  `game/public/london/v008/HANDOFF.md`.
 - UVs are in metres: u = distance along the facade, v = height above ground. The
   facade shader bay (1.45 m) and storey (3.0 m) rhythm then lines up with the
   modelled windows. Each residential window pane is snapped inside one shader bay
@@ -139,14 +145,18 @@ pass (hard 6).
 
 ## Verification result (2026-12-22)
 
-- `verify_glb.py` exit 0: 22 GLBs, 11 variants, 37,218 LOD0 tris, 4,382 LOD1 tris
-  (triangle counts unchanged by the material swap).
-- All materials in the importer table: yes. Embedded images: 45 inline PNGs, all basecolor
-  pages of v008 materials (no normal or roughness maps embedded, no other material textured).
+- `verify_glb.py` exit 0 (geometry-only strip rebuild, 2026-12-22): 22 GLBs,
+  11 variants, 37,218 LOD0 tris, 4,382 LOD1 tris (triangle counts unchanged).
+- All materials in the importer table: yes. Embedded images 0, textures 0, samplers 0,
+  material texture refs 0. 45 v008 material uses, each with `baseColorFactor` and
+  scalar `roughnessFactor` equal to the v008 manifest `roughnessMean`.
 - All LOD0/LOD1 bounds pairs within 0.15 m: yes (max 0.12 m).
-- Not done: LDN1 pack rebuild, in-app wiring, Three.js load, London perf probe.
-  Run those when Chat 13 and the game checkout are clear (2026-12-22: checkout
-  busy, no full `npm test` run).
+- v008 runtime pages: packed in `game/public/london/v008/` (3 pages + manifest +
+  README + handoff), GPU-decoded and kit look test pass in a scratch worktree with the
+  handoff change (`assets/london/v008/review/`).
+- Not done: LDN1 pack rebuild, in-app wiring (chat 13 handoff), London perf probe.
+  (2026-12-22: shared checkout busy with chat 13 edits, only the v007 + nightlife
+  tests were run.)
 
 ## Blender skills used
 
@@ -162,11 +172,13 @@ reads plain GLB). Blender 5.3.1 was driven headless; no Blender MCP server was u
 
 ## Runtime copy, importer entries and placement data (2026-12-22)
 
-- `game/public/london/v007/` holds the runtime copy: `exports/` (22 GLBs,
-  19,706,444 bytes after the v008 material pass), `building-kit.json`
-  (2,519,464 bytes flat geometry grouped per piece / LOD / family with atlas cell ids,
-  v008 `page` refs and the `facadeSet` tile table), `placements.json` and
-  `README.md`. Built by `game/tools/strada/import-london-v007.mjs` (no new art).
+- `game/public/london/v007/` holds the runtime copy: `exports/` (22 geometry-only
+  GLBs, 3,097,732 bytes after the texture strip pass), `building-kit.json`
+  (2,519,463 bytes flat geometry grouped per piece / LOD / family with atlas cell ids,
+  v008 `page` refs and the `facadeSet` tile table; `glbBytes` 3,097,732), `placements.json`
+  (unchanged) and `README.md`. Built by `game/tools/strada/import-london-v007.mjs`
+  (no new art). The runtime pages for v008 live beside it in `game/public/london/v008/`
+  and are loaded by the handoff change in `london-buildings.js` / `london-surface.js`.
 - `game/tools/strada/import-london-kit.mjs` `ASSETS` has 11 new `group:'v007'`
   entries (kind `building`, LOD 0 and 1, `derivedLod2`, files
   `../v007/exports/<stem>.glb`). The importer was not run (shared checkout busy).
@@ -203,7 +215,7 @@ Measured from the placement data and kit triangles; not a probe run.
 | High window, 21 chunks (3 LOD0 + 6 LOD1 + 12 LOD2) | 195,504 tris worst, 115,110 avg; 48 family draws | gate 1.5M med / 2.0M max tris | Fits: London probe med was 0.35-0.51M tris, so about 0.55-0.71M med expected |
 | Net draw change vs grey-box | 0 (same 4 families per chunk LOD) | 250 med / 350 max calls | Fits |
 | Whole loop all LODs in memory | 695,486 tris, 213 draws if all drawn | - | Memory/load note |
-| New texture pages in the pack | 0 (existing atlases reused; v008 pages staged in `assets/london/v008`, 12.68 MB, not packed) | 520 MB gate, 64 MB atlas design | Unchanged (London probe 268-276 MB) |
+| New texture pages at runtime | 3 v008 pages in `public/london/v008/` (4.77 MB disk, 33.55 MB decoded with mips, outside the pack); 0 pages added to the pack atlases | 520 MB gate, 64 MB atlas design | High gate passes on estimate (probe 267.8-276.4 + 33.55 = 301.3-310.0 MB); 33.55 MB fits 64 MB alone, over with the v001 pack (94.65 MB) |
 | Placement records | 5-8 blocks per chunk, 0 new instanced sets | 5,000 records, 32 sets | Fits |
 
 Where it can break: not the frame budgets on paper. Risks are cold load

@@ -1,0 +1,1089 @@
+{
+ "schema": "overdrive.london.runtime_texture_manifest.v3",
+ "pack": "london-v008-runtime",
+ "version": "v008",
+ "date": "2026-12-22",
+ "licence": {
+  "id": "project-overdrive-original",
+  "licence": "Original PROJECT OVERDRIVE work. No external files, no downloads, no AI images, no brands.",
+  "commercialUse": true,
+  "attributionRequired": false,
+  "creditLine": "None required"
+ },
+ "scope": "Runtime pages for the six v008 facade tiles: one albedo (sRGB), one normal and one roughness page, 2048 x 1024, 4 x 2 cells of 512 px, content 496 px + 8 px wrap gutter, plain POT mips. Own set in public/london/v008; v001 and v007 runtime files are not touched. No game source file was edited by the packer.",
+ "sourceSet": {
+  "pack": "london-facade-v008",
+  "manifest": "assets/london/v008/manifest.json",
+  "textures": "assets/london/v008/textures/tone_<tile>_{basecolor,normal,roughness}_1024.png"
+ },
+ "sampler": {
+  "wrapS": "RepeatWrapping",
+  "wrapT": "RepeatWrapping",
+  "magFilter": "LinearFilter",
+  "minFilter": "LinearMipmapLinearFilter",
+  "generateMipmaps": true,
+  "mipChain": "plain full chain 2048x1024 -> 1024x512 -> ... -> 1x1 (POT)",
+  "anisotropy": 4,
+  "flipY": true
+ },
+ "layout": {
+  "pagePx": [
+   2048,
+   1024
+  ],
+  "pageCount": 3,
+  "grid": [
+   4,
+   2
+  ],
+  "cellPx": 512,
+  "contentPx": 496,
+  "gutterPx": 8,
+  "contentOffsetPx": [
+   8,
+   8
+  ],
+  "gutterKind": "wrap-around copy of the opposite content edge on all four sides (periodic padding)",
+  "tiles": 6,
+  "reservedCells": [
+   6,
+   7
+  ],
+  "reservedFill": "page mean (flat normal 128,128,255); never sampled",
+  "rectOriginPx": "top-left, [x, y, width, height]",
+  "rectOriginUV": "bottom-left, [u0, v0, u1, v1] (three.js / WebGL, v up)",
+  "contentPxNote": "source 1024 tile resized to 496 px LANCZOS; normal re-normalised",
+  "mipSafeDepth": 9,
+  "mipNote": "Cells are 512 px on a 2048 x 1024 POT page, so mip levels 0..9 stay inside one cell (level 9 = one texel per cell, own tile mean). Levels 10-11 average neighbouring cells; clamp the sampled LOD to <= 9 if zero cross-cell mixture is wanted at extreme minification."
+ },
+ "pages": [
+  {
+   "mapType": "albedo",
+   "file": "tex_facade_albedo_2048x1024_v008.png",
+   "role": "v008 facade albedo page: 6 tiles, 4 x 2 cells of 512 px, content 496 px + 8 px wrap gutter",
+   "px": [
+    2048,
+    1024
+   ],
+   "bytes": 1035841,
+   "sha256": "f68a4eafdcc246620c0d457c0ee409d8c6ec8e3586621702ad0f5ab5aa73b665",
+   "colourSpace": "sRGB 8-bit RGB",
+   "threeColorSpace": "SRGBColorSpace",
+   "gpuBytesRaw": 8388608,
+   "gpuBytesWithMips": 11184810
+  },
+  {
+   "mapType": "normal",
+   "file": "tex_facade_normal_2048x1024_v008.png",
+   "role": "v008 facade normal page (linear, OpenGL +Y): 6 tiles, 4 x 2 cells",
+   "px": [
+    2048,
+    1024
+   ],
+   "bytes": 3017227,
+   "sha256": "baf332f31b329656f9d81d08ef3863833ea2ebad53cf59fb9a6ab20bd6fd432c",
+   "colourSpace": "linear 8-bit RGB (OpenGL +Y up)",
+   "threeColorSpace": "NoColorSpace",
+   "gpuBytesRaw": 8388608,
+   "gpuBytesWithMips": 11184810
+  },
+  {
+   "mapType": "roughness",
+   "file": "tex_facade_roughness_2048x1024_v008.png",
+   "role": "v008 facade roughness page (linear, greyscale): 6 tiles, 4 x 2 cells",
+   "px": [
+    2048,
+    1024
+   ],
+   "bytes": 714244,
+   "sha256": "f9db986d90cf1251734a1afa559ce293dc2459ce1516b21d868b1d63bb640849",
+   "colourSpace": "linear 8-bit greyscale in RGB",
+   "threeColorSpace": "NoColorSpace",
+   "gpuBytesRaw": 8388608,
+   "gpuBytesWithMips": 11184810
+  }
+ ],
+ "tiles": [
+  {
+   "cell": 0,
+   "index": 0,
+   "slot": "r0c0",
+   "tile": "brick_dark",
+   "material": "M_V008_Tone_BrickDark",
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.886,
+   "colour": [
+    88,
+    62,
+    54
+   ],
+   "cellRectPx": [
+    0,
+    0,
+    512,
+    512
+   ],
+   "cellRectUV": [
+    0.0,
+    0.5,
+    0.25,
+    1.0
+   ],
+   "contentRectPx": [
+    8,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.00390625,
+    0.5078125,
+    0.24609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ],
+   "gutterPx": 8,
+   "contentPx": 496,
+   "worldTilePx": 1024,
+   "worldTileMetres": 2.0,
+   "worldTileNote": "kit facadeUV is in metres; tileUV = facadeUV / tileMetres (2.0 m)."
+  },
+  {
+   "cell": 1,
+   "index": 1,
+   "slot": "r0c1",
+   "tile": "brick_stock",
+   "material": "M_V008_Tone_BrickStock",
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.886,
+   "colour": [
+    132,
+    102,
+    76
+   ],
+   "cellRectPx": [
+    512,
+    0,
+    512,
+    512
+   ],
+   "cellRectUV": [
+    0.25,
+    0.5,
+    0.5,
+    1.0
+   ],
+   "contentRectPx": [
+    520,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.25390625,
+    0.5078125,
+    0.49609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ],
+   "gutterPx": 8,
+   "contentPx": 496,
+   "worldTilePx": 1024,
+   "worldTileMetres": 2.0,
+   "worldTileNote": "kit facadeUV is in metres; tileUV = facadeUV / tileMetres (2.0 m)."
+  },
+  {
+   "cell": 2,
+   "index": 2,
+   "slot": "r0c2",
+   "tile": "portland",
+   "material": "M_V008_Tone_Portland",
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.833,
+   "colour": [
+    198,
+    190,
+    170
+   ],
+   "cellRectPx": [
+    1024,
+    0,
+    512,
+    512
+   ],
+   "cellRectUV": [
+    0.5,
+    0.5,
+    0.75,
+    1.0
+   ],
+   "contentRectPx": [
+    1032,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.50390625,
+    0.5078125,
+    0.74609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ],
+   "gutterPx": 8,
+   "contentPx": 496,
+   "worldTilePx": 1024,
+   "worldTileMetres": 2.0,
+   "worldTileNote": "kit facadeUV is in metres; tileUV = facadeUV / tileMetres (2.0 m)."
+  },
+  {
+   "cell": 3,
+   "index": 3,
+   "slot": "r0c3",
+   "tile": "stucco",
+   "material": "M_V008_Tone_Stucco",
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.84,
+   "colour": [
+    204,
+    196,
+    180
+   ],
+   "cellRectPx": [
+    1536,
+    0,
+    512,
+    512
+   ],
+   "cellRectUV": [
+    0.75,
+    0.5,
+    1.0,
+    1.0
+   ],
+   "contentRectPx": [
+    1544,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.75390625,
+    0.5078125,
+    0.99609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ],
+   "gutterPx": 8,
+   "contentPx": 496,
+   "worldTilePx": 1024,
+   "worldTileMetres": 2.0,
+   "worldTileNote": "kit facadeUV is in metres; tileUV = facadeUV / tileMetres (2.0 m)."
+  },
+  {
+   "cell": 4,
+   "index": 4,
+   "slot": "r1c0",
+   "tile": "glass_grid",
+   "material": "M_V008_Tone_GlassGrid",
+   "family": "glass",
+   "tileMetres": 2.9,
+   "roughnessMean": 0.165,
+   "colour": [
+    34,
+    42,
+    52
+   ],
+   "cellRectPx": [
+    0,
+    512,
+    512,
+    512
+   ],
+   "cellRectUV": [
+    0.0,
+    0.0,
+    0.25,
+    0.5
+   ],
+   "contentRectPx": [
+    8,
+    520,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.00390625,
+    0.0078125,
+    0.24609375,
+    0.4921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ],
+   "gutterPx": 8,
+   "contentPx": 496,
+   "worldTilePx": 1024,
+   "worldTileMetres": 2.9,
+   "worldTileNote": "kit facadeUV is in metres; tileUV = facadeUV / tileMetres (2.9 m)."
+  },
+  {
+   "cell": 5,
+   "index": 5,
+   "slot": "r1c1",
+   "tile": "warehouse_painted",
+   "material": "M_V008_Tone_WarehousePainted",
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.645,
+   "colour": [
+    152,
+    148,
+    136
+   ],
+   "cellRectPx": [
+    512,
+    512,
+    512,
+    512
+   ],
+   "cellRectUV": [
+    0.25,
+    0.0,
+    0.5,
+    0.5
+   ],
+   "contentRectPx": [
+    520,
+    520,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.25390625,
+    0.0078125,
+    0.49609375,
+    0.4921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ],
+   "gutterPx": 8,
+   "contentPx": 496,
+   "worldTilePx": 1024,
+   "worldTileMetres": 2.0,
+   "worldTileNote": "kit facadeUV is in metres; tileUV = facadeUV / tileMetres (2.0 m)."
+  }
+ ],
+ "materials": {
+  "M_V008_Tone_BrickDark": {
+   "tile": "brick_dark",
+   "cell": 0,
+   "cellIndex": 0,
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.886,
+   "colour": [
+    88,
+    62,
+    54
+   ],
+   "contentRectPx": [
+    8,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.00390625,
+    0.5078125,
+    0.24609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  },
+  "M_V008_Tone_BrickStock": {
+   "tile": "brick_stock",
+   "cell": 1,
+   "cellIndex": 1,
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.886,
+   "colour": [
+    132,
+    102,
+    76
+   ],
+   "contentRectPx": [
+    520,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.25390625,
+    0.5078125,
+    0.49609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  },
+  "M_V008_Tone_Portland": {
+   "tile": "portland",
+   "cell": 2,
+   "cellIndex": 2,
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.833,
+   "colour": [
+    198,
+    190,
+    170
+   ],
+   "contentRectPx": [
+    1032,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.50390625,
+    0.5078125,
+    0.74609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  },
+  "M_V008_Tone_Stucco": {
+   "tile": "stucco",
+   "cell": 3,
+   "cellIndex": 3,
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.84,
+   "colour": [
+    204,
+    196,
+    180
+   ],
+   "contentRectPx": [
+    1544,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.75390625,
+    0.5078125,
+    0.99609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  },
+  "M_V008_Tone_GlassGrid": {
+   "tile": "glass_grid",
+   "cell": 4,
+   "cellIndex": 4,
+   "family": "glass",
+   "tileMetres": 2.9,
+   "roughnessMean": 0.165,
+   "colour": [
+    34,
+    42,
+    52
+   ],
+   "contentRectPx": [
+    8,
+    520,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.00390625,
+    0.0078125,
+    0.24609375,
+    0.4921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  },
+  "M_V008_Tone_WarehousePainted": {
+   "tile": "warehouse_painted",
+   "cell": 5,
+   "cellIndex": 5,
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.645,
+   "colour": [
+    152,
+    148,
+    136
+   ],
+   "contentRectPx": [
+    520,
+    520,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.25390625,
+    0.0078125,
+    0.49609375,
+    0.4921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  }
+ },
+ "samplingRecipe": {
+  "tileUV": "tileUV = facadeUV / tileMetres. facadeUV is the kit attribute in metres (u along the facade, v height). tileMetres = 2.0 for brick_dark, brick_stock, portland, stucco, warehouse_painted; 2.9 for glass_grid.",
+  "repeatN": "uvT = tileUV; gx = dFdx(uvT); gy = dFdy(uvT); f = fract(uvT); r = contentRectUV of the tile cell; auv = mix(r.xy, r.zw, f); suv = contentSizeUV = r.zw - r.xy; albedo = textureGrad(londonV008Albedo, auv, gx * suv, gy * suv); normal = textureGrad(londonV008Normal, ...); roughness = textureGrad(londonV008Rough, ...). Plain mip chain, no LOD cap for normal distances; optional guard: use textureLod with min(lod, 9.0) where lod = 0.5 * log2(max(dot(gx * suv * pagePx, ...))).",
+  "why": "fract() makes the GPU see a derivative jump at each tile seam and pick a too-low mip; textureGrad passes the gradient of the un-fractured tile UV. The 8 px wrap gutter (1.6 % of the cell) keeps edge lookups inside the cell content at mips 0..3. Do NOT sample the whole page 0..1 with hardware repeat: that shows the gutters and other tiles.",
+  "notValid": "No whole-page 0..1 sample, no ClampToEdge content-rect sample without fract, no naive fract() with texture2D, no albedo page loaded as linear, no normal/roughness page loaded as sRGB."
+ },
+ "sizeReport": {
+  "disk": {
+   "files": 3,
+   "bytes": 4767312,
+   "MB": 4.77,
+   "perPage": [
+    {
+     "file": "tex_facade_albedo_2048x1024_v008.png",
+     "bytes": 1035841
+    },
+    {
+     "file": "tex_facade_normal_2048x1024_v008.png",
+     "bytes": 3017227
+    },
+    {
+     "file": "tex_facade_roughness_2048x1024_v008.png",
+     "bytes": 714244
+    }
+   ]
+  },
+  "gpuDecodedRGBAMips": {
+   "eachPageBytes": 11184810,
+   "count": 3,
+   "totalBytes": 33554430,
+   "MB": 33.55,
+   "note": "3 x 2048 x 1024 RGBA8 x 4/3 mip chain; 6 of 8 cells used (2 spare cells filled with the page mean)."
+  },
+  "sourceSetBytes": 12679994
+ },
+ "budgetCheck": {
+  "source": "docs/pipeline/OVERDRIVE_PERF_STRATEGY.md section 4 item 4 and section 5; OVERDRIVE_LONDON_RENDERING.md section 3.5",
+  "perPageRule": {
+   "rule": "New London atlas page 2048 px or less; prefer 1024 x 1024",
+   "pagePx": [
+    2048,
+    1024
+   ],
+   "maxPx": 2048,
+   "pass": true
+  },
+  "textureMemoryGate": {
+   "gate": "<= 520 MB texture memory, High preset (probe textureMB)",
+   "londonProbeHighMB": [
+    267.8,
+    276.4
+   ],
+   "plusNewSetMB": [
+    301.35,
+    309.95
+   ],
+   "pass": true,
+   "note": "Estimate: measured London High probe plus the whole v008 runtime set (33.55 MB with mips). Not measured in a probe run."
+  },
+  "londonAtlasDesignBudget": {
+   "budgetMB": 64.0,
+   "newSetMB": 33.55,
+   "newSetPctOfBudget": 52.4,
+   "fitsAlone": true,
+   "plusV001PackMB": 94.65,
+   "fitsWithV001Pack": false,
+   "note": "v008 alone is inside the 64 MB design budget; with the v001 pack (61.1 MB) it is over. The hard 520 MB High gate still passes."
+  }
+ },
+ "checks": {
+  "generatorChecks": [
+   {
+    "page": "tex_facade_albedo_2048x1024_v008.png",
+    "tile": "brick_dark",
+    "cell": 0,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     94.18,
+     70.41,
+     61.66
+    ],
+    "sourceMeanRGB": [
+     94.19,
+     70.42,
+     61.66
+    ],
+    "meanRGBDriftVsSource": [
+     -0.006,
+     -0.005,
+     -0.001
+    ]
+   },
+   {
+    "page": "tex_facade_albedo_2048x1024_v008.png",
+    "tile": "brick_stock",
+    "cell": 1,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     137.18,
+     110.73,
+     86.3
+    ],
+    "sourceMeanRGB": [
+     137.19,
+     110.74,
+     86.31
+    ],
+    "meanRGBDriftVsSource": [
+     -0.005,
+     -0.007,
+     -0.008
+    ]
+   },
+   {
+    "page": "tex_facade_albedo_2048x1024_v008.png",
+    "tile": "portland",
+    "cell": 2,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     196.25,
+     188.08,
+     168.71
+    ],
+    "sourceMeanRGB": [
+     196.25,
+     188.09,
+     168.71
+    ],
+    "meanRGBDriftVsSource": [
+     0.001,
+     -0.002,
+     0.0
+    ]
+   },
+   {
+    "page": "tex_facade_albedo_2048x1024_v008.png",
+    "tile": "stucco",
+    "cell": 3,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     203.5,
+     195.5,
+     179.5
+    ],
+    "sourceMeanRGB": [
+     203.5,
+     195.5,
+     179.5
+    ],
+    "meanRGBDriftVsSource": [
+     0.001,
+     0.001,
+     0.001
+    ]
+   },
+   {
+    "page": "tex_facade_albedo_2048x1024_v008.png",
+    "tile": "glass_grid",
+    "cell": 4,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     34.02,
+     41.93,
+     52.32
+    ],
+    "sourceMeanRGB": [
+     34.01,
+     41.93,
+     52.32
+    ],
+    "meanRGBDriftVsSource": [
+     0.002,
+     0.002,
+     0.002
+    ]
+   },
+   {
+    "page": "tex_facade_albedo_2048x1024_v008.png",
+    "tile": "warehouse_painted",
+    "cell": 5,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     137.16,
+     130.2,
+     118.74
+    ],
+    "sourceMeanRGB": [
+     137.16,
+     130.2,
+     118.73
+    ],
+    "meanRGBDriftVsSource": [
+     0.007,
+     0.005,
+     0.006
+    ]
+   },
+   {
+    "page": "tex_facade_normal_2048x1024_v008.png",
+    "tile": "brick_dark",
+    "cell": 0,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     120.99,
+     156.22,
+     210.82
+    ],
+    "sourceMeanRGB": [
+     120.43,
+     157.19,
+     209.15
+    ],
+    "meanRGBDriftVsSource": [
+     0.56,
+     -0.964,
+     1.671
+    ],
+    "normalLengthMin": 0.9939,
+    "normalLengthMax": 1.0065,
+    "normalLengthMean": 0.9999
+   },
+   {
+    "page": "tex_facade_normal_2048x1024_v008.png",
+    "tile": "brick_stock",
+    "cell": 1,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     121.08,
+     155.73,
+     212.93
+    ],
+    "sourceMeanRGB": [
+     120.53,
+     156.71,
+     211.28
+    ],
+    "meanRGBDriftVsSource": [
+     0.557,
+     -0.989,
+     1.654
+    ],
+    "normalLengthMin": 0.9939,
+    "normalLengthMax": 1.0062,
+    "normalLengthMean": 0.9999
+   },
+   {
+    "page": "tex_facade_normal_2048x1024_v008.png",
+    "tile": "portland",
+    "cell": 2,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     123.81,
+     136.11,
+     229.99
+    ],
+    "sourceMeanRGB": [
+     123.47,
+     136.64,
+     228.93
+    ],
+    "meanRGBDriftVsSource": [
+     0.344,
+     -0.523,
+     1.065
+    ],
+    "normalLengthMin": 0.9936,
+    "normalLengthMax": 1.0064,
+    "normalLengthMean": 1.0
+   },
+   {
+    "page": "tex_facade_normal_2048x1024_v008.png",
+    "tile": "stucco",
+    "cell": 3,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     127.0,
+     127.0,
+     252.24
+    ],
+    "sourceMeanRGB": [
+     127.0,
+     127.0,
+     251.72
+    ],
+    "meanRGBDriftVsSource": [
+     -0.0,
+     0.002,
+     0.512
+    ],
+    "normalLengthMin": 0.9946,
+    "normalLengthMax": 1.0054,
+    "normalLengthMean": 1.0
+   },
+   {
+    "page": "tex_facade_normal_2048x1024_v008.png",
+    "tile": "glass_grid",
+    "cell": 4,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     127.0,
+     127.01,
+     252.54
+    ],
+    "sourceMeanRGB": [
+     127.0,
+     127.0,
+     251.74
+    ],
+    "meanRGBDriftVsSource": [
+     0.004,
+     0.011,
+     0.804
+    ],
+    "normalLengthMin": 0.9945,
+    "normalLengthMax": 1.0052,
+    "normalLengthMean": 1.0008
+   },
+   {
+    "page": "tex_facade_normal_2048x1024_v008.png",
+    "tile": "warehouse_painted",
+    "cell": 5,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     123.43,
+     144.16,
+     225.62
+    ],
+    "sourceMeanRGB": [
+     122.97,
+     144.96,
+     223.54
+    ],
+    "meanRGBDriftVsSource": [
+     0.463,
+     -0.803,
+     2.083
+    ],
+    "normalLengthMin": 0.9933,
+    "normalLengthMax": 1.0063,
+    "normalLengthMean": 1.0
+   },
+   {
+    "page": "tex_facade_roughness_2048x1024_v008.png",
+    "tile": "brick_dark",
+    "cell": 0,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     225.41,
+     225.41,
+     225.41
+    ],
+    "sourceMeanRGB": [
+     225.41,
+     225.41,
+     225.41
+    ],
+    "meanRGBDriftVsSource": [
+     0.001,
+     0.001,
+     0.001
+    ]
+   },
+   {
+    "page": "tex_facade_roughness_2048x1024_v008.png",
+    "tile": "brick_stock",
+    "cell": 1,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     225.44,
+     225.44,
+     225.44
+    ],
+    "sourceMeanRGB": [
+     225.44,
+     225.44,
+     225.44
+    ],
+    "meanRGBDriftVsSource": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "page": "tex_facade_roughness_2048x1024_v008.png",
+    "tile": "portland",
+    "cell": 2,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     211.97,
+     211.97,
+     211.97
+    ],
+    "sourceMeanRGB": [
+     211.97,
+     211.97,
+     211.97
+    ],
+    "meanRGBDriftVsSource": [
+     -0.007,
+     -0.007,
+     -0.007
+    ]
+   },
+   {
+    "page": "tex_facade_roughness_2048x1024_v008.png",
+    "tile": "stucco",
+    "cell": 3,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     213.69,
+     213.69,
+     213.69
+    ],
+    "sourceMeanRGB": [
+     213.69,
+     213.69,
+     213.69
+    ],
+    "meanRGBDriftVsSource": [
+     -0.0,
+     -0.0,
+     -0.0
+    ]
+   },
+   {
+    "page": "tex_facade_roughness_2048x1024_v008.png",
+    "tile": "glass_grid",
+    "cell": 4,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     41.68,
+     41.68,
+     41.68
+    ],
+    "sourceMeanRGB": [
+     41.68,
+     41.68,
+     41.68
+    ],
+    "meanRGBDriftVsSource": [
+     0.004,
+     0.004,
+     0.004
+    ]
+   },
+   {
+    "page": "tex_facade_roughness_2048x1024_v008.png",
+    "tile": "warehouse_painted",
+    "cell": 5,
+    "contentExact": true,
+    "gutterIsWrapCopy": true,
+    "contentMeanRGB": [
+     164.02,
+     164.02,
+     164.02
+    ],
+    "sourceMeanRGB": [
+     164.02,
+     164.02,
+     164.02
+    ],
+    "meanRGBDriftVsSource": [
+     0.002,
+     0.002,
+     0.002
+    ]
+   }
+  ]
+ },
+ "verification": {
+  "gpuTest": {
+   "name": "Three.js r180 WebGL2 test (headless Edge, ANGLE D3D11 AMD Radeon Pro 5300M)",
+   "script": "assets/london/v008/tools/atlas_v008_three_test.mjs",
+   "log": "assets/london/v008/review/logs/atlas_v008_three_test.json",
+   "result": "pass",
+   "pageDecode": "all 18 cells (6 tiles x 3 pages) rendered texel-exact from the PNG: max abs diff albedo 0.854/255 (sRGB decode), normal 0/255, roughness 0/255; 8 px wrap gutters equal the wrapped content texels (max diff 0); mip level 9 = own cell mean within 2.22/255",
+   "sampler": "wrap RepeatWrapping, mag LinearFilter, min LinearMipmapLinearFilter, generateMipmaps true, anisotropy 4, flipY true; albedo SRGBColorSpace, normal/roughness NoColorSpace",
+   "tiled": "4 x 4 repeat via fract + content rect + textureGrad: seam column step <= 1.10 x strongest interior column step on all 6 tiles; naive fract matched recipe on this GPU because ANGLE folds dFdx(fract(x)) to dFdx(x) (recipe kept for portability)",
+   "kitLook": {
+    "worktree": "scratch git worktree of overdrive ce36d10 + handoff change in src/london-buildings.js and src/london-surface.js (not committed; diff at assets/london/v008/review/handoff_tested.diff)",
+    "chunks": [
+     17,
+     20,
+     24,
+     30
+    ],
+    "draws": "same 4 family materials, 0 extra draws, 0 new materials; 3 new textures",
+    "tileCell": "LOD0/1 masonry and glass carry manifest cells 0-5 (glass only 4), trim/glow/LOD2 stay -1; geometry without tileCell (defaultAttributeValues) stays on the v001 path",
+    "views": "5 views rendered 1280 x 720 with the real londonMaterial and LightRig uniforms (look-test light: sun raised, ambient raised, wet, lamps on; see log), previews in assets/london/v008/review/previews/",
+    "legacyCompare": "same camera, legacy v001 atlas path (all tileCell -1): mean abs diff 4.303/255, 12.4 % of pixels differ by > 12/255 -> v008 pages are visibly used on the kit",
+    "visual": "checked by eye: portland/stock brick/stucco on chunk 20, glass grid on chunk 24 offices, warehouse_painted on chunk 30 docks, close brick wall on chunk 20"
+   }
+  }
+ },
+ "notVerified": [
+  "No game source edit: the sampling change is a handoff note for chat 13 (HANDOFF.md in this folder), not applied to src/ of the main checkout.",
+  "No perf-probe run: textureMB after load is not measured.",
+  "No full game map render (src/city.js wiring / chat 13 integration is pending); the kit look test used the scratch worktree listed above."
+ ]
+}

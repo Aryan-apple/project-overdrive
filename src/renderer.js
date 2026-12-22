@@ -57,6 +57,7 @@ import {CHUNK,LENGTH,chunks as CHUNK_COUNT,chunkDelta,wrap,roadPoint,heading,cur
 import {CITY} from './maps/index.js'
 import {CityWorld} from './city.js'
 import {activePack} from './london-pack.js'
+import {buildLondonSignals} from './london-signals.js'
 
 const V=T.Vector3, M=T.Matrix4
 const defaultViews=[
@@ -243,6 +244,9 @@ export class Renderer {
     if(CITY){
       this.nature.depth=this.shadowDepth
       this.city=new CityWorld(this.u,this.materials,this.scene)
+      // Signal heads come from manifest.signalHeads; with none this is a no-op.
+      this.londonSignals=buildLondonSignals(activePack()?.manifest?.signalHeads||[])
+      if(this.londonSignals?.count)this.scene.add(this.londonSignals.group)
       this.materials.hill=this.city.groundMat
       this.materials.apron=this.city.groundMat
       this.lampShadowTarget=target(1024,1024,true)
@@ -723,6 +727,7 @@ export class Renderer {
     this.stream(d)
     this.barriers.apply(s.rails,this.chunks,this.index)
     this.rig.update(d,time)
+    this.londonSignals?.update(time,d)
     this.u.timedRun.value=Number(!!(s.racing||s.competing))
     this.forte.update(d,time)
     this.cascade.update(d,this.nature.density)

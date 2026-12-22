@@ -23,6 +23,7 @@ import {packChunk,packSkyline,packBlocks,activePack} from './london-pack.js'
 import {londonMaterial,londonHeroMaterial,londonHeroGlowMaterial} from './london-surface.js'
 import {activeShops,shopMaterials,buildChunkShops,buildLondonHalos} from './london-shops.js'
 import {activeProps,propMaterials,buildChunkProps,buildHalfLightHero} from './london-props.js'
+import {activeBuildings,applyKitCity} from './london-buildings.js'
 
 const rgb=a=>[a[0]/255,a[1]/255,a[2]/255]
 const ROOF=rgb(TRIM_TONES.roof), CREAM=rgb(TRIM_TONES.cream), SHOP=rgb(TRIM_TONES.shop)
@@ -509,6 +510,8 @@ export class CityWorld {
     this.sky.userData.family='skyline'
     this.root.add(this.sky)
     this.skylineTriangles=sg.index.count/3
+    // v007 building kit: swap grey-box chunks 15-41 for the real kit families.
+    if(activeBuildings())this.kit=applyKitCity(this)
     this.root.updateMatrixWorld(true)
     this.root.traverse(o=>{if(o.isMesh){o.matrixAutoUpdate=false;o.matrixWorldAutoUpdate=false}})
   }

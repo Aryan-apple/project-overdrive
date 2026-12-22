@@ -3,6 +3,8 @@ import {engineBank,motorWorklet,MotorSynth} from './engine.js'
 import {AcousticCues} from './sonic-cues.js'
 import {readSurface,SonicState} from './sonic-state.js'
 import {impactRate} from './incident.js'
+import {CITY} from './maps/index.js'
+import {londonAudio} from './london-audio.js'
 
 export const tracks=['Afterglow','Highline']
 const trackUrl=i=>asset('./sound/'+tracks[i]+'.mp3')
@@ -389,6 +391,8 @@ export class AudioDirector{
     }
     const prev=state.d,before=state.time
     const packet=state.sample(s,camera)
+    // London street beds/one-shots are London-only; Passo Sera audio is unchanged.
+    if(CITY)londonAudio(this,s,camera)
     if(!this.motorActive||this.ac.state!=='running')return
     this.perspective(camera)
     this.cues.tailSpeed(this.cutaway?impactRate(s):1)

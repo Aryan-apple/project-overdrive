@@ -313,3 +313,33 @@ test('emissive dial: 0 in daylight and 1.8 at the previewed night value',()=>{
   u.dusk.value=.96
   assert.equal(lm.landmarkEmissiveIntensity(u.dusk.value),1.8)
 })
+
+test('v015 dial soft clamp, night shaft lift and bridge atlas tone metadata',()=>{
+  const u=new LightRig({}).u
+  const et=lm.landmarkMaterial(u,textures.elizabeth_tower,{emissive:true,strength:1.8})
+  const br=lm.landmarkMaterial(u,textures.tower_bridge,{emissive:false})
+  // strength stays 1.8; lift defaults on for the emissive landmark, off for bridge
+  assert.equal(et.uniforms.landmarkEmissiveStrength.value,1.8)
+  assert.equal(et.uniforms.landmarkNightLift.value,1)
+  assert.equal(br.uniforms.landmarkNightLift.value,0)
+  assert.equal(lm.landmarkMaterial(u,textures.tower_bridge,{emissive:false,nightLift:.5}).uniforms.landmarkNightLift.value,.5)
+  // soft shoulder: em 1 at strength 1.8 and full night maps to 0.71, not 1.8
+  assert.ok(et.fragmentShader.includes('c+=glow/(1.+.85*glow);'))
+  assert.ok(et.fragmentShader.includes('landmarkNightLift*smoothstep(.5,.9,dusk)'))
+  const raw=1.8, cl=raw/(1+.85*raw)
+  near(cl,0.7115,1e-3,'soft-clamped glow')
+  assert.ok(cl<0.75&&cl>0.65)
+  // bridge atlas tone record: blue-dominant pixels desaturated one step in the copy
+  const tone=manifest.import.tower_bridge.atlasTone
+  assert.equal(tone.file,'atlas/tower_bridge_albedo_1024_v2.png')
+  assert.equal(tone.bluePixels,190632)
+  assert.equal(tone.saturationScale,0.72)
+  assert.equal(tone.valueScale,1)
+  assert.equal(manifest.import.tower_bridge.targetLengthM,244)
+  near(manifest.import.tower_bridge.scaleZ,0.7607451,1e-7)
+  assert.equal(manifest.landmarks.tower_bridge.atlas.albedo.file,tone.file)
+  const png=fs.readFileSync(new URL(tone.file,BASE))
+  assert.equal(png.readUInt32BE(16),1024)
+  assert.equal(png.readUInt32BE(20),1024)
+  assert.ok(png.length>200000,'atlas copy is a full PNG')
+})

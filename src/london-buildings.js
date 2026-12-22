@@ -19,6 +19,7 @@ import * as T from 'three'
 import {heading,roadPoint,altitude} from './route.js'
 import {packChunk} from './london-pack.js'
 import {setLondonV008} from './london-surface.js'
+import {riverPatches} from './maps/london.js'
 
 const SINK=0.06                       // kit base sits 6 cm under the pavement top
 const FAMILIES=['masonry','trim','glass','glow']
@@ -42,6 +43,7 @@ export async function loadLondonBuildings(base){
   }
   const [kit,plan]=await Promise.all([get('building-kit.json'),get('placements.json')])
   fillPlanGap(kit,plan)
+  clearPlanGaps(plan)
   const a=setActiveBuildings(kit,plan)
   try{
     const url=new URL('../v008/manifest.json',base)
@@ -111,6 +113,20 @@ export function fillPlanGap(kit,plan){
   const first=c35.length?Math.min(...c35.map(b=>b.d0)):2820
   const yw=kit.assets.docklands_yard_shed_v007?.w
   if(yw&&first-yw-0.25>=2800-1e-6)add('c35Lf0',35,'docklands_yard_shed_v007',2800,2800+yw,10.1,0)
+  return plan
+}
+
+// River patch gaps (map riverPatches): drop v007 blocks whose centre lies in
+// a patch gap before the kit indexes blocks by chunk. placements.json stays
+// unchanged so the v009 detail plan keyed to block ids keeps its alignment;
+// shops, props and district lights read the same filtered byChunk.
+export function clearPlanGaps(plan,patches=riverPatches){
+  if(!plan||!Array.isArray(plan.blocks)||!patches?.length)return plan
+  plan.blocks=plan.blocks.filter(b=>{
+    if(b.kind&&b.kind!=='building')return true
+    const dc=(b.d0+b.d1)/2
+    return !patches.some(p=>p.gap&&dc>=p.gap.d0&&dc<=p.gap.d1)
+  })
   return plan
 }
 

@@ -8,7 +8,9 @@
 //   landmarks.json                      runtime metadata (placement, atlas, LODs)
 //   elizabeth_tower_lod{0,1,2}.bin      deck/tower local geometry, world metres
 //   tower_bridge_lod{0,1,2}.bin         after the import compression
-//   atlas/*.png                         the 7 v2 atlas pages, copied unchanged
+//   atlas/*.png                         the 7 v2 atlas pages (six copied unchanged;
+//                                       the Tower Bridge albedo copy gets the v015
+//                                       one-step blue desaturation for the chains)
 //
 // Tower Bridge import step (the v2 GLBs and the track doc are NOT edited):
 // the mesh is rotated so the deck axis is +Z and then compressed on Z to
@@ -26,6 +28,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import zlib from 'node:zlib'
 import {fileURLToPath} from 'node:url'
 
 const HERE=path.dirname(fileURLToPath(import.meta.url))
@@ -142,16 +145,93 @@ function transformBridge(pos,nrm,tan){
   }
 }
 
+// ------------------------------------------------------- atlas blue tone pass
+// Tower Bridge chains are part of the single v2 mesh/material; slimming the
+// geometry needs a new mesh pass, so only the copied albedo page gets a cheap
+// one-step desaturation of its blue-dominant pixels (chains + blue trim).
+// Minimal PNG reader/writer (8-bit RGB/RGBA, non-interlaced) so the importer
+// stays Node-only. The source atlas in assets/ is never edited.
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})()
+function crc32(buf){let c=0xFFFFFFFF;for(let i=0;i<buf.length;i++)c=CRC[(c^buf[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function pngChunk(type,data){
+  const out=Buffer.alloc(12+data.length)
+  out.writeUInt32BE(data.length,0);out.write(type,4,'ascii');data.copy(out,8)
+  out.writeUInt32BE(crc32(out.subarray(4,8+data.length)),8+data.length)
+  return out
+}
+function decodePng(buf){
+  if(buf.readUInt32BE(0)!==0x89504E47)throw new Error('not a PNG atlas')
+  let off=8,w=0,h=0,depth=0,ctype=0,interlace=0;const idat=[]
+  while(off<buf.length){
+    const len=buf.readUInt32BE(off),type=buf.toString('ascii',off+4,off+8),data=buf.subarray(off+8,off+8+len)
+    if(type==='IHDR'){w=data.readUInt32BE(0);h=data.readUInt32BE(4);depth=data[8];ctype=data[9];interlace=data[12]}
+    else if(type==='IDAT')idat.push(data)
+    else if(type==='IEND')break
+    off+=12+len
+  }
+  if(depth!==8||interlace!==0||(ctype!==2&&ctype!==6))throw new Error('PNG atlas format not supported: depth '+depth+' type '+ctype+' interlace '+interlace)
+  const bpp=ctype===6?4:3,stride=w*bpp,raw=zlib.inflateSync(Buffer.concat(idat)),out=Buffer.alloc(w*h*4)
+  let prev=Buffer.alloc(stride),line=Buffer.alloc(stride),pos=0
+  for(let y=0;y<h;y++){
+    const f=raw[pos++]
+    for(let x=0;x<stride;x++){
+      const a=x>=bpp?line[x-bpp]:0,b=y>0?prev[x]:0,c=x>=bpp&&y>0?prev[x-bpp]:0
+      let v=raw[pos+x]
+      if(f===1)v+=a
+      else if(f===2)v+=b
+      else if(f===3)v+=(a+b)>>1
+      else if(f===4){const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c);v+=pa<=pb&&pa<=pc?a:pb<=pc?b:c}
+      line[x]=v&255
+      const px=((y*w+(x/bpp|0))*4)+(x%bpp)
+      out[px]=line[x]
+      if(bpp===3){if(x%3===2)out[px+1]=255}
+    }
+    prev=Buffer.from(line);pos+=stride
+  }
+  return {w,h,ctype,px:out}
+}
+function encodePng(w,h,px,ctype=2){
+  const bpp=ctype===6?4:3,stride=w*bpp+1,raw=Buffer.alloc(stride*h)
+  for(let y=0;y<h;y++){
+    raw[y*stride]=0
+    for(let x=0;x<w;x++)for(let k=0;k<bpp;k++)raw[y*stride+1+x*bpp+k]=px[(y*w+x)*4+k]
+  }
+  const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(h,4);ihdr[8]=8;ihdr[9]=ctype;ihdr[10]=0;ihdr[11]=0;ihdr[12]=0
+  return Buffer.concat([Buffer.from([0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A]),pngChunk('IHDR',ihdr),pngChunk('IDAT',zlib.deflateSync(raw,{level:9})),pngChunk('IEND',Buffer.alloc(0))])
+}
+export function desaturateBluePixels(px,amount=.28){
+  let n=0
+  for(let i=0;i<px.length;i+=4){
+    const r=px[i],g=px[i+1],b=px[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b)
+    if(b>=g&&b>r&&b-r>=18&&mx-mn>=24){
+      const l=0.2126*r+0.7152*g+0.0722*b
+      px[i]=Math.round(r+(l-r)*amount);px[i+1]=Math.round(g+(l-g)*amount);px[i+2]=Math.round(b+(l-b)*amount)
+      n++
+    }
+  }
+  return n
+}
+function toneBridgeAlbedo(file){
+  const img=decodePng(fs.readFileSync(file))
+  const pixels=desaturateBluePixels(img.px,.28)
+  fs.writeFileSync(file,encodePng(img.w,img.h,img.px,2))
+  console.log('Tower Bridge albedo blue tone: saturation -28% on',pixels,'blue-dominant pixels (of',img.w*img.h+')')
+  return {file:'atlas/tower_bridge_albedo_1024_v2.png',bluePixels:pixels,saturationScale:0.72,valueScale:1.0,
+    note:'blue-dominant pixels (chains and blue trim) desaturated one step in the copied atlas only; chain geometry unchanged; source atlas and v2 GLBs untouched'}
+}
+
 // -------------------------------------------------------------- atlas copies
 fs.mkdirSync(ATLAS_OUT,{recursive:true})
 const copied=new Set()
 function copyAtlas(rel){
-  if(copied.has(rel))return
-  const src=path.join(ASSETS,rel),dst=path.join(PUB,rel)
+  const dst=path.join(PUB,rel)
+  if(copied.has(rel))return dst
+  const src=path.join(ASSETS,rel)
   if(!fs.existsSync(src))throw new Error('missing atlas '+src)
   fs.mkdirSync(path.dirname(dst),{recursive:true})
   fs.copyFileSync(src,dst)
   copied.add(rel)
+  return dst
 }
 
 // ------------------------------------------------------------------- runtime
@@ -266,12 +346,15 @@ for(const key of LANDMARKS){
   }
   // atlas pages
   const atlas={}
+  let atlasTone=null
   for(const map of ['albedo','normal','orm','emissive']){
     const a=src.atlas[map]
     if(!a)continue
-    copyAtlas(a.file)
+    const dst=copyAtlas(a.file)
+    if(key==='tower_bridge'&&map==='albedo')atlasTone=toneBridgeAlbedo(dst)
     atlas[map]={file:a.file,colorSpace:a.colorSpace,px:a.px}
   }
+  if(atlasTone)runtime.import.tower_bridge.atlasTone=atlasTone
   if(key==='elizabeth_tower'&&!atlas.emissive)throw new Error('Elizabeth Tower emissive atlas missing')
   if(key==='tower_bridge'&&atlas.emissive)throw new Error('Tower Bridge should not have an emissive atlas')
   const placement=key==='elizabeth_tower'?{

@@ -11,7 +11,7 @@ import {cuts} from './scatter.js'
 import {tunnelLampColors} from './tunnels-light.js'
 import {CHUNK,LENGTH,STAGE,drift,RAIL,PAVE,sidePoint,groundPoint,roadPoint,bank,heading,curve,grade,tunnels,ranges,bridges,towns,noise,random,mix,smooth,clamp} from './route.js'
 import {CITY} from './maps/index.js'
-import {cuts as cityCuts} from './maps/london.js'
+import {cuts as cityCuts,riverPatches} from './maps/london.js'
 const APRON_COL=[.155,.165,.18]
 
 const V=T.Vector3
@@ -244,6 +244,17 @@ function cityNormals(packet,start,end){
     }
   }
 }
+// River patches cut the London yard ground outside the road corridor; the
+// road ribbon and pavements (|l| <= 9 m) stay as they are. Water and quay
+// meshes are built from the same map data in london-river.js.
+function riverCut(d,la,lb){
+  for(const p of riverPatches){
+    const w=p.water
+    if(!w)continue
+    if(d-2>=w.d0-1e-6&&d<=w.d1+1e-6&&Math.min(Math.abs(la),Math.abs(lb))>=9-1e-6)return true
+  }
+  return false
+}
 function cityRoadData(start){
   const end=Math.min(start+CHUNK,LENGTH)
   const road=new Batch(),hill=new Batch()
@@ -260,7 +271,7 @@ function cityRoadData(start){
         const l=s*offsets[j]
         const [col,spec]=cityGround(l)
         const index=hill.vertex(groundPoint(d,l),spec,0,col)
-        if(j&&d>start)hill.quad(index-n-1,index-n,index,index-1)
+        if(j&&d>start&&!riverCut(d,l,s*offsets[j-1]))hill.quad(index-n-1,index-n,index,index-1)
       }
     }
   }

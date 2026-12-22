@@ -16,7 +16,14 @@
    "manifestRotateYDeg": -22.52,
    "scaleZ": 0.7607451,
    "targetLengthM": 244,
-   "note": "deck axis rotated to Z (three.js +22.52 deg; manifest wording -22.52 deg) then Z compressed to 244 m; X and Y unchanged; GLBs and track doc untouched"
+   "note": "deck axis rotated to Z (three.js +22.52 deg; manifest wording -22.52 deg) then Z compressed to 244 m; X and Y unchanged; GLBs and track doc untouched",
+   "atlasTone": {
+    "file": "atlas/tower_bridge_albedo_1024_v2.png",
+    "bluePixels": 190632,
+    "saturationScale": 0.72,
+    "valueScale": 1,
+    "note": "blue-dominant pixels (chains and blue trim) desaturated one step in the copied atlas only; chain geometry unchanged; source atlas and v2 GLBs untouched"
+   }
   },
   "emissive": {
    "strength": 1.8,

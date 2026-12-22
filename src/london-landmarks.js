@@ -111,7 +111,7 @@ void main(){
 
 const landmarkDecl=`
 uniform sampler2D landmarkAlbedo,landmarkNormal,landmarkORM,landmarkEmissive;
-uniform float landmarkHasEmissive,landmarkEmissiveStrength,lampsOn,damp;
+uniform float landmarkHasEmissive,landmarkEmissiveStrength,landmarkNightLift,lampsOn,damp;
 varying vec3 P,N,T,B;
 varying vec2 vUv;
 `
@@ -140,8 +140,13 @@ void main(){
     // 0 in daylight (dusk <= .5), 1.8 at full night (dusk >= .9), as previewed.
     float night=smoothstep(.5,.9,dusk);
     vec3 em=texture2D(landmarkEmissive,vUv).rgb;
-    c+=em*landmarkEmissiveStrength*night;
+    vec3 glow=em*landmarkEmissiveStrength*night;
+    // Soft shoulder keeps the 1.8 dial warm instead of clipping to cream-white
+    // at close range (glow/(1+.85*glow): 0.71 at em 1 instead of 1.8).
+    c+=glow/(1.+.85*glow);
   }
+  // Small cool night fill lifts the lower shaft off black; zero by day.
+  c+=albedo*vec3(.085,.092,.115)*landmarkNightLift*smoothstep(.5,.9,dusk);
   gl_FragColor=vec4(aerial(c,P),1.);
 }`
 
@@ -161,6 +166,7 @@ export function landmarkMaterial(u,tex={},opts={}){
       landmarkEmissive:{value:opts.emissive&&tex.emissive?tex.emissive:BLACK},
       landmarkHasEmissive:{value:opts.emissive?1:0},
       landmarkEmissiveStrength:{value:Number.isFinite(opts.strength)?opts.strength:1.8},
+      landmarkNightLift:{value:Number.isFinite(opts.nightLift)?opts.nightLift:(opts.emissive?1:0)},
     },
     side:T.DoubleSide,
   })

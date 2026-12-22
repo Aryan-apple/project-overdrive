@@ -1,10 +1,10 @@
 # London free asset staging — v006
 
-Research date: 2026-12-21 (round 1), updated 2026-12-22 (rounds 2–5). Budget: £0. Staged sources, ready copies, runtime textures and landmark LOD chains only; nothing here is placed in the map, shader or game pack.
+Research date: 2026-12-21 (round 1), updated 2026-12-22 (rounds 2–6). Budget: £0. Staged sources, ready copies, runtime textures and landmark LOD chains only; nothing here is placed in the map, shader or game pack.
 
 **Licence status (checked on the source pages 2026-12-22):** Poly Haven items are CC0 1.0. The 14 Vinish.dev GLBs are **CC BY 4.0, credit required**. The two `3dmr` GLBs (`elizabeth_tower_3dmr117_r4.glb`, `tower_bridge_3dmr122_r4.glb`) are **CC0 1.0 Universal**, author **ysimonx**; the earlier ON HOLD note is resolved. Licence rows with source page, author and exact credit line: `docs/knowledge/assets/licences.md`, section "London v006 external assets: owners, credit lines and ready copies (checked 2026-12-22)". Paste-ready in-game credits: `docs/pipeline/OVERDRIVE_LONDON_V006_CREDITS.md` and `ready/v1/CREDITS_v006.txt`.
 
-This folder is at `E:/PROJECT_OVERDRIVE_WEB/assets/london/v006/`, outside the game Git root (`E:/PROJECT_OVERDRIVE_WEB/game`), and is kept out of Git (167 files, 132,987,536 B / 126.8 MiB). A copy of this README is tracked in the game repo at `public/london/v006/README.md`. Full shortlist, rejected list, test numbers and canon notes: `E:/PROJECT_OVERDRIVE_REPO/docs/pipeline/OVERDRIVE_LONDON_FREE_ASSETS.md`. Handoff table for Chat 7: `E:/PROJECT_OVERDRIVE_REPO/docs/pipeline/OVERDRIVE_LONDON_V006_HANDOFF.md`.
+This folder is at `E:/PROJECT_OVERDRIVE_WEB/assets/london/v006/`, outside the game Git root (`E:/PROJECT_OVERDRIVE_WEB/game`), and is kept out of Git (196 files, 158,507,486 B / 151.2 MiB). A copy of this README is tracked in the game repo at `public/london/v006/README.md`. Full shortlist, rejected list, test numbers and canon notes: `E:/PROJECT_OVERDRIVE_REPO/docs/pipeline/OVERDRIVE_LONDON_FREE_ASSETS.md`. Handoff table for Chat 7: `E:/PROJECT_OVERDRIVE_REPO/docs/pipeline/OVERDRIVE_LONDON_V006_HANDOFF.md`.
 
 ## Contents
 
@@ -20,9 +20,9 @@ This folder is at `E:/PROJECT_OVERDRIVE_WEB/assets/london/v006/`, outside the ga
 | `runtime/` | v1 mixed atlases: 3 × 2048² PNG + JSON manifest. **Kept, do not import as-is** (failed mixed-page test) | 11,887,414 | CC0 1.0 sources |
 | `runtime_v007/` | **Runtime set v007**: 9 single-purpose 1024² textures + `london_v006_runtime_manifest_v007.json` (section below) | 11,341,271 | CC0 1.0 sources |
 | `ready/v1/` | 16 cleaned ready GLBs + `ready_manifest.json` + `CREDITS_v006.txt` + `logs/` | 19,484,671 | CC0 1.0 / CC BY 4.0 (Vinish) |
-| `ready/landmarks/` | **Landmark LOD chains**: Elizabeth Tower + Tower Bridge LOD0/1/2 GLBs, 6 atlas PNGs, 6 previews, `landmarks_manifest.json`, logs | 25,149,114 | CC0 1.0 sources (3DMR, ambientCG) |
+| `ready/landmarks/` | **Landmark LOD chains v1 + v2 (use v2)**: Elizabeth Tower + Tower Bridge LOD0/1/2 GLBs (12), 13 atlas PNGs (v2 adds the Elizabeth Tower emissive dial mask), 13 previews, `landmarks_manifest.json` + `landmarks_manifest_v2.json`, logs | 50,543,035 | CC0 1.0 sources (3DMR, ambientCG) |
 | `previews/` | 15 source previews, 16 ready previews + GLB contact sheet, atlas previews, v006 and v007 atlas Three.js samples | 13,336,624 | own renders |
-| `tools/` | `glb_info.py`, `glb_tree.py`, `glb_prims.py`, `glb_strip_base.py`, `verify_one.py`, `verify_batch.py`, `verify_models.py`, `pack_runtime.py`, `split_runtime_v007.py`, `atlas_three_test.mjs`, `atlas_three_page.js`, `atlas_v007_three_test.mjs`, `atlas_v007_three_page.js`, `glb_three_check.mjs`, `glb_three_page.js`, `landmark_inspect.py`, `landmark_build.py`, `landmark_finish.py`, `landmarks_three_preview.mjs`, `landmarks_three_page.js`, `build_landmarks_manifest.py`, `build_ready_manifest.py`, `sf_hunt.py`, `sf_detail.py`, UID lists | 272,189 | own work |
+| `tools/` | `glb_info.py`, `glb_tree.py`, `glb_prims.py`, `glb_strip_base.py`, `verify_one.py`, `verify_batch.py`, `verify_models.py`, `pack_runtime.py`, `split_runtime_v007.py`, `atlas_three_test.mjs`, `atlas_three_page.js`, `atlas_v007_three_test.mjs`, `atlas_v007_three_page.js`, `glb_three_check.mjs`, `glb_three_page.js`, `landmark_inspect.py`, `landmark_build.py`, `landmark_finish.py`, `landmarks_three_preview.mjs`, `landmarks_three_page.js`, `build_landmarks_manifest.py`, `landmark_build_v2.py`, `landmark_finish_v2.py`, `landmarks_three_preview_v2.mjs`, `landmarks_three_page_v2.js`, `build_landmarks_manifest_v2.py`, `build_ready_manifest.py`, `sf_hunt.py`, `sf_detail.py`, UID lists | 387,708 | own work |
 
 ### Vinish.dev London pieces (CC BY 4.0)
 
@@ -76,7 +76,28 @@ Made by the sourcing lane on 2026-12-22 with `tools/glb_strip_base.py` + `tools/
 - **Re-check in Blender 5.3.1 EEVEE:** all 16 ready files load and render (`logs/blender_verify_ready_v1.txt`, previews in `previews/ready_v1/`); previews of 8 files were viewed — clean, no slab, sitting at y = 0.
 - **Load check in three r180 WebGL2:** `tools/glb_three_check.mjs` + `glb_three_page.js`, log `logs/glb_three_check.json`, sheet `previews/ready_v1/glb_three_sheet.png` (viewed). 16 / 16 load with 0 errors and 0 warnings. Bounds and upright match the manifest within 0.0004 m; min y = 0 (Elizabeth Tower −0.5 m and Tower Bridge −4.0 m pier bases kept on purpose); triangle counts exact (scenes 134,994 and 148,646 drawn); 130 / 130 embedded images decoded; base-colour maps sRGB, normal maps linear, no textured mesh without UVs; Vinish pieces carry base colour + normal maps only (no ORM maps); 4 flat-colour items have 0 images. Credit line in place on all 14 Vinish GLBs (`asset.copyright` + `extras.credit` = `"<Title>" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0`, plus title, author, licence, source, modifications); 3DMR pair has no credit fields (CC0). No breakage found. (The separate worktree used for that run was removed afterwards; the main game copy was never written.)
 
-## Landmark LOD chains (`ready/landmarks/`) — use these for the two landmarks
+## Landmark LOD chains v2 (`ready/landmarks/`) — use these
+
+Built 2026-12-22 by `tools/landmark_build_v2.py` (Blender 5.3.1) + `tools/landmark_finish_v2.py`; checked and rendered in three r180 by `tools/landmarks_three_preview_v2.mjs` + `landmarks_three_page_v2.js`; manifest built by `build_landmarks_manifest_v2.py`. Manifest: `ready/landmarks/landmarks_manifest_v2.json`. Logs: `ready/landmarks/logs/landmark_build_v2.json`, `landmarks_three_check_v2.json` (+ `_stdout.txt`). **v1 files stay untouched.** CC0 (3DMR / ambientCG), no credit line needed; courtesy note: footprint data © OpenStreetMap contributors (ODbL).
+
+| Landmark | LOD | File (`ready/landmarks/`) | Tris v1 → v2 | Budget | Share of LOD0 | Bytes v2 | Bounds X × Y × Z (m) |
+|---|---:|---|---:|---:|---:|---:|---|
+| Elizabeth Tower | 0 | `elizabeth_tower_lod0_v2.glb` | 6,194 → 6,194 | 15,000 | 100 % | 3,097,792 | 16.578 × 96.5 × 16.578 |
+| | 1 | `elizabeth_tower_lod1_v2.glb` | 1,452 → 1,452 | 1,500 | 23.4 % | 2,843,280 | 16.578 × 96.5007 × 16.578 |
+| | 2 | `elizabeth_tower_lod2_v2.glb` | 556 → 598 | < 600 | 9.7 % | 2,721,392 | 16.578 × 96.5028 × 16.578 |
+| Tower Bridge | 0 | `tower_bridge_lod0_v2.glb` | 9,184 → 9,184 | 15,000 | 100 % | 3,543,748 | 141.0 × 69.0 × 303.0 |
+| | 1 | `tower_bridge_lod1_v2.glb` | 1,406 → 1,492 | 1,500 | 16.2 % | 2,924,648 | 141.0 × 69.0182 × 303.0 |
+| | 2 | `tower_bridge_lod2_v2.glb` | 519 → 567 | < 600 | 6.2 % | 2,794,672 | 141.0 × 69.0182 × 303.0 |
+
+- **What changed in v2:** Elizabeth Tower adds `atlas/elizabeth_tower_emissive_1024_v2.png` (1024² sRGB mask, lit only on the 8 dial-glass discs, same atlas UV space, 8,075 B) on the same single material: `emissiveFactor` [1,1,1], `KHR_materials_emissive_strength` 1.8, so the dials glow at night without floodlights (`emissiveIntensity` 0 by day, 1.8 at night; three r180 GLTFLoader sets 1.8 on load). LOD2 keeps the corner chamfer, cornice and balustrade (bounds match LOD0), dial glass 4 × 24, hands 4 × 8, gold frames 4 × 12; a UV/AO repair pass removes the black slashes seen in v1. Tower Bridge LOD1/LOD2 walkways are truss member boxes (60 / 36 tris each) instead of convex hulls. Albedo, normal and ORM pages are byte-identical to v1. Material names: `landmark_elizabeth_tower_v2`, `landmark_tower_bridge_v2`. GPU estimate: 22.37 MB (Elizabeth Tower, 4 pages) + 16.78 MB (Tower Bridge) = 39.15 MB both.
+- **Three r180 check v2:** 6 / 6 load, 0 console errors/warnings, tris exact, 1 material each, ET emissive map 1024 sRGB with `emissiveIntensity` 1.8 at load (TB none), bounds ok, pivot and min y = 0 on all six.
+- **Previews v2 (viewed):** `ready/landmarks/previews/elizabeth_tower_night_noflood_v2.png` (night rig, floodlights off: only the dials glow), `elizabeth_tower_night_v2.png` (next to `elizabeth_tower_night_v1.png`), `elizabeth_tower_dusk_v2.png` (lamps off), `tower_bridge_dusk_v2.png`, `tower_bridge_night_v2.png`, `elizabeth_tower_lods_v2.png`, `tower_bridge_lods_v2.png`.
+- **Placement recommendation (metres from the loop; `landmarks_manifest_v2.json` → `placementNotes`; read-only probe of `game/src/maps/london.js`, no map edit):**
+  - Elizabeth Tower: d = 1,140 m, right side, footprint centre l = +19.8 m (16.58 × 16.58 m; d 1,131.7–1,148.3, l 11.51–28.09); world centre (487.71, 22.59, 866.02); heading 84.56°, yaw −84.56°; base y = road altitude 22.59 m; map gap [1115, 1170] right; placeholder (d 1,140, l 16, front 11.5 m) matches the 11.51 m model front.
+  - Tower Bridge: compress to 244 m along the deck axis (rotate −22.52° about Y, scale Z × 0.7607), centre d = 1,594 m, l = 0 (ends 1,472–1,716), yaw −15.90°, base y = road altitude − 12.0 = 9.81 m; road deviation −3.45..+3.42 m from the chord (fits the 19.26 m deck); river 90 m wide d 1,549–1,639, both piers in the water. As-is 320.74 m does not fit (centre 1,590: −8.42..+9.16 m); track-doc zone d 1,650–1,770 does not fit either (road bends 29°) → Chat 13 / headmaster decision.
+- **Open:** no import yet; the import/look stage sets `emissiveIntensity` from the night factor; the 244 m compression is an import step (the GLBs keep the 141 × 303 × 69 m lock); no perf-probe run.
+
+## Landmark LOD chains v1 (`ready/landmarks/`) — superseded by v2, kept for reference
 
 Built 2026-12-22 by `tools/landmark_build.py` (Blender 5.3.1) + `tools/landmark_finish.py` from the ready/v1 landmarks (read-only); checked and rendered in three r180 by `tools/landmarks_three_preview.mjs` + `landmarks_three_page.js`. Manifest: `ready/landmarks/landmarks_manifest.json`. Logs: `ready/landmarks/logs/landmark_build.json`, `landmarks_three_check.json` (+ `_stdout.txt`). **CC0 (3DMR / ambientCG), no credit line needed; courtesy note: footprint data © OpenStreetMap contributors (ODbL).**
 
@@ -143,9 +164,9 @@ Built by `python tools/pack_runtime.py`: 3 × 2048² PNG, 4 quadrants of 1024² 
 ## Verification
 
 - Headless Blender 5.3.1 (EEVEE): all 15 source GLB/GLTF files imported with no error, triangle counts and sizes measured, previews rendered to `previews/`. All 16 ready files in `ready/v1/` imported and rendered with no error; 8 ready previews viewed (clean, no slab, y = 0). Both landmark builds ran headless (Cycles bake ×5, decimation, GLB export) with the per-LOD tri budgets met.
-- `tools/glb_info.py` parsed every source GLB directly; `tools/glb_tree.py` / `glb_prims.py` / `verify_batch.py` checked structure before and after stripping; `tools/landmark_inspect.py` / `landmark_finish.py` / `build_landmarks_manifest.py` check the landmark LOD GLBs (tris, bound centre and min y, 1 material, 3 atlas pages).
-- Three.js r180 WebGL2: v1 atlas test (§5.1), v007 texture test (§5.2), ready GLB load check (§6.2), landmark LOD check with dusk/night previews (`ready/landmarks/logs/landmarks_three_check.json`).
-- Atlas PNGs, the v006 / v007 test samples, the GLB contact sheet and the six landmark previews viewed.
+- `tools/glb_info.py` parsed every source GLB directly; `tools/glb_tree.py` / `glb_prims.py` / `verify_batch.py` checked structure before and after stripping; `tools/landmark_inspect.py` / `landmark_finish.py` / `build_landmarks_manifest.py` check the v1 landmark LOD GLBs (tris, bound centre and min y, 1 material, 3 atlas pages); `landmark_build_v2.py` / `landmark_finish_v2.py` / `build_landmarks_manifest_v2.py` build and check the v2 files (4 pages on Elizabeth Tower incl. the emissive mask).
+- Three.js r180 WebGL2: v1 atlas test (§5.1), v007 texture test (§5.2), ready GLB load check (§6.2), landmark LOD check with dusk/night previews (`ready/landmarks/logs/landmarks_three_check.json`, v2: `landmarks_three_check_v2.json`).
+- Atlas PNGs, the v006 / v007 test samples, the GLB contact sheet, the six v1 landmark previews and the seven v2 previews (viewed, including 2× zoom on Elizabeth Tower LOD2) viewed.
 - Sketchfab hunt: public API only; 34 queries, 428 downloadable CC0/CC BY results kept in the research JSON, 57 candidate details fetched; every Sketchfab download endpoint returned 401 without auth, so no Sketchfab file was downloaded. They wait on Aryan's login.
 - Grab3D is blocked by ruling (no AI-generated content) and stays rejected.
 - Not tested: no ready GLB, runtime texture or landmark LOD chain has been imported into the game pack (no LDN1 importer), no perf-probe run, no placement, and no visual review in the game.

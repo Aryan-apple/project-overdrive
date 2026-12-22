@@ -514,6 +514,57 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
     }}
 }
 
+// Merge a family's base, room, cut and wall geometries into one vertex buffer.
+// All states share the same vertices; visible() switches the active index list
+// (base, restore overlay, room LOD0 or room LOD1) with drawRange, so the rooms
+// add zero meshes, zero materials and zero draw calls to the chunk's four
+// families. The four family draws already in the chunk carry every state.
+function concatIndices(parts){
+  const list=parts.filter(Boolean)
+  let n=0
+  for(const a of list)n+=a.length
+  const out=new Uint32Array(n)
+  let o=0
+  for(const a of list){out.set(a,o);o+=a.length}
+  return out
+}
+function composeInteriorGeo(parts){
+  const list=[]
+  for(const [name,geo] of Object.entries(parts))if(geo)list.push([name,geo])
+  if(!list.length)return null
+  const names=Object.keys(list[0][1].attributes)
+  let vTotal=0,totalTris=0
+  for(const [,g] of list){vTotal+=g.attributes.position.count;totalTris+=g.index.count/3}
+  const arr={}
+  for(const n of names){const a=list[0][1].attributes[n];arr[n]={data:new Float32Array(vTotal*a.itemSize),itemSize:a.itemSize}}
+  const partIdx={}
+  let vOff=0
+  for(const [name,g] of list){
+    for(const n of names){const a=g.attributes[n];arr[n].data.set(a.array,vOff*a.itemSize)}
+    const src=g.index.array,idx=new Uint32Array(src.length)
+    for(let i=0;i<src.length;i++)idx[i]=Number(src[i])+vOff
+    partIdx[name]=idx
+    vOff+=g.attributes.position.count
+  }
+  const states={
+    base:partIdx.base||new Uint32Array(0),
+    restore:concatIndices([partIdx.wall,partIdx.cut,partIdx.base]),
+    room0:concatIndices([partIdx.base,partIdx.room0]),
+    room1:concatIndices([partIdx.base,partIdx.room1]),
+  }
+  let maxLen=1
+  for(const a of Object.values(states))maxLen=Math.max(maxLen,a.length)
+  const geo=new T.BufferGeometry()
+  for(const n of names)geo.setAttribute(n,new T.BufferAttribute(arr[n].data,arr[n].itemSize))
+  const idxArr=new Uint32Array(maxLen)
+  idxArr.set(states.base)
+  const idxAttr=new T.BufferAttribute(idxArr,1)
+  geo.setIndex(idxAttr)
+  geo.setDrawRange(0,states.base.length)
+  geo.computeBoundingBox();geo.computeBoundingSphere()
+  return {geo,idxArr,idxAttr,states,totalTris}
+}
+
 // Swap the grey-box chunk meshes of chunks 15-41 for the v007 kit. Returns a
 // small summary; safe to call once from the CityWorld constructor.
 export function applyKitCity(city){
@@ -548,46 +599,59 @@ export function applyKitCity(city){
     if(!built){summary.openChunks.push(i);continue}
     const box=new T.Box3()
     for(let k=0;k<3;k++)for(const [fam,g] of Object.entries(built.lods[k])){
-      const mesh=new T.Mesh(g,city.mats[fam])
-      mesh.name=`London v007 ${i} LOD${k} ${fam}`
-      mesh.userData.own=true
-      mesh.userData.family=fam
-      mesh.visible=false
-      city.root.add(mesh)
-      rec.groups[k].push(mesh)
       if(k===0&&g.boundingBox)box.union(g.boundingBox)
-      city.triangles+=g.index.count/3
-      city.drawables++
-      summary.draws++
       summary.tris['lod'+k]+=g.index.count/3
     }
     if(!box.isEmpty())rec.box=box
-    // v009b shop interior rooms: room body meshes, the v009 restore overlay
-    // (bay glow panes + flat silhouette trim) and the clipped v007 wall piece.
-    // All use the existing four LDN1 materials; visibility is per chunk in
-    // CityWorld.visible() by the room cull distances.
-    if(built.interior&&built.interior.points.length){
-      const I={cull:{...(a.interiorsCull||{lod0MaxMetres:18,lod1MaxMetres:45,cullMetres:45})},
-        room0:[],room1:[],cut:[[],[]],wall:[[],[]],points:built.interior.points,rooms:built.roomRows}
-      const add=(g,fam,list,name)=>{
-        const mesh=new T.Mesh(g,city.mats[fam])
-        mesh.name=name
+    const hasRooms=!!(built.interior&&built.interior.points.length)
+    // v009b room LOD0/LOD1 + restore overlay are merged into the same four
+    // LDN1 family meshes as the chunk. LOD1 only needs the restore overlay and
+    // the small room1 masonry shell (room LOD0 is only reachable at <= 18 m).
+    const I=hasRooms?{cull:{...(a.interiorsCull||{lod0MaxMetres:18,lod1MaxMetres:45,cullMetres:45})},
+      points:built.interior.points,rooms:built.roomRows,states:[new Map(),new Map()],
+      lastState:['base','base'],
+      setState(lod,state){
+        if(this.lastState[lod]===state)return
+        const map=this.states[lod]
+        if(!map.size)return
+        this.lastState[lod]=state
+        for(const S of map.values()){
+          const idx=S.states[state]||S.states.base
+          S.idxArr.set(idx,0)
+          S.idxAttr.needsUpdate=true
+          S.mesh.geometry.setDrawRange(0,idx.length)
+        }
+      }}:null
+    for(let k=0;k<3;k++){
+      const fams=new Set(Object.keys(built.lods[k]))
+      let interiorForLod=null
+      if(I&&k<2){
+        interiorForLod={
+          wall:built.interior.wall[k]||{},cut:built.interior.cut[k]||{},
+          room0:k===0?(built.interior.room[0]||{}):{},room1:built.interior.room[1]||{},
+        }
+        for(const part of Object.values(interiorForLod))for(const fam of Object.keys(part))fams.add(fam)
+      }
+      for(const fam of fams){
+        const base=built.lods[k][fam]||null
+        const composed=interiorForLod?composeInteriorGeo({wall:interiorForLod.wall[fam],cut:interiorForLod.cut[fam],base,room0:interiorForLod.room0[fam],room1:interiorForLod.room1[fam]}):null
+        const geometry=composed?composed.geo:base
+        if(!geometry)continue
+        const mesh=new T.Mesh(geometry,city.mats[fam])
+        mesh.name=`London v007 ${i} LOD${k} ${fam}`
         mesh.userData.own=true
-        mesh.userData.family='interior_'+fam
+        mesh.userData.family=fam
         mesh.visible=false
         city.root.add(mesh)
-        list.push(mesh)
-        city.triangles+=g.index.count/3
+        rec.groups[k].push(mesh)
+        city.triangles+=composed?composed.totalTris:(base?base.index.count/3:0)
         city.drawables++
-        summary.interiorDraws++
+        summary.draws++
+        if(composed)I.states[k].set(fam,{mesh,idxArr:composed.idxArr,idxAttr:composed.idxAttr,states:composed.states})
       }
-      for(const [fam,g] of Object.entries(built.interior.room[0]))add(g,fam,I.room0,`London v009b ${i} room LOD0 ${fam}`)
-      for(const [fam,g] of Object.entries(built.interior.room[1]))add(g,fam,I.room1,`London v009b ${i} room LOD1 ${fam}`)
-      for(let k=0;k<2;k++){
-        for(const [fam,g] of Object.entries(built.interior.cut[k]))add(g,fam,I.cut[k],`London v009b ${i} cut LOD${k} ${fam}`)
-        for(const [fam,g] of Object.entries(built.interior.wall[k]))add(g,fam,I.wall[k],`London v009b ${i} wall LOD${k} ${fam}`)
-      }
-      rec.interior=I
+    }
+    if(I)rec.interior=I
+    if(hasRooms){
       summary.roomRows+=built.roomRows
       summary.restoreTris+=built.interior.restoreTris
       summary.cutWallTris+=built.interior.cutWallTris

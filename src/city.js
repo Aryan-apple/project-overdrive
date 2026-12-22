@@ -686,14 +686,13 @@ export class CityWorld {
         }
         const cull=rooms.cull
         const skin=pass===0&&near?(d2<=cull.lod0MaxMetres*cull.lod0MaxMetres?0:d2<=cull.cullMetres*cull.cullMetres?1:-1):-1
-        for(const m of rooms.room0)m.visible=skin===0
-        for(const m of rooms.room1)m.visible=skin===1
-        const restore=skin<0&&near&&(pass===0||pass===1)
-        const lod=pass===1?1:mode
-        for(let k=0;k<2;k++){
-          for(const m of rooms.cut[k])m.visible=restore&&k===lod
-          for(const m of rooms.wall[k])m.visible=restore&&k===lod
-        }
+        // The merged family meshes carry base, room LOD0/LOD1 and the restore
+        // overlay; switch the active index list instead of drawing extra meshes.
+        // The mirror uses room LOD1 only through the restore state inside the
+        // existing four family draws (zero extra restore draws per chunk).
+        const state=pass===0&&near?(skin===0?'room0':skin===1?'room1':'restore'):(pass===1&&near?'restore':'base')
+        rooms.setState?.(0,state)
+        rooms.setState?.(1,state)
       }
       // District night lighting: main pass only, LOD0 near / LOD1 ahead.
       for(let k=0;k<2;k++)for(const mesh of rec.night?.[k]||[])mesh.visible=mode===k&&pass===0

@@ -2,7 +2,8 @@
 // PROJECT OVERDRIVE work, assets/london/v007). Reads the 22 v007 GLBs, writes
 // one compact public/london/v007/building-kit.json (flat geometry grouped per
 // piece / LOD / family, material cell ids resolved against the v001 manifest
-// material table) and copies the GLBs and README beside it. No new art.
+// material table plus the v008 facade texture set material table) and copies
+// the GLBs and README beside it. No new art.
 // Usage: node tools/strada/import-london-v007.mjs
 import fs from 'node:fs'
 import path from 'node:path'
@@ -14,6 +15,8 @@ const WEB = path.resolve(GAME, '..')
 const SRC = path.join(WEB, 'assets/london/v007')
 const OUT = path.join(GAME, 'public/london/v007')
 const MANIFEST = path.join(GAME, 'public/london/v001/manifest.json')
+const FACADE_MANIFEST = path.join(WEB, 'assets/london/v008/manifest.json')
+const FACADE = JSON.parse(fs.readFileSync(FACADE_MANIFEST, 'utf8'))
 
 const CT = {5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array}
 const NC = {SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4}
@@ -86,10 +89,14 @@ const SPEC = {
   M_TrimPortland: 0.09, M_TrimCream: 0.09, M_WoodCharcoal: 0.07, M_RoofSlate: 0.09, M_DoorOxblood: 0.16, M_Terracotta: 0.07, M_Iron: 0.35,
   M_Kit_Iron: 0.35, M_Kit_Ironblk: 0.3, M_Kit_Steel: 0.5, M_Kit_Cream: 0.12, M_Kit_Dark: 0.1, M_Kit_WhiteBoard: 0.2,
   M_GlassUnlit: 0.9, M_V3_Glass: 0.9, M_Kit_Glass: 0.9, M_GlassLit: 0.0,
+  M_V008_Tone_BrickDark: 0.07, M_V008_Tone_BrickStock: 0.07, M_V008_Tone_Portland: 0.07, M_V008_Tone_Stucco: 0.07,
+  M_V008_Tone_WarehousePainted: 0.07, M_V008_Tone_GlassGrid: 0.9,
 }
 // The v001 manifest material table is the atlas cell authority (trimCell for
-// trim / glass / glow, cell for masonry) exactly as city.js atlasCell().
-const packMats = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).materials
+// trim / glass / glow, cell for masonry) exactly as city.js atlasCell(). The
+// v008 facade material table is layered on top for the textured v007 faces;
+// its cells alias the existing families until the pages are packed.
+const packMats = {...JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).materials, ...FACADE.materials}
 function atlasCell(r, g, b, family) {
   const mats = Object.values(packMats).filter(m => m.family === family && m.colour &&
     (family === 'masonry' ? Number.isFinite(m.cell) : Number.isFinite(m.trimCell)))
@@ -102,7 +109,10 @@ function atlasCell(r, g, b, family) {
 }
 
 fs.mkdirSync(path.join(OUT, 'exports'), {recursive: true})
-const kit = {version: 1, source: 'assets/london/v007/exports', licence: 'Original PROJECT OVERDRIVE work', bay: BAY, units: 'metres, glTF +Y up, front wall local z=0, ornament +Z, body -Z', materials: {}, assets: {}}
+const kit = {version: 1, source: 'assets/london/v007/exports', licence: 'Original PROJECT OVERDRIVE work', bay: BAY, units: 'metres, glTF +Y up, front wall local z=0, ornament +Z, body -Z',
+  facadeSet: {set: 'v008', pack: FACADE.pack, manifest: 'assets/london/v008/manifest.json',
+    tiles: FACADE.tiles.map(t => ({tile: t.tile, material: t.material, family: t.family, cell: t.cell, tileMetres: t.tileMetres, bytes: t.totalBytes}))},
+  materials: {}, assets: {}}
 const files = fs.readdirSync(path.join(SRC, 'exports')).filter(f => f.endsWith('.glb')).sort()
 const stems = [...new Set(files.map(f => f.replace(/_lod\d+\.glb$/, '.glb').replace(/\.glb$/, '')))]
 if (stems.length !== 11) throw new Error('expected 11 v007 stems, got ' + stems.length)
@@ -130,6 +140,8 @@ for (const stem of stems) {
           const cell = row.cell !== undefined && row.cell !== null && fam === 'masonry' ? row.cell : row.trimCell !== undefined && row.trimCell !== null ? row.trimCell : atlasCell(col255[0], col255[1], col255[2], fam)
           const col = col255.map(v => round(v / 255, 4))
           kit.materials[mat.name] = {family: fam, cell, spec: SPEC[mat.name] ?? row.spec ?? 0.09, col, col255}
+          const fm = FACADE.materials[mat.name]
+          if (fm) kit.materials[mat.name].page = {set: 'v008', tile: fm.tile, tileMetres: fm.tileMetres, maps: fm.pages}
           const pos = glb.accessor(prim.attributes.POSITION)
           const nor = prim.attributes.NORMAL !== undefined ? glb.accessor(prim.attributes.NORMAL) : null
           const idx = prim.indices !== undefined ? glb.accessor(prim.indices) : null
@@ -163,8 +175,8 @@ for (const stem of stems) {
   }
   kit.assets[stem] = piece
 }
-kit.totals = {lod0: total0, lod1: total1, pieces: stems.length, glbBytes: bytes}
+kit.totals = {lod0: total0, lod1: total1, pieces: stems.length, glbBytes: bytes, facadeTiles: FACADE.tiles.length, facadeTextureBytes: FACADE.totals.bytes}
 fs.writeFileSync(path.join(OUT, 'building-kit.json'), JSON.stringify(kit))
 fs.copyFileSync(path.join(SRC, 'README.md'), path.join(OUT, 'README.md'))
 const size = fs.statSync(path.join(OUT, 'building-kit.json')).size
-console.log('V007_RUNTIME', JSON.stringify({pieces: stems.length, glbs: files.length, lod0: total0, lod1: total1, jsonBytes: size, glbBytes: bytes}))
+console.log('V007_RUNTIME', JSON.stringify({pieces: stems.length, glbs: files.length, lod0: total0, lod1: total1, jsonBytes: size, glbBytes: bytes, materials: Object.keys(kit.materials).length, facadeTiles: FACADE.tiles.length, facadeTextureBytes: FACADE.totals.bytes}))

@@ -45,7 +45,11 @@ test('v007 kit manifest: 11 pieces, 22 LODs, tris match the verified build',()=>
   assert.equal(t1,4382)
   assert.equal(kit.materials.M_GlassLit.cell,8)
   assert.equal(kit.materials.M_GlassLit.family,'glow')
-  assert.equal(kit.materials.M_GlassUnlit.cell,7)
+  // unlit glass now uses the v008 glass curtain wall page (cell 7 alias)
+  assert.equal(kit.materials.M_V008_Tone_GlassGrid.cell,7)
+  assert.equal(kit.materials.M_V008_Tone_GlassGrid.family,'glass')
+  assert.equal(kit.materials.M_V008_Tone_GlassGrid.page.set,'v008')
+  assert.equal(kit.materials.M_GlassUnlit,undefined)
 })
 
 test('v007 placement: chunks 15-41 only, widths fit, gaps and chunk bounds respected',()=>{

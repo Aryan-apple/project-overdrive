@@ -255,6 +255,16 @@ const MATERIALS={
   M_V3_Clock:{family:'trim',colour:[222,214,192],spec:0.2,tex:'clock_face'},
   M_V3_SkyAtlas:{family:'masonry',tone:6,colour:[48,54,64],spec:0.12,tex:'skyline_atlas',sky:true},
   M_V3_SkyTop:{family:'masonry',tone:6,colour:[32,34,40],spec:0.08,sky:true},
+  // v008 facade texture set for the v007 building kit (assets/london/v008, own
+  // set: 1,024 px seamless basecolor + normal + roughness; 2.0 m world tile,
+  // glass_grid 2.9 m = 2 x 2 panels). Appended last so existing trim atlas cell
+  // ids do not move; pages are not packed into the masonry/trim atlases yet.
+  M_V008_Tone_BrickDark:{family:'masonry',tone:0,colour:[88,62,54],spec:0.07,cell:0,facade:'v008/brick_dark'},
+  M_V008_Tone_BrickStock:{family:'masonry',tone:1,colour:[132,102,76],spec:0.07,cell:1,facade:'v008/brick_stock'},
+  M_V008_Tone_Portland:{family:'masonry',tone:4,colour:[198,190,170],spec:0.07,cell:4,facade:'v008/portland'},
+  M_V008_Tone_Stucco:{family:'masonry',tone:2,colour:[204,196,180],spec:0.07,cell:2,facade:'v008/stucco'},
+  M_V008_Tone_WarehousePainted:{family:'masonry',tone:6,colour:[152,148,136],spec:0.07,cell:6,facade:'v008/warehouse_painted'},
+  M_V008_Tone_GlassGrid:{family:'glass',colour:[34,42,52],spec:0.9,facade:'v008/glass_grid'},
 }
 const EMISSIVE_LABELS={
   windowWarm:'Window lit pane (terrace M_GlassLit)',

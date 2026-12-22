@@ -2541,9 +2541,9 @@
     "draws0": 4,
     "fams0": [
      "glow",
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "16": {
@@ -2619,9 +2619,9 @@
     "draws0": 4,
     "fams0": [
      "glow",
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "22": {
@@ -2632,9 +2632,9 @@
     "draws0": 4,
     "fams0": [
      "glow",
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "23": {
@@ -2645,9 +2645,9 @@
     "draws0": 4,
     "fams0": [
      "glow",
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "24": {
@@ -2658,9 +2658,9 @@
     "draws0": 4,
     "fams0": [
      "glow",
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "25": {
@@ -2671,9 +2671,9 @@
     "draws0": 4,
     "fams0": [
      "glow",
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "26": {
@@ -2691,9 +2691,9 @@
     "lod2": 1988,
     "draws0": 3,
     "fams0": [
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "28": {
@@ -2703,9 +2703,9 @@
     "lod2": 1872,
     "draws0": 3,
     "fams0": [
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "29": {
@@ -2715,9 +2715,9 @@
     "lod2": 1822,
     "draws0": 3,
     "fams0": [
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "30": {
@@ -2727,9 +2727,9 @@
     "lod2": 1756,
     "draws0": 3,
     "fams0": [
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "31": {
@@ -2739,9 +2739,9 @@
     "lod2": 1346,
     "draws0": 3,
     "fams0": [
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "32": {
@@ -2751,9 +2751,9 @@
     "lod2": 1154,
     "draws0": 3,
     "fams0": [
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "33": {
@@ -2764,9 +2764,9 @@
     "draws0": 4,
     "fams0": [
      "glow",
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "34": {
@@ -2777,9 +2777,9 @@
     "draws0": 4,
     "fams0": [
      "glow",
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "35": {
@@ -2790,9 +2790,9 @@
     "draws0": 4,
     "fams0": [
      "glow",
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "36": {
@@ -2802,9 +2802,9 @@
     "lod2": 3124,
     "draws0": 4,
     "fams0": [
-     "glass",
      "trim",
      "masonry",
+     "glass",
      "glow"
     ]
    },
@@ -2829,9 +2829,9 @@
     "draws0": 4,
     "fams0": [
      "glow",
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "39": {
@@ -2855,9 +2855,9 @@
     "draws0": 4,
     "fams0": [
      "glow",
-     "glass",
      "trim",
-     "masonry"
+     "masonry",
+     "glass"
     ]
    },
    "41": {

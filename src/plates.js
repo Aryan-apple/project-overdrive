@@ -2,15 +2,15 @@
 // full-screen textures. The game starts the instant WebGL is ready.
 import {asset} from './asset.js'
 export const plates=[
-  [2,'Starting grid','Lago di Sera',.47],
-  [8,'Verona Falco R','Passo delle Aquile',.73],
-  [5,'Verona Corsa 6S','Passo delle Aquile',.50],
-  [1,'Verona Falco R','Passo delle Aquile',.42],
-  [3,'Verona Corsa 6S','Passo delle Aquile',.56],
-  [6,'Verona Strale 82','Passo delle Aquile',.50],
-  [7,'Verona Falco R','Passo delle Aquile',.54],
-  [4,'Verona Corsa 6S','Passo delle Aquile',.57],
-  [9,'Verona Falco R','Passo delle Aquile',.51]
+  [2,'Island fortress','Lago di Sera',.47],
+  [8,'Pines over the lake','Passo delle Aquile',.73],
+  [5,'Wet lakeside road','Passo delle Aquile',.50],
+  [1,'Island lighthouse','Passo delle Aquile',.42],
+  [3,'Steel truss bridge','Passo delle Aquile',.56],
+  [6,'Forest bend','Passo delle Aquile',.50],
+  [7,'Lake overlook','Passo delle Aquile',.54],
+  [4,'Bridge at dusk','Passo delle Aquile',.57],
+  [9,'Trees above the water','Passo delle Aquile',.51]
 ]
 const key='strada-passo-sera-plates'
 export function showPlates(loader){

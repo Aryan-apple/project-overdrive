@@ -55,7 +55,7 @@ export class LightRig {
     // supplies the wetness and overcast; only the sun direction and base
     // colours differ from the valley styles. No shader change.
     const london=this.style==='london'
-    const a=london?.92:this.style==='sunset'?1:this.style==='journey'?smooth(12500,23500,d):0
+    const a=london?.96:this.style==='sunset'?1:this.style==='journey'?smooth(12500,23500,d):0
     const az=-.536
     const h=mix(.206,.062,a)
     u.canopySample.value.set(0,0)
@@ -78,15 +78,14 @@ export class LightRig {
       m.set(mix(m.x,.566-a*.107,cover),mix(m.y,.625-a*.159,cover),mix(m.z,.675-a*.171,cover))
     }
     if(london){
-      // Grey-box readability under the rain deck: brighter cool ambient on the
-      // street walls and a soft warm key, while rain, wetness and the storm
-      // sky stay exactly as climate(2) and the rainCloud branch set them.
-      u.keyLight.value.set(.36,.33,.29)
-      u.bounce.value.set(.62,.64,.68)
-      u.mist.value.set(.45,.48,.54)
-      // Thinner rain haze than the mountain storm: landmarks stay readable
-      // at 400 m. Rain density (u.rain) is unchanged.
-      u.rainCloud.value=.58
+      // London is a rainy night: the sky and walls stay dark while the local
+      // lamp pools, shop glass and car lamps carry the readable highlights.
+      u.keyLight.value.set(.30,.34,.43)
+      u.bounce.value.set(.28,.31,.38)
+      u.mist.value.set(.052,.068,.105)
+      // Rain density and wetness remain full. A thinner optical haze keeps
+      // distant lamps and the wet-street reflections readable.
+      u.rainCloud.value=.42
     }
     u.under.value=tunnelShade(d)
     u.odometer.value=d
@@ -216,6 +215,10 @@ vec3 air(vec3 d,float u){
   color=mix(color,storm,rainCloud);
   vec3 excess=max(color-.764,vec3(0.));
   color=min(color,vec3(.764))+.21*excess/(.208+.895*excess);
+#ifdef LONDON_NIGHT
+  float horizon=exp(-max(0.,d.y)*4.6);
+  color=mix(vec3(.006,.011,.027),vec3(.024,.037,.066),horizon);
+#endif
   float disc=smoothstep(.999932,.999961,s);
   float corona=.22*pow(s,467.)+.243*pow(s,1968.);
   color+=mix(vec3(1.,.942,.844),vec3(1.,.807,.461),dusk)*

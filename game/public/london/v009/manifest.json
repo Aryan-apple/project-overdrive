@@ -1,0 +1,1110 @@
+{
+ "version": "v009",
+ "materials": {
+  "M_DoorOxblood": {
+   "family": "trim",
+   "cell": 4,
+   "spec": 0.16,
+   "col": [
+    0.3686,
+    0.102,
+    0.1255
+   ],
+   "col255": [
+    94,
+    26,
+    32
+   ],
+   "runtimeMat": "M_DoorOxblood",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.5
+  },
+  "M_GlassLit": {
+   "family": "glow",
+   "cell": 8,
+   "spec": 0,
+   "col": [
+    1,
+    0.8392,
+    0.6667
+   ],
+   "col255": [
+    255,
+    214,
+    170
+   ],
+   "runtimeMat": "M_GlassLit",
+   "tileCell": -1,
+   "glow": {
+    "hash": "london-surface storey<1.05 ? .58 : .37",
+    "bayMetres": 1.45
+   },
+   "roughness": 0.25
+  },
+  "M_Iron": {
+   "family": "trim",
+   "cell": 6,
+   "spec": 0.35,
+   "col": [
+    0.1882,
+    0.1961,
+    0.2118
+   ],
+   "col255": [
+    48,
+    50,
+    54
+   ],
+   "runtimeMat": "M_Iron",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.45
+  },
+  "M_Kit_Cream": {
+   "family": "trim",
+   "cell": 15,
+   "spec": 0.12,
+   "col": [
+    0.8392,
+    0.8,
+    0.6902
+   ],
+   "col255": [
+    214,
+    204,
+    176
+   ],
+   "runtimeMat": "M_Kit_Cream",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.5
+  },
+  "M_Kit_Dark": {
+   "family": "trim",
+   "cell": 18,
+   "spec": 0.1,
+   "col": [
+    0.0706,
+    0.0706,
+    0.0784
+   ],
+   "col255": [
+    18,
+    18,
+    20
+   ],
+   "runtimeMat": "M_Kit_Dark",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.55
+  },
+  "M_Kit_Iron": {
+   "family": "trim",
+   "cell": 11,
+   "spec": 0.35,
+   "col": [
+    0.1882,
+    0.1961,
+    0.2118
+   ],
+   "col255": [
+    48,
+    50,
+    54
+   ],
+   "runtimeMat": "M_Kit_Iron",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.45
+  },
+  "M_Kit_Ironblk": {
+   "family": "trim",
+   "cell": 12,
+   "spec": 0.3,
+   "col": [
+    0.102,
+    0.102,
+    0.1098
+   ],
+   "col255": [
+    26,
+    26,
+    28
+   ],
+   "runtimeMat": "M_Kit_Ironblk",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.45
+  },
+  "M_Kit_PaintWhite": {
+   "family": "trim",
+   "cell": 22,
+   "spec": 0.55,
+   "col": [
+    0.9216,
+    0.9098,
+    0.8784
+   ],
+   "col255": [
+    235,
+    232,
+    224
+   ],
+   "runtimeMat": "M_Kit_PaintWhite",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.45
+  },
+  "M_Kit_PaintYellow": {
+   "family": "trim",
+   "cell": 23,
+   "spec": 0.5,
+   "col": [
+    0.8392,
+    0.6588,
+    0.1647
+   ],
+   "col255": [
+    214,
+    168,
+    42
+   ],
+   "runtimeMat": "M_Kit_PaintYellow",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.5
+  },
+  "M_Kit_RedDark": {
+   "family": "trim",
+   "cell": 17,
+   "spec": 0.2,
+   "col": [
+    0.4784,
+    0.0941,
+    0.1098
+   ],
+   "col255": [
+    122,
+    24,
+    28
+   ],
+   "runtimeMat": "M_Kit_RedDark",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.5
+  },
+  "M_Kit_SigGreenOff": {
+   "family": "trim",
+   "cell": 25,
+   "spec": 0.6,
+   "col": [
+    0.0706,
+    0.2431,
+    0.1569
+   ],
+   "col255": [
+    18,
+    62,
+    40
+   ],
+   "runtimeMat": "M_Kit_SigGreenOff",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.5
+  },
+  "M_Kit_Steel": {
+   "family": "trim",
+   "cell": 13,
+   "spec": 0.5,
+   "col": [
+    0.4706,
+    0.4863,
+    0.502
+   ],
+   "col255": [
+    120,
+    124,
+    128
+   ],
+   "runtimeMat": "M_Kit_Steel",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.35
+  },
+  "M_Kit_WhiteBoard": {
+   "family": "trim",
+   "cell": 19,
+   "spec": 0.2,
+   "col": [
+    0.9098,
+    0.9098,
+    0.8784
+   ],
+   "col255": [
+    232,
+    232,
+    224
+   ],
+   "runtimeMat": "M_Kit_WhiteBoard",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.55
+  },
+  "M_RoofSlate": {
+   "family": "trim",
+   "cell": 3,
+   "spec": 0.09,
+   "col": [
+    0.2431,
+    0.2431,
+    0.251
+   ],
+   "col255": [
+    62,
+    62,
+    64
+   ],
+   "runtimeMat": "M_RoofSlate",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.6
+  },
+  "M_Terracotta": {
+   "family": "trim",
+   "cell": 5,
+   "spec": 0.07,
+   "col": [
+    0.5882,
+    0.3294,
+    0.2431
+   ],
+   "col255": [
+    150,
+    84,
+    62
+   ],
+   "runtimeMat": "M_Terracotta",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.65
+  },
+  "M_TrimCream": {
+   "family": "trim",
+   "cell": 1,
+   "spec": 0.09,
+   "col": [
+    0.8392,
+    0.8,
+    0.6902
+   ],
+   "col255": [
+    214,
+    204,
+    176
+   ],
+   "runtimeMat": "M_TrimCream",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.45
+  },
+  "M_TrimPortland": {
+   "family": "trim",
+   "cell": 0,
+   "spec": 0.09,
+   "col": [
+    0.5882,
+    0.5647,
+    0.5176
+   ],
+   "col255": [
+    150,
+    144,
+    132
+   ],
+   "runtimeMat": "M_TrimPortland",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.5
+  },
+  "M_V008_Tone_BrickDark": {
+   "family": "masonry",
+   "cell": 0,
+   "spec": 0.07,
+   "col": [
+    0.3451,
+    0.2431,
+    0.2118
+   ],
+   "col255": [
+    88,
+    62,
+    54
+   ],
+   "runtimeMat": "M_V008_Tone_BrickDark",
+   "tileCell": 0,
+   "v008": true,
+   "page": {
+    "set": "v008",
+    "tile": "brick_dark",
+    "tileMetres": 2
+   },
+   "roughness": 0.86
+  },
+  "M_V008_Tone_BrickStock": {
+   "family": "masonry",
+   "cell": 1,
+   "spec": 0.07,
+   "col": [
+    0.5176,
+    0.4,
+    0.298
+   ],
+   "col255": [
+    132,
+    102,
+    76
+   ],
+   "runtimeMat": "M_V008_Tone_BrickStock",
+   "tileCell": 1,
+   "v008": true,
+   "page": {
+    "set": "v008",
+    "tile": "brick_stock",
+    "tileMetres": 2
+   },
+   "roughness": 0.86
+  },
+  "M_V008_Tone_GlassGrid": {
+   "family": "glass",
+   "cell": 4,
+   "spec": 0.07,
+   "col": [
+    0.1333,
+    0.1647,
+    0.2039
+   ],
+   "col255": [
+    34,
+    42,
+    52
+   ],
+   "runtimeMat": "M_V008_Tone_GlassGrid",
+   "tileCell": 4,
+   "v008": true,
+   "page": {
+    "set": "v008",
+    "tile": "glass_grid",
+    "tileMetres": 2.9
+   },
+   "roughness": 0.35
+  },
+  "M_V008_Tone_Portland": {
+   "family": "masonry",
+   "cell": 2,
+   "spec": 0.07,
+   "col": [
+    0.7765,
+    0.7451,
+    0.6667
+   ],
+   "col255": [
+    198,
+    190,
+    170
+   ],
+   "runtimeMat": "M_V008_Tone_Portland",
+   "tileCell": 2,
+   "v008": true,
+   "page": {
+    "set": "v008",
+    "tile": "portland",
+    "tileMetres": 2
+   },
+   "roughness": 0.85
+  },
+  "M_V008_Tone_Stucco": {
+   "family": "masonry",
+   "cell": 3,
+   "spec": 0.07,
+   "col": [
+    0.8,
+    0.7686,
+    0.7059
+   ],
+   "col255": [
+    204,
+    196,
+    180
+   ],
+   "runtimeMat": "M_V008_Tone_Stucco",
+   "tileCell": 3,
+   "v008": true,
+   "page": {
+    "set": "v008",
+    "tile": "stucco",
+    "tileMetres": 2
+   },
+   "roughness": 0.84
+  },
+  "M_V008_Tone_WarehousePainted": {
+   "family": "masonry",
+   "cell": 5,
+   "spec": 0.07,
+   "col": [
+    0.5961,
+    0.5804,
+    0.5333
+   ],
+   "col255": [
+    152,
+    148,
+    136
+   ],
+   "runtimeMat": "M_V008_Tone_WarehousePainted",
+   "tileCell": 5,
+   "v008": true,
+   "page": {
+    "set": "v008",
+    "tile": "warehouse_painted",
+    "tileMetres": 2
+   },
+   "roughness": 0.72
+  },
+  "M_V009_AwningBurgundy": {
+   "family": "trim",
+   "cell": 17,
+   "spec": 0.2,
+   "col": [
+    0.4784,
+    0.0941,
+    0.1098
+   ],
+   "col255": [
+    122,
+    24,
+    28
+   ],
+   "runtimeMat": "M_Kit_RedDark",
+   "tileCell": -1,
+   "newV009": true,
+   "roughness": 0.8
+  },
+  "M_V009_AwningGreen": {
+   "family": "trim",
+   "cell": 25,
+   "spec": 0.6,
+   "col": [
+    0.0706,
+    0.2431,
+    0.1569
+   ],
+   "col255": [
+    18,
+    62,
+    40
+   ],
+   "runtimeMat": "M_Kit_SigGreenOff",
+   "tileCell": -1,
+   "newV009": true,
+   "roughness": 0.8
+  },
+  "M_V009_AwningOchre": {
+   "family": "trim",
+   "cell": 23,
+   "spec": 0.5,
+   "col": [
+    0.8392,
+    0.6588,
+    0.1647
+   ],
+   "col255": [
+    214,
+    168,
+    42
+   ],
+   "runtimeMat": "M_Kit_PaintYellow",
+   "tileCell": -1,
+   "newV009": true,
+   "roughness": 0.8
+  },
+  "M_V009_FasciaGreen": {
+   "family": "trim",
+   "cell": 25,
+   "spec": 0.6,
+   "col": [
+    0.0706,
+    0.2431,
+    0.1569
+   ],
+   "col255": [
+    18,
+    62,
+    40
+   ],
+   "runtimeMat": "M_Kit_SigGreenOff",
+   "tileCell": -1,
+   "newV009": true,
+   "roughness": 0.55
+  },
+  "M_V009_FasciaNavy": {
+   "family": "trim",
+   "cell": 3,
+   "spec": 0.09,
+   "col": [
+    0.2431,
+    0.2431,
+    0.251
+   ],
+   "col255": [
+    62,
+    62,
+    64
+   ],
+   "runtimeMat": "M_RoofSlate",
+   "tileCell": -1,
+   "newV009": true,
+   "roughness": 0.55
+  },
+  "M_V009_FasciaOxblood": {
+   "family": "trim",
+   "cell": 4,
+   "spec": 0.16,
+   "col": [
+    0.3686,
+    0.102,
+    0.1255
+   ],
+   "col255": [
+    94,
+    26,
+    32
+   ],
+   "runtimeMat": "M_DoorOxblood",
+   "tileCell": -1,
+   "newV009": true,
+   "roughness": 0.55
+  },
+  "M_V009_ShutterSteel": {
+   "family": "trim",
+   "cell": 13,
+   "spec": 0.5,
+   "col": [
+    0.4706,
+    0.4863,
+    0.502
+   ],
+   "col255": [
+    120,
+    124,
+    128
+   ],
+   "runtimeMat": "M_Kit_Steel",
+   "tileCell": -1,
+   "newV009": true,
+   "roughness": 0.55
+  },
+  "M_V3_Gold": {
+   "family": "trim",
+   "cell": 35,
+   "spec": 0.5,
+   "col": [
+    0.6902,
+    0.5725,
+    0.3451
+   ],
+   "col255": [
+    176,
+    146,
+    88
+   ],
+   "runtimeMat": "M_V3_Gold",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.35
+  },
+  "M_WoodCharcoal": {
+   "family": "trim",
+   "cell": 2,
+   "spec": 0.07,
+   "col": [
+    0.2039,
+    0.1804,
+    0.1647
+   ],
+   "col255": [
+    52,
+    46,
+    42
+   ],
+   "runtimeMat": "M_WoodCharcoal",
+   "tileCell": -1,
+   "newV009": false,
+   "roughness": 0.6
+  }
+ },
+ "variants": {
+  "shop_wide_awning_shelf_v009": {
+   "kind": "shop",
+   "width": 3.6,
+   "tag": "W",
+   "height": 3.2,
+   "depth": 1,
+   "triangles": {
+    "lod0": 862,
+    "lod1": 112,
+    "lod1Ratio": 0.13
+   },
+   "litPanels": 4,
+   "litTones": [
+    {
+     "slot": 0,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 1,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 2,
+     "storey": 0,
+     "tone": 6
+    },
+    {
+     "slot": 3,
+     "storey": 0,
+     "tone": 5
+    }
+   ]
+  },
+  "shop_wide_counter_cafe_v009": {
+   "kind": "shop",
+   "width": 3.6,
+   "tag": "W",
+   "height": 3.2,
+   "depth": 0.6,
+   "triangles": {
+    "lod0": 944,
+    "lod1": 88,
+    "lod1Ratio": 0.093
+   },
+   "litPanels": 4,
+   "litTones": [
+    {
+     "slot": 0,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 1,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 2,
+     "storey": 0,
+     "tone": 6
+    },
+    {
+     "slot": 3,
+     "storey": 0,
+     "tone": 5
+    }
+   ]
+  },
+  "shop_wide_bookshop_dark_awning_v009": {
+   "kind": "shop",
+   "width": 3.6,
+   "tag": "W",
+   "height": 3.2,
+   "depth": 1,
+   "triangles": {
+    "lod0": 1138,
+    "lod1": 112,
+    "lod1Ratio": 0.098
+   },
+   "litPanels": 4,
+   "litTones": [
+    {
+     "slot": 0,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 1,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 2,
+     "storey": 0,
+     "tone": 6
+    },
+    {
+     "slot": 3,
+     "storey": 0,
+     "tone": 5
+    }
+   ]
+  },
+  "shop_wide_double_window_v009": {
+   "kind": "shop",
+   "width": 3.6,
+   "tag": "W",
+   "height": 3.2,
+   "depth": 0.6,
+   "triangles": {
+    "lod0": 1076,
+    "lod1": 88,
+    "lod1Ratio": 0.082
+   },
+   "litPanels": 4,
+   "litTones": [
+    {
+     "slot": 0,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 1,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 2,
+     "storey": 0,
+     "tone": 6
+    },
+    {
+     "slot": 3,
+     "storey": 0,
+     "tone": 5
+    }
+   ]
+  },
+  "shop_narrow_lit_door_v009": {
+   "kind": "shop",
+   "width": 2.4,
+   "tag": "N",
+   "height": 3.2,
+   "depth": 0.6,
+   "triangles": {
+    "lod0": 678,
+    "lod1": 86,
+    "lod1Ratio": 0.127
+   },
+   "litPanels": 3,
+   "litTones": [
+    {
+     "slot": 0,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 1,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 2,
+     "storey": 0,
+     "tone": 6
+    }
+   ]
+  },
+  "shop_narrow_awning_florist_v009": {
+   "kind": "shop",
+   "width": 2.4,
+   "tag": "N",
+   "height": 3.2,
+   "depth": 1,
+   "triangles": {
+    "lod0": 740,
+    "lod1": 110,
+    "lod1Ratio": 0.149
+   },
+   "litPanels": 3,
+   "litTones": [
+    {
+     "slot": 0,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 1,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 2,
+     "storey": 0,
+     "tone": 6
+    }
+   ]
+  },
+  "shop_narrow_bakery_awning_v009": {
+   "kind": "shop",
+   "width": 2.4,
+   "tag": "N",
+   "height": 3.2,
+   "depth": 1,
+   "triangles": {
+    "lod0": 764,
+    "lod1": 110,
+    "lod1Ratio": 0.144
+   },
+   "litPanels": 3,
+   "litTones": [
+    {
+     "slot": 0,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 1,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 2,
+     "storey": 0,
+     "tone": 6
+    }
+   ]
+  },
+  "entrance_porch_stone_v009": {
+   "kind": "entrance",
+   "width": 2.4,
+   "tag": "E",
+   "height": 3.3,
+   "depth": 0.9,
+   "triangles": {
+    "lod0": 451,
+    "lod1": 76,
+    "lod1Ratio": 0.169
+   },
+   "litPanels": 2,
+   "litTones": [
+    {
+     "slot": 0,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 1,
+     "storey": 0,
+     "tone": 3
+    }
+   ]
+  },
+  "entrance_terrace_camden_v009": {
+   "kind": "entrance",
+   "width": 2.4,
+   "tag": "E",
+   "height": 3.1,
+   "depth": 0.9,
+   "triangles": {
+    "lod0": 412,
+    "lod1": 64,
+    "lod1Ratio": 0.155
+   },
+   "litPanels": 2,
+   "litTones": [
+    {
+     "slot": 0,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 1,
+     "storey": 0,
+     "tone": 3
+    }
+   ]
+  },
+  "entrance_plain_backstreet_v009": {
+   "kind": "entrance",
+   "width": 2.4,
+   "tag": "E",
+   "height": 3.1,
+   "depth": 0.5,
+   "triangles": {
+    "lod0": 328,
+    "lod1": 52,
+    "lod1Ratio": 0.159
+   },
+   "litPanels": 2,
+   "litTones": [
+    {
+     "slot": 0,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 1,
+     "storey": 0,
+     "tone": 3
+    }
+   ]
+  },
+  "warehouse_roller_shutter_v009": {
+   "kind": "warehouse",
+   "width": 3.6,
+   "tag": "H",
+   "height": 4.9,
+   "depth": 0.9,
+   "triangles": {
+    "lod0": 464,
+    "lod1": 76,
+    "lod1Ratio": 0.164
+   },
+   "litPanels": 4,
+   "litTones": [
+    {
+     "slot": 0,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 0,
+     "storey": 1,
+     "tone": 4
+    },
+    {
+     "slot": 1,
+     "storey": 1,
+     "tone": 6
+    },
+    {
+     "slot": 2,
+     "storey": 1,
+     "tone": 5
+    }
+   ]
+  },
+  "warehouse_goods_door_v009": {
+   "kind": "warehouse",
+   "width": 3.6,
+   "tag": "H",
+   "height": 4.9,
+   "depth": 0.9,
+   "triangles": {
+    "lod0": 500,
+    "lod1": 76,
+    "lod1Ratio": 0.152
+   },
+   "litPanels": 4,
+   "litTones": [
+    {
+     "slot": 0,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 0,
+     "storey": 1,
+     "tone": 4
+    },
+    {
+     "slot": 1,
+     "storey": 1,
+     "tone": 6
+    },
+    {
+     "slot": 2,
+     "storey": 1,
+     "tone": 5
+    }
+   ]
+  },
+  "warehouse_loading_bay_v009": {
+   "kind": "warehouse",
+   "width": 3.6,
+   "tag": "H",
+   "height": 4.9,
+   "depth": 1,
+   "triangles": {
+    "lod0": 590,
+    "lod1": 92,
+    "lod1Ratio": 0.156
+   },
+   "litPanels": 7,
+   "litTones": [
+    {
+     "slot": 0,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 1,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 2,
+     "storey": 0,
+     "tone": 6
+    },
+    {
+     "slot": 3,
+     "storey": 0,
+     "tone": 5
+    },
+    {
+     "slot": 0,
+     "storey": 1,
+     "tone": 4
+    },
+    {
+     "slot": 1,
+     "storey": 1,
+     "tone": 6
+    },
+    {
+     "slot": 2,
+     "storey": 1,
+     "tone": 5
+    }
+   ]
+  },
+  "warehouse_pier_band_v009": {
+   "kind": "warehouse",
+   "width": 2.4,
+   "tag": "P",
+   "height": 4.3,
+   "depth": 0.6,
+   "triangles": {
+    "lod0": 448,
+    "lod1": 64,
+    "lod1Ratio": 0.143
+   },
+   "litPanels": 2,
+   "litTones": [
+    {
+     "slot": 0,
+     "storey": 0,
+     "tone": 3
+    },
+    {
+     "slot": 0,
+     "storey": 1,
+     "tone": 4
+    }
+   ]
+  }
+ },
+ "totals": {
+  "variants": 14,
+  "glbs": 28,
+  "triangles_lod0": 9395,
+  "triangles_lod1": 1206,
+  "lod1_ratio_total": 0.1284,
+  "glb_bytes": 965668,
+  "lit_panels_lod0": 48,
+  "lit_panels_lod1": 27,
+  "lit_panels_all_lods": 75,
+  "materials": 32
+ }
+}

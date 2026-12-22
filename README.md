@@ -14,7 +14,7 @@ game. The browser build is a playable prototype, not the finished campaign.
 
 ![Passo Sera at sunset, the start of the free drive](game/public/plates/1.webp)
 
-**Status:** version `v0.1.3`, an open prototype. Last updated: 2026-12-22. See
+**Status:** version `v0.2.0`, an open prototype. Last updated: 2026-12-22. See
 [CHANGELOG.md](CHANGELOG.md).
 
 **Play in your browser:** [https://project-overdrivebeta.vercel.app/](https://project-overdrivebeta.vercel.app/).
@@ -117,16 +117,19 @@ Every mission is described in [MISSION_DESIGN.md](MISSION_DESIGN.md).
 - **Project Overdrive main menu:** a `Passo Sera` / `London` switch, keyboard
   and mouse support, and a link to the original STRADA game.
 - **London loop (in progress):** open `?map=london` or pick `London` in the
-  menu. The loop is about 2.1 miles. The start of the loop uses the first real
-  London assets: terraces, the Half Light bar front, street lamps and furniture,
-  road paint, the Elizabeth Tower, the Parliament frontage and the skyline. The
-  rest of the loop uses grey-box blocks.
+  menu. The loop is about 2.1 miles (3.3 km). It uses the London pack v001
+  (Half Light bar front, terraces, street furniture, road paint, Parliament
+  frontage and skyline), the building kit v007 with the v008 facade pages, the
+  v004 street props, the v005 shopfront glow, the v006 landmark LOD chains
+  (Elizabeth Tower and Tower Bridge), the v009 street-level detail kit and the
+  v009b shop interior rooms.
 - **Campaign framework:** mission records for the whole campaign, a dialogue
   and cutscene framework, and a stand-in prologue mission (PR-01) that wraps
   the Passo Sera time trial.
-- **London look:** in progress. Textured facades and lamp pools are in this
-  snapshot. Shopfront glow, street life and further London work are not all in
-  this snapshot.
+- **London look:** in progress. Textured facades, facade pages, shopfront glow,
+  landmark LOD chains, street detail and shop interiors are in this snapshot.
+  Street-life props and further London polish are still in the private working
+  tree.
 
 Not built yet: Paris and Italy maps, most missions, real character models and
 animation, police pursuit, and the full London loop.
@@ -141,8 +144,8 @@ The items below match what is in this repository today.
 - [x] Campaign framework and the stand-in prologue mission (PR-01)
 - [x] First real London assets at the start of the loop: terraces, the Half Light bar front, street furniture, road paint, the Elizabeth Tower, the Parliament frontage and the skyline
 - [x] Licence gate for the public tree: [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md)
-- [x] London building kit v007 and the v008 facade texture pages, built and checked in the private working tree
-- [ ] Import the v007 buildings into the game and check their performance
+- [x] London building kit v007 and the v008 facade texture pages, built, checked and imported into the game
+- [x] London kits v004 to v009b and the v006 landmark LOD chains imported into the game
 - [ ] The full London loop and the rest of the London look
 - [ ] The Paris map
 - [ ] The Italy map
@@ -171,16 +174,19 @@ lets the team work faster on the look and on the story.
 ## Art, assets and Blender
 
 The art is built in Blender 5.3.1 and exported as GLB for the browser. These
-asset kits exist in the private working tree:
+asset kits exist in the project:
 
 | Kit | Note |
 | --- | --- |
-| London building kit v007 | 11 building variants for the rest of the London loop (stucco bays, mansion blocks, City offices, the Canary Wharf tower base and Docklands sheds), each as LOD0 and LOD1. Built and checked. Not placed in the game yet. |
-| v008 facade texture pages | 18 seamless pages (6 tiles x basecolour, normal and roughness, 1,024 px) for the v007 building facades. |
-| Landmark set | The Elizabeth Tower, the Parliament frontage and the skyline from slice v003 are in the public build. The wider set from the Unreal era (Tower Bridge, Admiralty Arch, Nelson's Column, Buckingham Palace and gantries) is frozen and still needs a GLB export. Tower Bridge and a London Eye silhouette for the loop are not built yet. |
+| London building kit v007 | 11 building variants for the rest of the London loop (stucco bays, mansion blocks, City offices, the Canary Wharf tower base and Docklands sheds), each as LOD0 and LOD1. Built, checked and imported into the game. |
+| v008 facade texture pages | 18 seamless pages (6 tiles x basecolour, normal and roughness, 1,024 px) for the v007 building facades. Packed into three runtime pages in the game. |
+| Landmark set | The Elizabeth Tower, the Parliament frontage and the skyline from slice v003 are in the public build. The v006 landmark LOD chains (Elizabeth Tower and Tower Bridge, LOD0 to LOD2) are in the game; they derive from 3DMR CC0 models and ambientCG CC0 textures. The wider set from the Unreal era (Admiralty Arch, Nelson's Column, Buckingham Palace and gantries) is frozen and still needs a GLB export. A London Eye silhouette for the loop is not built yet. |
 | Character set | The Elias test model (65,194 triangles, 52 bones, 52 face shapes) is built with MPFB2 and CC0 MakeHuman assets. It needs a budget pass before it can be used in crowds. Bella and Nathan are planned, not built. The character model files are not in the public tree because their source licence does not allow sharing. |
-| Props kit v004 | 12 street prop variants: two plane trees, railing, fence, bench, blank sign and awning, chimney, sill, cornice and three parked cars. Built and checked. Not placed in the game yet. |
-| Shop glow kit v005 | 13 shop pieces: lit interior cards, invented-name sign fascias, awnings, doors and pavement spill, with three texture atlases. In progress in the working tree. |
+| Props kit v004 | 12 street prop variants: two plane trees, railing, fence, bench, blank sign and awning, chimney, sill, cornice and three parked cars. Built, checked and placed in the game. |
+| Shop glow kit v005 | 13 shop pieces: lit interior cards, invented-name sign fascias, awnings, doors and pavement spill, with three texture atlases. In the game. |
+| Street-level detail kit v009 | 14 variants of narrow and wide shopfronts, entrances and warehouse doors, each as LOD0 and LOD1 (9,395 / 1,206 triangles). In the game. |
+| Shop interior rooms v009b | 7 shallow interior rooms for the v009 shopfronts, each as LOD0 and LOD1 (1,456 / 70 triangles), 152 rooms placed. In the game. |
+| Street-life kit v011 | Phone booths, post boxes, cafe sets, planters, bollards and bus stops. In progress in the private working tree; not in this snapshot. |
 
 The public tree is a subset of the working tree. Some bought or licensed assets
 cannot be shared. [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) lists what
@@ -224,7 +230,7 @@ Notes:
 - `game/tools/` is not included, so npm scripts that call it (such as
   `npm run portable`) do not work in this copy.
 - This snapshot is the committed game repository at `overdrive` commit
-  `2f4421c`. Uncommitted work-in-progress changes are not included.
+  `2c777b8`. Uncommitted work-in-progress changes are not included.
 
 ## Docs
 
@@ -267,7 +273,11 @@ copy.
     https://creativecommons.org/licenses/by/4.0/
 
   The files keep the legacy STRADA names `Afterglow.mp3` and `Highline.mp3`.
-- **London pack v001 and loading plates:** original Project Overdrive work.
+- **London pack v001, runtime kits v004 to v009b and loading plates:** original
+  Project Overdrive work. The v006 landmark LOD chains (Elizabeth Tower and
+  Tower Bridge) derive from 3DMR models 117 and 122 by ysimonx (CC0 1.0) and
+  ambientCG textures (CC0 1.0). Courtesy note: footprint data © OpenStreetMap
+  contributors (ODbL).
 - Items that are not cleared for publication (such as the AccuCities sample
   and Mixamo-sourced character files) are not included. See
   [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md).

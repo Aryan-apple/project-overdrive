@@ -1,0 +1,324 @@
+{
+ "schema": "overdrive.london.landmarks_runtime.v1",
+ "source": "assets/london/v006/ready/landmarks (landmarks_manifest_v2.json)",
+ "date": "2026-12-22",
+ "conventions": {
+  "units": "metres",
+  "up": "+Y",
+  "pivot": "footprint centre x/z, min y = 0, identical for all LODs",
+  "uv": "glTF top-left atlas UVs; load atlas PNGs with flipY = false",
+  "lighting": "albedo sRGB, normal linear (OpenGL +Y), ORM linear (R AO, G roughness, B metal)",
+  "placement": "roadPoint(d, l) x/z; y = altitude(d) + baseYOffset; rotation.y = -heading(d)"
+ },
+ "import": {
+  "tower_bridge": {
+   "rotateYDeg": 22.52,
+   "manifestRotateYDeg": -22.52,
+   "scaleZ": 0.7607451,
+   "targetLengthM": 244,
+   "note": "deck axis rotated to Z (three.js +22.52 deg; manifest wording -22.52 deg) then Z compressed to 244 m; X and Y unchanged; GLBs and track doc untouched",
+   "atlasTone": {
+    "file": "atlas/tower_bridge_albedo_1024_v2.png",
+    "bluePixels": 190632,
+    "saturationScale": 0.72,
+    "valueScale": 1,
+    "note": "blue-dominant pixels (chains and blue trim) desaturated one step in the copied atlas only; chain geometry unchanged; source atlas and v2 GLBs untouched"
+   }
+  },
+  "emissive": {
+   "strength": 1.8,
+   "dayValue": 0,
+   "rule": "emissiveIntensity = 1.8 * smoothstep(0.5, 0.9, dusk): 0 in daylight, 1.8 at full night (previewed value)"
+  }
+ },
+ "landmarks": {
+  "elizabeth_tower": {
+   "id": "elizabeth_tower",
+   "name": "Elizabeth Tower (Big Ben)",
+   "assetId": "elizabeth-tower",
+   "material": "landmark_elizabeth_tower_v2",
+   "placement": {
+    "d": 1140,
+    "l": 19.8,
+    "baseYOffset": 0,
+    "anchorChunk": 14,
+    "d0": 1131.71,
+    "d1": 1148.29,
+    "replaces": "elizabeth-tower",
+    "replacesChunk": 14,
+    "replacesAsset": "elizabeth_tower",
+    "note": "Elizabeth Tower: right side of the loop at d = 1,140 m, footprint centre l = +19.8 m, base y = road altitude 22.59 m, yaw = -84.56 deg. No change from the placeholder position."
+   },
+   "atlas": {
+    "albedo": {
+     "file": "atlas/elizabeth_tower_albedo_1024_v2.png",
+     "colorSpace": "sRGB",
+     "px": [
+      1024,
+      1024
+     ]
+    },
+    "normal": {
+     "file": "atlas/elizabeth_tower_normal_1024_v2.png",
+     "colorSpace": "linear",
+     "px": [
+      1024,
+      1024
+     ]
+    },
+    "orm": {
+     "file": "atlas/elizabeth_tower_orm_1024_v2.png",
+     "colorSpace": "linear (R AO, G roughness, B metal)",
+     "px": [
+      1024,
+      1024
+     ]
+    },
+    "emissive": {
+     "file": "atlas/elizabeth_tower_emissive_1024_v2.png",
+     "colorSpace": "sRGB (emissive map)",
+     "px": [
+      1024,
+      1024
+     ]
+    }
+   },
+   "emissive": {
+    "strength": 1.8
+   },
+   "lods": [
+    {
+     "lod": 0,
+     "file": "elizabeth_tower_lod0.bin",
+     "tris": 6194,
+     "verts": 8857,
+     "bounds": {
+      "min": [
+       -8.289,
+       0,
+       -8.289
+      ],
+      "max": [
+       8.289,
+       96.5,
+       8.289
+      ]
+     },
+     "layout": {
+      "pos": 0,
+      "nrm": 106284,
+      "uv": 212568,
+      "tan": 283424,
+      "idx": 425136,
+      "bytes": 462300
+     },
+     "source": {
+      "glb": "elizabeth_tower_lod0_v2.glb",
+      "bytes": 3097792,
+      "sha256": "80dcebee0fc827f5ef08efff738499f014812fa8ab5a74d9dbda5576feabf2c8"
+     }
+    },
+    {
+     "lod": 1,
+     "file": "elizabeth_tower_lod1.bin",
+     "tris": 1452,
+     "verts": 4146,
+     "bounds": {
+      "min": [
+       -8.289,
+       0,
+       -8.289
+      ],
+      "max": [
+       8.289,
+       96.5007,
+       8.289
+      ]
+     },
+     "layout": {
+      "pos": 0,
+      "nrm": 49752,
+      "uv": 99504,
+      "tan": 132672,
+      "idx": 199008,
+      "bytes": 207720
+     },
+     "source": {
+      "glb": "elizabeth_tower_lod1_v2.glb",
+      "bytes": 2843280,
+      "sha256": "0f9745389c690644dbe1a9fe68963a407ea3a5e1110f55f260ac654e2499b429"
+     }
+    },
+    {
+     "lod": 2,
+     "file": "elizabeth_tower_lod2.bin",
+     "tris": 598,
+     "verts": 1709,
+     "bounds": {
+      "min": [
+       -8.289,
+       0,
+       -8.289
+      ],
+      "max": [
+       8.289,
+       96.5028,
+       8.289
+      ]
+     },
+     "layout": {
+      "pos": 0,
+      "nrm": 20508,
+      "uv": 41016,
+      "tan": 54688,
+      "idx": 82032,
+      "bytes": 85620
+     },
+     "source": {
+      "glb": "elizabeth_tower_lod2_v2.glb",
+      "bytes": 2721392,
+      "sha256": "d9c33cf4379b5e7dff2388258a0222afb6d3f87436494d8bdeb113d473f6f813"
+     }
+    }
+   ]
+  },
+  "tower_bridge": {
+   "id": "tower_bridge",
+   "name": "Tower Bridge",
+   "assetId": "tower-bridge",
+   "material": "landmark_tower_bridge_v2",
+   "placement": {
+    "d": 1594,
+    "l": 0,
+    "baseYOffset": -14.25,
+    "anchorChunk": 19,
+    "d0": 1472,
+    "d1": 1716,
+    "note": "Tower Bridge: compress the model to 244 m along its deck axis and centre it at d = 1,594 m, l = 0, base y = road altitude - 12.0 m (= 9.81 m), yaw = -heading(1594) = -15.90 deg. Recommended over the 320.7 m as-is model.",
+    "baseYNote": "Import override of the manifest -12.0 m: measured deck top is 13.6 m above the pivot. At -14.25 the deck top stays 0.1-0.9 m below the playable road over the 244 m span, so the car is not swallowed; pivot base = 7.56 m at d 1594."
+   },
+   "atlas": {
+    "albedo": {
+     "file": "atlas/tower_bridge_albedo_1024_v2.png",
+     "colorSpace": "sRGB",
+     "px": [
+      1024,
+      1024
+     ]
+    },
+    "normal": {
+     "file": "atlas/tower_bridge_normal_1024_v2.png",
+     "colorSpace": "linear",
+     "px": [
+      1024,
+      1024
+     ]
+    },
+    "orm": {
+     "file": "atlas/tower_bridge_orm_1024_v2.png",
+     "colorSpace": "linear (R AO, G roughness, B metal)",
+     "px": [
+      1024,
+      1024
+     ]
+    }
+   },
+   "emissive": null,
+   "lods": [
+    {
+     "lod": 0,
+     "file": "tower_bridge_lod0.bin",
+     "tris": 9184,
+     "verts": 16154,
+     "bounds": {
+      "min": [
+       -29.2372,
+       0,
+       -122.0001
+      ],
+      "max": [
+       28.4843,
+       69,
+       121.9999
+      ]
+     },
+     "layout": {
+      "pos": 0,
+      "nrm": 193848,
+      "uv": 387696,
+      "tan": 516928,
+      "idx": 775392,
+      "bytes": 830496
+     },
+     "source": {
+      "glb": "tower_bridge_lod0_v2.glb",
+      "bytes": 3543748,
+      "sha256": "fc8f8155edc3d84b5b5055c3b23e6f4b337283db2c1d7916f64a80688abcc11f"
+     }
+    },
+    {
+     "lod": 1,
+     "file": "tower_bridge_lod1.bin",
+     "tris": 1492,
+     "verts": 4213,
+     "bounds": {
+      "min": [
+       -29.6055,
+       0,
+       -122.0001
+      ],
+      "max": [
+       28.7782,
+       69.0182,
+       121.9999
+      ]
+     },
+     "layout": {
+      "pos": 0,
+      "nrm": 50556,
+      "uv": 101112,
+      "tan": 134816,
+      "idx": 202224,
+      "bytes": 211176
+     },
+     "source": {
+      "glb": "tower_bridge_lod1_v2.glb",
+      "bytes": 2924648,
+      "sha256": "1178e7549bc273fc969b9bb99667cd45cd44eb3068df064893a0dd26ec62b905"
+     }
+    },
+    {
+     "lod": 2,
+     "file": "tower_bridge_lod2.bin",
+     "tris": 567,
+     "verts": 1621,
+     "bounds": {
+      "min": [
+       -30.5604,
+       0,
+       -122.0001
+      ],
+      "max": [
+       27.4067,
+       69.0182,
+       121.9999
+      ]
+     },
+     "layout": {
+      "pos": 0,
+      "nrm": 19452,
+      "uv": 38904,
+      "tan": 51872,
+      "idx": 77808,
+      "bytes": 81212
+     },
+     "source": {
+      "glb": "tower_bridge_lod2_v2.glb",
+      "bytes": 2794672,
+      "sha256": "01583252e445787235d209dece58d53e506223ca27bf7a2e0f310fa818966f85"
+     }
+    }
+   ]
+  }
+ }
+}

@@ -20,12 +20,19 @@ import * as T from 'three'
 import {CHUNK,LENGTH,chunks as CHUNK_COUNT,chunkDelta,altitude,heading,roadPoint,random} from './route.js'
 import {districts,gaps,landmarks,skyline,TONES,TRIM_TONES} from './maps/london.js'
 import {packChunk,packSkyline,packBlocks,activePack} from './london-pack.js'
-import {londonMaterial} from './london-surface.js'
+import {londonMaterial,londonHeroMaterial,londonHeroGlowMaterial} from './london-surface.js'
+import {activeShops,shopMaterials,buildChunkShops,buildLondonHalos} from './london-shops.js'
+import {activeProps,propMaterials,buildChunkProps,buildHalfLightHero} from './london-props.js'
+import {activeBuildings,applyKitCity} from './london-buildings.js'
+import {activeLandmarks,applyLandmarkCity} from './london-landmarks.js'
+import {buildLondonRiver} from './london-river.js'
+import {districtFixtures,districtLightMaterial,buildDistrictLightChunk} from './london-districts.js'
 
 const rgb=a=>[a[0]/255,a[1]/255,a[2]/255]
 const ROOF=rgb(TRIM_TONES.roof), CREAM=rgb(TRIM_TONES.cream), SHOP=rgb(TRIM_TONES.shop)
 const DOOR=rgb(TRIM_TONES.door), PARAPET=rgb(TRIM_TONES.parapet)
 const GLASS=rgb(TRIM_TONES.glassDark), GLOW=rgb(TRIM_TONES.glassLit)
+const SIGN_WARM=rgb([255,230,184]),SIGN_RED=rgb([255,48,44])
 const GROUND=new T.Vector3(0,-1,0)
 
 // Real chunk geometry from the LDN1 pack: one merged geometry per material
@@ -40,22 +47,82 @@ function atlasCell(r,g,b,manifest,family){
   }
   return best
 }
-function addAtlasCells(g,manifest,family){
-  const tone=g.getAttribute('tone')?.array
-  if(!tone)return g
-  const cells=new Float32Array(tone.length/3)
-  for(let i=0;i<cells.length;i++)cells[i]=atlasCell(tone[i*3]*255,tone[i*3+1]*255,tone[i*3+2]*255,manifest,family)
-  g.setAttribute('atlasCell',new T.BufferAttribute(cells,1))
+function placementFrames(blocks=[]){
+  return blocks.filter(b=>Number.isFinite(b.d0)&&Number.isFinite(b.d1)&&Number.isFinite(b.front)&&Number.isFinite(b.depth))
+    .map(b=>{
+      const dc=(b.d0+b.d1)/2,a=heading(dc),side=b.side||1
+      const c=roadPoint(dc,side*(b.front+b.depth/2))
+      return {x:c.x,z:c.z,ux:Math.sin(a),uz:-Math.cos(a),lx:Math.cos(a)*side,lz:Math.sin(a)*side,
+        halfW:(b.d1-b.d0)/2,halfD:b.depth/2,tone:Number.isFinite(b.tone)?b.tone:0,baseY:altitude(dc)+.12}
+    })
+}
+function dataCellAt(x,z,frames){
+  let best=Infinity,tone=0
+  for(const f of frames){
+    const dx=x-f.x,dz=z-f.z
+    const along=Math.abs(dx*f.ux+dz*f.uz),out=Math.abs(dx*f.lx+dz*f.lz)
+    const ax=Math.max(0,along-f.halfW-.6),az=Math.max(0,out-f.halfD-.8)
+    const score=ax*ax+az*az
+    if(score<best){best=score;tone=f.tone}
+  }
+  return tone
+}
+// Facade-aligned coordinates (metres along the wall, height above pavement)
+// for every vertex. Atlas projection and the lit-window pattern use this
+// instead of a diagonal world projection, so bricks stay level and each pane
+// resolves to a whole lit or dark room.
+function facadeAt(x,y,z,frames){
+  let best=Infinity,u=0,v=0
+  for(const f of frames){
+    const dx=x-f.x,dz=z-f.z,along=dx*f.ux+dz*f.uz,out=dx*f.lx+dz*f.lz,h=y-f.baseY
+    const overU=Math.max(0,Math.abs(along)-f.halfW),overV=Math.max(0,Math.abs(out)-f.halfD)
+    let d=Math.abs(out+f.halfD)+overU
+    if(d<best){best=d;u=along;v=h}
+    d=Math.abs(out-f.halfD)+overU
+    if(d<best){best=d;u=along;v=h}
+    d=Math.abs(along-f.halfW)+overV
+    if(d<best){best=d;u=out+f.halfD;v=h}
+    d=Math.abs(along+f.halfW)+overV
+    if(d<best){best=d;u=out+f.halfD;v=h}
+  }
+  return [u,v]
+}
+function ensureFacade(g,frames){
+  if(g.getAttribute('facadeUV'))return g
+  const pos=g.getAttribute('position'),uv=new Float32Array(pos.count*2)
+  for(let i=0;i<pos.count;i++){
+    const p=facadeAt(pos.getX(i),pos.getY(i),pos.getZ(i),frames)
+    uv[i*2]=p[0];uv[i*2+1]=p[1]
+  }
+  g.setAttribute('facadeUV',new T.BufferAttribute(uv,2))
   return g
 }
-function packedGeometry(meshes,manifest,family){
+function addAtlasCells(g,manifest,family,frames=[]){
+  if(g)ensureFacade(g,frames)
+  const tone=g.getAttribute('tone')
+  if(!tone)return g
+  const cells=new Float32Array(tone.count)
+  // Packed LDN1 tones are normalised Uint8 attributes. Placeholder tones are
+  // floats in the 0..1 range; treat both as sRGB byte values exactly once.
+  const scale=tone.normalized?1:255
+  for(let i=0;i<cells.length;i++)cells[i]=atlasCell(tone.array[i*3]*scale,tone.array[i*3+1]*scale,tone.array[i*3+2]*scale,manifest,family)
+  g.setAttribute('atlasCell',new T.BufferAttribute(cells,1))
+  if(!g.getAttribute('dataCell')){
+    const pos=g.getAttribute('position'),data=new Float32Array(pos.count)
+    if(family==='glass'||family==='glow')for(let i=0;i<pos.count;i++)data[i]=dataCellAt(pos.getX(i),pos.getZ(i),frames)
+    g.setAttribute('dataCell',new T.BufferAttribute(data,1))
+  }
+  return g
+}
+function packedGeometry(meshes,manifest,family,frames=[]){
   let vc=0,ic=0
   for(const m of meshes){vc+=m.vertexCount;ic+=m.indexCount}
-  const pos=new Float32Array(vc*3),nor=new Int8Array(vc*3),uv=new Float32Array(vc*2),tone=new Uint8Array(vc*3)
+  const pos=new Float32Array(vc*3),nor=new Int8Array(vc*3),uv=new Float32Array(vc*2),tone=new Uint8Array(vc*3),dataCell=new Float32Array(vc)
   const idx=vc>65535?new Uint32Array(ic):new Uint16Array(ic)
   let vo=0,io=0
   for(const m of meshes){
     pos.set(m.positions,vo*3);nor.set(m.normals,vo*3);uv.set(m.uvs,vo*2);tone.set(m.tones,vo*3)
+    if(family==='glass'||family==='glow')for(let k=0;k<m.vertexCount;k++)dataCell[vo+k]=dataCellAt(m.positions[k*3],m.positions[k*3+2],frames)
     for(let k=0;k<m.indexCount;k++)idx[io++]=m.indices[k]+vo
     vo+=m.vertexCount
   }
@@ -64,7 +131,8 @@ function packedGeometry(meshes,manifest,family){
   g.setAttribute('normal',new T.BufferAttribute(nor,3,true))
   g.setAttribute('uv',new T.BufferAttribute(uv,2))
   g.setAttribute('tone',new T.BufferAttribute(tone,3,true))
-  addAtlasCells(g,manifest,family)
+  g.setAttribute('dataCell',new T.BufferAttribute(dataCell,1))
+  addAtlasCells(g,manifest,family,frames)
   g.setIndex(new T.BufferAttribute(idx,1))
   g.computeBoundingBox()
   g.computeBoundingSphere()
@@ -72,12 +140,13 @@ function packedGeometry(meshes,manifest,family){
 }
 
 class Batch {
-  constructor(){this.pos=[];this.nor=[];this.uv=[];this.tone=[];this.idx=[];this.count=0}
+  constructor(dataCell=null){this.pos=[];this.nor=[];this.uv=[];this.tone=[];this.idx=[];this.count=0;this.dataCellValue=dataCell;this.dataCell=[]}
   vert(p,n,u,v,t){
     this.pos.push(p[0],p[1],p[2])
     this.nor.push(n[0],n[1],n[2])
     this.uv.push(u,v)
     this.tone.push(t[0],t[1],t[2])
+    this.dataCell.push(this.dataCellValue??0)
     return this.count++
   }
   quad(a,b,c,d,n,u,v,t){
@@ -97,11 +166,52 @@ class Batch {
     g.setAttribute('normal',new T.Float32BufferAttribute(this.nor,3))
     g.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2))
     g.setAttribute('tone',new T.Float32BufferAttribute(this.tone,3))
+    if(this.dataCellValue!==null)g.setAttribute('dataCell',new T.Float32BufferAttribute(this.dataCell,1))
     g.setIndex(this.idx)
     g.computeBoundingBox()
     g.computeBoundingSphere()
     return g
   }
+}
+
+function mergeCityGeometry(a,b){
+  if(!a)return b
+  if(!b)return a
+  const out=new T.BufferGeometry()
+  const names=['position','normal','uv','tone','atlasCell','dataCell']
+  const byteValue=(attr,i)=>{
+    const v=attr.array[i]
+    if(!attr.normalized)return v
+    if(attr.array instanceof Int8Array)return Math.max(v/127,-1)
+    if(attr.array instanceof Uint8Array)return v/255
+    if(attr.array instanceof Int16Array)return Math.max(v/32767,-1)
+    if(attr.array instanceof Uint16Array)return v/65535
+    return v
+  }
+  for(const name of names){
+    const aa=a.getAttribute(name),bb=b.getAttribute(name)
+    if(!aa||!bb)continue
+    const size=aa.itemSize,count=(aa.count+bb.count)*size,kind=aa.array.constructor
+    // Keep the packed LDN1 storage (Int8 normal, Uint8 tone) when the
+    // placeholder shop quads merge into a real chunk mesh.
+    const packed=kind===Int8Array||kind===Uint8Array||kind===Int16Array||kind===Uint16Array
+    const values=kind===Float32Array?new Float32Array(count):packed?new kind(count):new Float32Array(count)
+    const encode=v=>kind===Int8Array?Math.round(Math.max(-1,Math.min(1,v))*127):
+      kind===Uint8Array?Math.round(Math.max(0,Math.min(1,v))*255):
+      kind===Int16Array?Math.round(Math.max(-1,Math.min(1,v))*32767):
+      kind===Uint16Array?Math.round(Math.max(0,Math.min(1,v))*65535):v
+    let k=0
+    for(const attr of [aa,bb])for(let i=0;i<attr.count*size;i++)values[k++]=packed?encode(byteValue(attr,i)):byteValue(attr,i)
+    out.setAttribute(name,new T.BufferAttribute(values,size,packed&&aa.normalized))
+  }
+  const ia=a.index?.array||new Uint32Array(),ib=b.index?.array||new Uint32Array()
+  const index=new Uint32Array(ia.length+ib.length)
+  index.set(ia,0)
+  const offset=a.getAttribute('position').count
+  for(let i=0;i<ib.length;i++)index[ia.length+i]=ib[i]+offset
+  out.setIndex(new T.BufferAttribute(index,1))
+  out.computeBoundingBox();out.computeBoundingSphere()
+  return out
 }
 
 // ---- Placeholder block plan from the track districts ----
@@ -223,6 +333,10 @@ function addBlock(lod,b){
         frontQuad(L.trim,F,-.07,-u,u,0,.32,SHOP,0,0)
         frontQuad(L.trim,F,-.07,-u,u,2.95,groundH-.12,CREAM,0,0)
         frontQuad(L.trim,F,-.08,-u,u,groundH-.22,groundH-.05,SHOP,0,0)
+      const signRoll=rng()
+      L.glow.dataCellValue=signRoll<.12?-2:-1
+      frontQuad(L.glow,F,-.12,-u*.78,u*.78,groundH-.53,groundH-.23,signRoll>=.12&&signRoll<.28?SIGN_RED:SIGN_WARM,0,1.8)
+      L.glow.dataCellValue=-1
       }
     }else{
       for(let j=0;j<bays;j++){
@@ -352,9 +466,44 @@ export class CityWorld {
     for(const [index,family] of ['masonry','trim','glass','glow'].entries())this.mats[family]=londonMaterial(u,index,atlases)
     this.groundMat=londonMaterial(u,4,atlases)
     this.skyMat=this.mats.masonry
+    if(activeShops()){
+      this.shopMats=shopMaterials(u)
+      const halos=new T.Mesh(buildLondonHalos(pack?.manifest,districtFixtures()),this.shopMats.halo)
+      halos.name='London lamp halos'
+      halos.userData.own=true
+      halos.renderOrder=6
+      halos.frustumCulled=false
+      this.halos=halos
+      this.root.add(halos)
+    }
+    // v004 street props: one merged vertex-colour draw per chunk LOD.
+    if(activeProps())this.propMats=propMaterials(u)
+    // v007 district night lighting: one additive draw per chunk LOD.
+    if(activeBuildings())this.frontMat=districtLightMaterial(u)
+    // Half Light hero facade: original v001 front mesh with the authored hero
+    // colour, normal and roughness maps. Kept apart from the four LDN1 groups.
+    const heroBlock=chunkBlocks(0).find(b=>b.kind==='half_light')
+    const heroIdx=heroBlock?pack?.manifest?.assets?.findIndex(a=>a.id===heroBlock.asset):-1
+    if(heroBlock&&pack?.kit&&pack?.textures?.half_light_color&&heroIdx>=0){
+      const hg=buildHalfLightHero(pack.kit,heroBlock,heroIdx)
+      if(hg){
+        this.hero=[
+          new T.Mesh(hg.masonry,londonHeroMaterial(u,pack.textures)),
+          new T.Mesh(hg.glow,londonHeroGlowMaterial(u)),
+        ]
+        for(const [k,m] of this.hero.entries()){
+          m.name='London Half Light hero '+(k?'glow':'masonry')
+          m.userData.own=true
+          m.userData.family='hero'
+          m.visible=false
+          this.root.add(m)
+        }
+      }
+    }
     this.chunks=[]
     this.triangles=0
     this.drawables=0
+    if(this.hero)for(const m of this.hero){this.triangles+=m.geometry.index.count/3;this.drawables++}
     for(let i=0;i<CHUNK_COUNT;i++)this.chunks.push(this.buildChunk(i))
     const realSky=packSkyline()
     const sg=realSky?packedGeometry(realSky,pack?.manifest,'masonry'):addAtlasCells(skylineMesh(this.mats),pack?.manifest,'masonry')
@@ -366,22 +515,30 @@ export class CityWorld {
     this.sky.userData.family='skyline'
     this.root.add(this.sky)
     this.skylineTriangles=sg.index.count/3
+    // v007 building kit: swap grey-box chunks 15-41 for the real kit families.
+    if(activeBuildings())this.kit=applyKitCity(this)
+    // River patches under Tower Bridge, built from the map riverPatches data.
+    this.river=buildLondonRiver(this)
+    // v006 landmark v2 set: Elizabeth Tower and Tower Bridge (own materials).
+    if(activeLandmarks())this.landmarks=applyLandmarkCity(this,u)
     this.root.updateMatrixWorld(true)
     this.root.traverse(o=>{if(o.isMesh){o.matrixAutoUpdate=false;o.matrixWorldAutoUpdate=false}})
   }
   buildChunk(i){
     const start=i*CHUNK,end=Math.min(start+CHUNK,LENGTH)
-    const mk=()=>[{masonry:new Batch(),trim:new Batch(),glass:new Batch(),glow:new Batch()},
-                  {masonry:new Batch(),trim:new Batch(),glass:new Batch(),glow:new Batch()},
+    const mk=()=>[{masonry:new Batch(),trim:new Batch(),glass:new Batch(),glow:new Batch(-1)},
+                  {masonry:new Batch(),trim:new Batch(),glass:new Batch(),glow:new Batch(-1)},
                   {masonry:new Batch()}]
     const groups=[[], [], []]
     const box=new T.Box3()
     const real=packChunk(i)
+    const blocks=chunkBlocks(i),frames=placementFrames(blocks)
     if(real){
       // Real assets: merged LDN1 chunk mesh per LOD per family.
       for(let k=0;k<3;k++)for(const fam of real[k]||[]){
         if(!fam.meshes.length)continue
-        const g=packedGeometry(fam.meshes,activePack()?.manifest,fam.family)
+        const g=packedGeometry(fam.meshes,activePack()?.manifest,fam.family,frames)
+        if(!g)continue
         const mesh=new T.Mesh(g,this.mats[fam.family])
         mesh.name='London '+i+' LOD'+k+' '+fam.family
         mesh.userData.own=true
@@ -395,10 +552,10 @@ export class CityWorld {
       }
     }else{
     const lod=mk()
-    for(const b of chunkBlocks(i))addBlock(lod,b)
+    for(const b of blocks)addBlock(lod,b)
     for(const lm of landmarks)if(Math.floor(lm.d/CHUNK)===i)addLandmark(lod,lm)
     for(let k=0;k<3;k++)for(const family in lod[k]){
-      const g=addAtlasCells(lod[k][family].geometry(),activePack()?.manifest,family)
+      const g=addAtlasCells(lod[k][family].geometry(),activePack()?.manifest,family,frames)
       if(!g)continue
       const mesh=new T.Mesh(g,this.mats[family])
       mesh.name='City '+i+' LOD'+k+' '+family
@@ -412,13 +569,70 @@ export class CityWorld {
       this.drawables++
     }
     }
+    // v005 shop glow kit: real terrace bays and the Half Light pub front,
+    // kept out of groups[] so the four LDN1 family draws stay unchanged.
+    const extras=[[],[]]
+    if(this.shopMats&&activeShops()){
+      const lods=buildChunkShops(blocks,i)
+      for(let k=0;k<2;k++)for(const [channel,g] of Object.entries(lods[k])){
+        const mesh=new T.Mesh(g,this.shopMats[channel])
+        mesh.name='London '+i+' LOD'+k+' shop '+channel
+        mesh.userData.own=true
+        mesh.userData.family='shop_'+channel
+        mesh.visible=false
+        if(channel==='spill')mesh.renderOrder=5
+        this.root.add(mesh)
+        extras[k].push(mesh)
+        if(k===0)box.union(g.boundingBox)
+        this.triangles+=g.index.count/3
+        this.drawables++
+      }
+    }
+    // v004 kit props (cars, sills, cornices, chimneys, fence, park strip).
+    const props=[[],[]]
+    if(this.propMats&&activeProps()){
+      const lods=buildChunkProps(blocks,i)
+      for(let k=0;k<2;k++){
+        const g=lods[k];if(!g)continue
+        const mesh=new T.Mesh(g,this.propMats)
+        mesh.name='London '+i+' LOD'+k+' props'
+        mesh.userData.own=true
+        mesh.userData.family='props'
+        mesh.visible=false
+        this.root.add(mesh)
+        props[k].push(mesh)
+        if(k===0)box.union(g.boundingBox)
+        this.triangles+=g.index.count/3
+        this.drawables++
+      }
+    }
+    // v007 district lighting (wall washes, ground glazing, vertical slits).
+    const night=[[],[]]
+    if(this.frontMat&&activeBuildings()){
+      const lods=buildDistrictLightChunk(i)
+      for(let k=0;k<2;k++){
+        const g=lods[k];if(!g)continue
+        const mesh=new T.Mesh(g,this.frontMat)
+        mesh.name='London '+i+' LOD'+k+' district light'
+        mesh.userData.own=true
+        mesh.userData.family='district_light'
+        mesh.visible=false
+        mesh.renderOrder=4
+        this.root.add(mesh)
+        night[k].push(mesh)
+        if(k===0)box.union(g.boundingBox)
+        this.triangles+=g.index.count/3
+        this.drawables++
+      }
+    }
     if(box.isEmpty())box.setFromCenterAndSize(roadPoint((start+end)/2,0).setY(altitude((start+end)/2)+10),new T.Vector3(120,40,CHUNK))
-    return {i,start,end,box,band:2,groups}
+    return {i,start,end,box,band:2,groups,extras,props,night}
   }
   // Called by the renderer after the valley chunk visibility loop. `d` is the
   // camera station, `back`/`ahead` are the active pass window in metres.
   visible(pass,camera,d,back,ahead){
     const p=camera.position
+    let heroMode=-1
     for(const rec of this.chunks){
       const off=chunkDelta(d,rec.i*CHUNK)      // chunk start minus camera station
       const span=rec.end-rec.start
@@ -442,7 +656,29 @@ export class CityWorld {
         else if(mode===k)v=true
         mesh.visible=v
       }
+      for(let k=0;k<2;k++)for(const mesh of rec.extras?.[k]||[]){
+        // Mirrors use LOD1. Beyond 350 m the one-draw LOD1 shop set still
+        // carries the lit ground floor (main pass only; not probe/shadow).
+        let v=mode===k
+        if(k===1&&mode===2)v=mesh.userData.family==='shop_opaque'&&pass===0
+        mesh.visible=v
+      }
+      // Street props: LOD0 near, LOD1 ahead to 260 m; never in probe/shadow and
+      // kept out of the mirror pass (small shapes, saves draws in the reflection).
+      for(let k=0;k<2;k++)for(const mesh of rec.props?.[k]||[]){
+        let v=mode===k&&pass!==1
+        if(k===1&&off>150)v=false
+        mesh.visible=v
+      }
+      // District night lighting: main pass only, LOD0 near / LOD1 ahead.
+      for(let k=0;k<2;k++)for(const mesh of rec.night?.[k]||[])mesh.visible=mode===k&&pass===0
+      if(rec.i===0)heroMode=mode
     }
+    // Half Light hero: LOD0 in main, LOD1 masonry window in mirrors, hidden in probe/shadow.
+    if(this.hero)for(const [k,m] of this.hero.entries())m.visible=(pass===0&&heroMode===0)||(pass===1&&heroMode===1&&k===0)
+    if(this.river)this.river.visible(pass,d,back,ahead)
+    if(this.landmarks)this.landmarks.visible(pass,camera,d,back,ahead)
+    if(this.halos)this.halos.visible=pass===0||pass===1
     this.sky.visible=pass===0||pass===2
   }
 }

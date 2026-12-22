@@ -97,8 +97,8 @@ void londonStreetLights(vec3 w,vec3 n,out vec3 pools,out vec3 streaks){
     float radius=max(1.,lampPositionRadius[i].w);
     // Keep LampPoint at the real head height for the shadow view while using
     // an elliptical falloff for the pool painted onto the lower street.
-    float dist=length(vec3(delta.x,delta.y*.28,delta.z));
-    float fall=pow(max(0.,1.-dist/radius),3.);
+    float dist=length(vec3(delta.x,delta.y*.22,delta.z));
+    float fall=pow(max(0.,1.-dist/radius),2.6);
     float facing=.34+.66*max(0.,dot(n,safeNorm(-delta)));
     float shadowSlot=lampColourPower[i].w;
     float sh=shadowSlot>.5?londonLampShadow(int(shadowSlot-.5),w):1.;
@@ -107,8 +107,8 @@ void londonStreetLights(vec3 w,vec3 n,out vec3 pools,out vec3 streaks){
     vec2 rel=w.xz-lampPositionRadius[i].xz;
     float across=abs(dot(rel,side));
     float toward=max(0.,-dot(rel,tangent));
-    float line=(.38*exp(-across*.85)+.09*exp(-across*.22))*
-      exp(-max(0.,toward-1.)*.13)*(1.-smoothstep(12.,20.,toward))*sqrt(fall);
+    float line=(.62*exp(-across*.72)+.14*exp(-across*.2))*
+      exp(-max(0.,toward-1.)*.095)*(1.-smoothstep(16.,30.,toward))*sqrt(fall);
     streaks+=lampColourPower[i].rgb*line*sh;
   }
 }
@@ -178,7 +178,7 @@ void main(){
   amb+=max(paint,vec3(0.))*(.264+.511*lampPhase)*(.39+.61*pool);
   vec3 sunColor=keyLight*(.32+.41*max(0.,dot(norm,sun)));
 #ifdef LONDON_ROAD
-  vec3 base=mix(vec3(.105,.125,.16),vec3(.145,.12,.105),sideGutter);
+  vec3 base=mix(vec3(.085,.092,.108),vec3(.115,.102,.092),sideGutter);
 #else
   vec3 base=mix(vec3(.321,.317,.318),vec3(.373,.347,.309),sideGutter);
 #endif
@@ -241,7 +241,7 @@ void main(){
 #ifdef LONDON_ROAD
   vec3 londonPools=vec3(0.),lampStreaks=vec3(0.);
   londonStreetLights(P,norm,londonPools,lampStreaks);
-  amb+=londonPools*.2;
+  amb+=londonPools*.44;
 #endif
   float ao;
   vec3 artificial=localLight(P,playerPos,playerDir,brakePower,max(inside,lampsOn),grain,lampOutput[0],ao);
@@ -287,13 +287,13 @@ void main(){
     env=base;
   }else{
     env=textureLod(mirrorMap,clamp(uvRefl,.002,.998),lod).rgb;
-    float smear=.022+.055*puddle;
+    float smear=.03+.075*puddle;
     vec3 longReflection=env*.54;
     longReflection+=textureLod(mirrorMap,clamp(uvRefl+vec2(0.,smear),.002,.998),lod+.25).rgb*.18;
     longReflection+=textureLod(mirrorMap,clamp(uvRefl-vec2(0.,smear),.002,.998),lod+.25).rgb*.18;
     longReflection+=textureLod(mirrorMap,clamp(uvRefl+vec2(0.,smear*1.8),.002,.998),lod+.5).rgb*.05;
     longReflection+=textureLod(mirrorMap,clamp(uvRefl-vec2(0.,smear*1.8),.002,.998),lod+.5).rgb*.05;
-    env=mix(env,longReflection,.26+.5*puddle);
+    env=mix(env,longReflection,.34+.5*puddle);
   }
 #else
   vec3 env=textureLod(mirrorMap,clamp(uvRefl,.002,.998),lod).rgb;
@@ -301,7 +301,7 @@ void main(){
   float valid=smoothstep(0.,.04,min(min(uvRefl.x,uvRefl.y),min(1.-uvRefl.x,1.-uvRefl.y)));
   float reflectivity=(.033+fres*.316)*moisture+(.31+.36*fres)*puddle+.036*fres;
 #ifdef LONDON_ROAD
-  reflectivity=max(reflectivity,.18*moisture+.42*puddle);
+  reflectivity=max(reflectivity,.30*moisture+.52*puddle);
 #endif
   reflectivity*=(1.-lines*.34)*smoothstep(0.,.135,damp);
 #ifdef LONDON_ROAD
@@ -310,11 +310,11 @@ void main(){
   reflectivity*=valid*(1.-.61*shoulder)*(1.-smoothstep(75.,201.,dist));
   vec3 c=base*(amb+sunColor*shadow+artificial*.84)*occlusion;
 #ifdef LONDON_ROAD
-  c+=londonPools*(.10+.14*puddle);
+  c+=londonPools*(.24+.30*puddle);
 #endif
   c=mix(c,env,reflectivity);
 #ifdef LONDON_ROAD
-  if(passId<.5)c+=lampStreaks*(.04+.12*moisture+.22*puddle);
+  if(passId<.5)c+=lampStreaks*(.13+.26*moisture+.42*puddle);
 #endif
   float spec=.107*pow(nH,53.)+moisture*.287*pow(nH,284.)+puddle*1.91*pow(nH,1441.);
   float quartz=smoothstep(.601,.891,rock.b+.204*grit.b-.163*wear);

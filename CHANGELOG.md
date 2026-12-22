@@ -3,6 +3,16 @@
 This file lists the public releases and the internal milestones that led to
 them. All dates are in 2026.
 
+## v0.2.0 — 2026-12-22
+
+London work moved from the private working tree into the public build and the live site.
+
+- London runtime kits added to `game/public/london/`: street props v004, shopfront glow v005, landmark LOD chains v006 (Elizabeth Tower, Tower Bridge at 244 m), building kit v007, facade texture pages v008, street-level detail kit v009 and shop interior rooms v009b.
+- New London modules in `game/src/`: buildings, landmarks, river, districts, props, shops, signals and audio, with their tests.
+- Game snapshot updated to `overdrive` commit `2c777b8`. `game/LICENSE` keeps the STRADA MIT notice.
+- Licence gate updated: the new London kits are original work; the v006 landmarks are CC0 (3DMR, ambientCG); Vinish.dev and character files stay out.
+- Live URL: [https://project-overdrivebeta.vercel.app/](https://project-overdrivebeta.vercel.app/) (add `?map=london`).
+
 ## v0.1.3 — 2026-12-22
 
 Live URL moved to [https://project-overdrivebeta.vercel.app/](https://project-overdrivebeta.vercel.app/) after the Vercel project rename to `project-overdrive-beta`. The old `project-overdrive-sigma.vercel.app` address still works. No game code changed.

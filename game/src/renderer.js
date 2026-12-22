@@ -57,6 +57,8 @@ import {CHUNK,LENGTH,chunks as CHUNK_COUNT,chunkDelta,wrap,roadPoint,heading,cur
 import {CITY} from './maps/index.js'
 import {CityWorld} from './city.js'
 import {activePack} from './london-pack.js'
+import {buildLondonSignals} from './london-signals.js'
+import {districtFixtures} from './london-districts.js'
 
 const V=T.Vector3, M=T.Matrix4
 const defaultViews=[
@@ -243,6 +245,9 @@ export class Renderer {
     if(CITY){
       this.nature.depth=this.shadowDepth
       this.city=new CityWorld(this.u,this.materials,this.scene)
+      // Signal heads come from manifest.signalHeads; with none this is a no-op.
+      this.londonSignals=buildLondonSignals(activePack()?.manifest?.signalHeads||[])
+      if(this.londonSignals?.count)this.scene.add(this.londonSignals.group)
       this.materials.hill=this.city.groundMat
       this.materials.apron=this.city.groundMat
       this.lampShadowTarget=target(1024,1024,true)
@@ -447,7 +452,7 @@ export class Renderer {
     if(!this.city)return
     const manifest=activePack()?.manifest
     const records=manifest?.lampPools?.lamps||[]
-    const fixtures=manifest?.fixtures||[]
+    const fixtures=[...(manifest?.fixtures||[]),...districtFixtures()]
     const p=this.camera.position
     const candidates=[]
     for(const lamp of records){
@@ -455,12 +460,12 @@ export class Renderer {
       if(!pos)continue
       const dx=pos[0]-p.x,dy=pos[1]-p.y,dz=pos[2]-p.z,dist=dx*dx+dy*dy+dz*dz
       if(dist>92*92)continue
-      candidates.push({key:'lamp:'+lamp.chunk+':'+lamp.d,source:lamp,pos,colour:lamp.poolColour||[255,196,120],radius:lamp.radius||14,power:1.1,dist,shadow:true,d:lamp.d})
+      candidates.push({key:'lamp:'+lamp.chunk+':'+lamp.d+':'+(lamp.side||0),source:lamp,pos,colour:lamp.poolColour||[255,196,120],radius:lamp.radius||14,power:1.35,dist,shadow:true,d:lamp.d})
     }
     for(const f of fixtures){
       const pos=f.pos,dx=pos[0]-p.x,dy=pos[1]-p.y,dz=pos[2]-p.z,dist=dx*dx+dy*dy+dz*dz
       if(dist>34*34)continue
-      candidates.push({key:'fixture:'+f.label,source:f,pos,colour:f.colour||[255,214,170],radius:f.radius||5,power:(f.strength||1)*.36,dist,shadow:false,d:f.d||d})
+      candidates.push({key:'fixture:'+f.label,source:f,pos,colour:f.colour||[255,214,170],radius:(f.radius||5)*1.35,power:(f.strength||1)*.42,dist,shadow:false,d:f.d||d})
     }
     candidates.sort((a,b)=>a.dist-b.dist)
     const chosen=candidates.slice(0,8)
@@ -723,6 +728,7 @@ export class Renderer {
     this.stream(d)
     this.barriers.apply(s.rails,this.chunks,this.index)
     this.rig.update(d,time)
+    this.londonSignals?.update(time,d)
     this.u.timedRun.value=Number(!!(s.racing||s.competing))
     this.forte.update(d,time)
     this.cascade.update(d,this.nature.density)

@@ -1,7 +1,7 @@
 # Public repository licence record
 
-Checked on 2026-12-21 for the `public` branch. This file lists the third-party
-items in the public tree, and the items left out on purpose.
+Checked on 2026-12-22 (second sync) for the `public` branch. This file lists the
+third-party items in the public tree, and the items left out on purpose.
 
 Rule used: publish a file only when its licence allows redistribution in a
 public repository, and only when its credit line and licence notice stay with
@@ -9,11 +9,12 @@ it. When in doubt, leave the file out and write it here.
 
 The public tree combines:
 
-- the docs repository (`master`): the five canon design documents and the 40
-  Markdown pipeline docs in `docs/pipeline/`;
-- the browser game repository (branch `overdrive`, commit `2f4421c`):
-  `game/src/`, `game/tests/`, `game/public/` (shareable assets),
-  `game/server/`, and the root project files needed to run it.
+- the docs repository (`master`): the five canon design documents and the 47
+  Markdown pipeline docs in `docs/pipeline/`, plus the gameplay audit in
+  `docs/pipeline/audit/`;
+- the browser game repository (branch `overdrive`, commit `2c777b8`):
+  `game/src/`, `game/tests/`, `game/public/` (shareable assets), `game/server/`,
+  and the root project files needed to run it.
 
 ## 1. Licence of our own work
 
@@ -33,6 +34,13 @@ The public tree combines:
 | "Hypnothis" — Kevin MacLeod | `game/public/sound/Afterglow.mp3` (file name kept from STRADA) | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | Required credit line in section 4 below. Also in `game/CREDITS.md` and `README.md`. | YES | CC BY 4.0 allows redistribution with attribution. The credit line is kept. |
 | "Water Prelude" — Kevin MacLeod | `game/public/sound/Highline.mp3` (file name kept from STRADA) | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | Required credit line in section 4 below. Also in `game/CREDITS.md` and `README.md`. | YES | CC BY 4.0 allows redistribution with attribution. The credit line is kept. |
 | Project Overdrive London pack v001 | `game/public/london/v001/` (`london-chunks.bin`, `london-kit.bin`, `london-skyline.bin`, `manifest.json`, `textures/`) | Original PROJECT OVERDRIVE work | No third-party credit needed. `manifest.json` states: "All slice v001-v003 assets are original PROJECT OVERDRIVE work. No external files, no duty." | YES | Original work. |
+| Project Overdrive London prop kit v004 | `game/public/london/v004/` (`props-kit.json`, `exports/` 24 GLBs, `README.md`) | Original PROJECT OVERDRIVE work | No third-party credit needed. `props-kit.json` states: "Original PROJECT OVERDRIVE work". | YES | Original work. |
+| Project Overdrive London shop glow kit v005 | `game/public/london/v005/` (`shop-kit.json`, `exports/` 26 GLBs, `textures/` 3 atlases, `README.md`) | Original PROJECT OVERDRIVE work | No third-party credit needed. `shop-kit.json` states: "Original PROJECT OVERDRIVE work". | YES | Original work. |
+| Project Overdrive London landmark LOD chains v006 | `game/public/london/v006/` (`landmarks.json`, 6 `.bin` LOD meshes, `atlas/` 7 PNG pages, `README.md`) | Derived from 3DMR models 117 (Elizabeth Tower) and 122 (Tower Bridge) by ysimonx, CC0 1.0 Universal; ambientCG textures, CC0 1.0 | No credit required. Courtesy note: footprint data © OpenStreetMap contributors (ODbL). Sources: https://3dmr.eu/model/117, https://3dmr.eu/model/122, https://ambientcg.com. | YES | CC0 1.0 allows redistribution without conditions. |
+| Project Overdrive London building kit v007 | `game/public/london/v007/` (`building-kit.json`, `placements.json`, `exports/` 22 GLBs, `README.md`) | Original PROJECT OVERDRIVE work | No third-party credit needed. `building-kit.json` states: "Original PROJECT OVERDRIVE work". | YES | Original work. |
+| Project Overdrive London facade runtime pages v008 | `game/public/london/v008/` (3 PNG pages, `manifest.json`, `README.md`, `HANDOFF.md`) | Original PROJECT OVERDRIVE work | No third-party credit needed. `manifest.json` states: "Original PROJECT OVERDRIVE work. No external files". | YES | Original work. |
+| Project Overdrive London street-level detail kit v009 | `game/public/london/v009/` (`detail-kit.json`, `manifest.json`, `placements.json`, `exports/` 28 GLBs, `README.md`) | Original PROJECT OVERDRIVE work | No third-party credit needed. `detail-kit.json` states: "Original PROJECT OVERDRIVE asset". | YES | Original work. |
+| Project Overdrive London shop interior rooms v009b | `game/public/london/v009b_interiors/` (`interiors-kit.json`, `manifest.json`, `placements.json`, `exports/` 14 GLBs, `README.md`) | Original PROJECT OVERDRIVE work | No third-party credit needed. `interiors-kit.json` states: "Original PROJECT OVERDRIVE asset". | YES | Original work. |
 | Project Overdrive loading plates | `game/public/plates/1.webp` to `9.webp` | Original PROJECT OVERDRIVE work | No third-party credit needed. Recorded in `game/CREDITS.md`. | YES | Original renders; replaced the earlier plates in game commit `cd3d8ac`. |
 | Project Overdrive code and docs | Everything else in this tree | MIT | [LICENCE](LICENCE) | YES | Our own work. |
 
@@ -52,10 +60,12 @@ in this tree. Their own licences apply when `npm install` fetches them.
 | `game/art/` (Blender scenes and generators, about 54 MB) | Marked **to check** in `game/CREDITS.md`. | NO | Left out. Not needed to run or build the game from the included assets. |
 | `game/tools/` (capture and check scripts, 85 files) | Marked **to check** in `game/CREDITS.md`; one script contains a local-only path. | NO | Excluded by the brief. `npm run dev`, `npm test` and `npm run build` do not use `tools/`. |
 | `game/FILMS.md` and `game/README.md` (the upstream STRADA readme) | Docs for the upstream STRADA project and film workflow. | NO | They link excluded folders, film music not in the game, and the upstream hosted site. The public `README.md` replaces them. |
-| Uncommitted working-tree changes in the game repository (chat 13 / chat 10 work in progress: modified `src/city.js`, `src/light.js`, `src/london-surface.js`, `src/main.js`, `src/optics.js`, `src/renderer.js`, `src/surface.js`; untracked `public/london/v005/`, `src/london-shops.js`, `tools/strada/import-london-v005.mjs`) | Not reviewed; not committed to game HEAD. | NO | The export uses committed game HEAD `2f4421c` only, so the snapshot is coherent and testable. |
+| Uncommitted working-tree changes in the game repository (v011 street-life work in progress: modified `src/city.js`, `src/london-buildings.js`, `src/main.js`; untracked `public/london/v011/`, `src/london-streetlife.js`, `tests/london-streetlife.test.js`; temporary folders `.v015wt/` and `uploads/`) | Not committed to game HEAD. | NO | The export uses committed game HEAD `2c777b8` only, so the snapshot is coherent and testable. |
+| London v006 staged sources in `assets/london/v006/` (14 Vinish.dev GLBs, Poly Haven and ambientCG source textures, HDRI, ready GLBs, Blender files, about 151 MiB) | Vinish.dev CC BY 4.0 (credit required); Poly Haven, 3DMR and ambientCG CC0 1.0 | NO | Only the runtime landmark LOD chains derived from 3DMR 117/122 (CC0, ysimonx) and ambientCG textures (CC0) are in `game/public/london/v006/`. No Vinish.dev file is in the public tree. |
+| London source Blender files, build scripts and review renders in `assets/london/` (v004 to v011) | Original PROJECT OVERDRIVE work | NO | Source files. The public tree keeps only the runtime copies in `game/public/london/`. |
 | Docs repo internal records: `AGENTS.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `MEMORY.md`, `MEMORY_SYSTEM.md`, `TASK_SYSTEM.md`, `SECURITY.md`, `ART_DIRECTION.md`, `UI_DIRECTION.md`, `docs/COMPLETED.md`, `docs/tasks/`, `docs/decisions/`, `docs/knowledge/` (including the licence record), `docs/research/`, `docs/blender/` | Internal studio records. | NO | Not requested for the public tree; they hold working notes, task records and internal process. |
 | Docs repo `assets/`, `src/` (Roblox Luau), `tools/`, `scratch/`, `.cloud-attachments/`, `.freebuff/`, temporary logs and images | Mixed third-party assets and internal build files (Renderpeople, Quaternius, Kenney, Fab, Poly Haven, vinish, and others). | NO | Large binaries and third-party library downloads; not licence-cleared as a set and not part of the browser game. The Unreal and Roblox work stays private and frozen. |
-| `docs/pipeline/` non-Markdown content: 41 JSON manifests and data files (for example `london_*_placement.json`, `strada_*_manifest.json`, `real_london_assets_manifest.json`), plus the `_backup/` and `char_test_shots/` folders | Internal build and placement data. | NO | Not docs. Some refer to local paths or third-party assets. Only the 40 Markdown pipeline docs are published. |
+| `docs/pipeline/` non-Markdown content: 41 JSON manifests and data files (for example `london_*_placement.json`, `strada_*_manifest.json`, `real_london_assets_manifest.json`), plus the `_backup/` and `char_test_shots/` folders | Internal build and placement data. | NO | Not docs. Some refer to local paths or third-party assets. Only the Markdown pipeline docs (47) and the gameplay audit are published. |
 | Everything marked **to check** in `game/CREDITS.md` | Unknown or unverified. | NO | In doubt, left out. |
 
 ## 4. Required credit lines
@@ -77,15 +87,16 @@ http://creativecommons.org/licenses/by/4.0/
 ## 5. Checks on the public tree
 
 - Built from documented sources only: docs repo `master` (canon docs, sanitized
-  pipeline Markdown) and game repo `overdrive` HEAD `2f4421c`.
-- 19 pipeline docs had local drive paths replaced by repo-relative paths. The
-  canon docs needed no change.
+  pipeline Markdown) and game repo `overdrive` HEAD `2c777b8` (second sync,
+  2026-12-22).
+- 7 new pipeline docs, the gameplay audit and 3 London asset READMEs had local
+  drive paths replaced by repo-relative paths. The canon docs needed no change.
 - Scan for secrets, private key blocks, access tokens and API keys: 0 hits.
 - Scan for email addresses: 0 hits.
 - Scan for Windows user-folder paths and local drive-letter paths: 0 hits after
   sanitizing.
-- No `node_modules/`, `dist/`, `tools/`, review screenshots or working-repo
-  `.git` history are in the tree.
+- No `node_modules/`, `dist/`, `tools/`, `art/`, `brand/`, `media/`, character
+  GLBs, review screenshots or working-repo `.git` history are in the tree.
 
 ## 6. Limits
 

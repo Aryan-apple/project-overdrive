@@ -97,7 +97,7 @@ export function packBlocks(i){
   return list&&list.length?list:null
 }
 // Parse a whole pack folder: manifest already fetched, binaries as ArrayBuffers.
-export function buildPack(manifest,{kit,chunks,skyline}={}){
+export function buildPack(manifest,{kit,chunks,skyline,textures}={}){
   const byChunk=[]
   if(chunks){
     for(const m of chunks.meshes){
@@ -115,6 +115,7 @@ export function buildPack(manifest,{kit,chunks,skyline}={}){
     kit:kit||null,
     chunks:byChunk,
     skyline:skyline?skyline.meshes:null,
+    textures:textures||null,
   }
 }
 
@@ -140,6 +141,23 @@ export async function loadLondonPack(base){
     texture.generateMipmaps=true
     texture.anisotropy=4
     texture.colorSpace=key==='data_atlas'?T.NoColorSpace:T.SRGBColorSpace
+    texture.needsUpdate=true
+    textures[key]=texture
+  }
+  // Half Light hero maps (existing pack textures): source GLB UVs are glTF
+  // top-left, so keep flipY off; colour is sRGB, normal and roughness raw.
+  for(const key of ['half_light_color','half_light_normal','half_light_rough']){
+    const entry=manifest.textures?.[key]
+    if(!entry){console.warn('London pack missing texture '+key);continue}
+    const texture=await loader.loadAsync(new URL(entry.file,base).href)
+    texture.name='London '+key
+    texture.flipY=false
+    texture.wrapS=texture.wrapT=T.ClampToEdgeWrapping
+    texture.minFilter=T.LinearMipmapLinearFilter
+    texture.magFilter=T.LinearFilter
+    texture.generateMipmaps=true
+    texture.anisotropy=4
+    texture.colorSpace=key==='half_light_color'?T.SRGBColorSpace:T.NoColorSpace
     texture.needsUpdate=true
     textures[key]=texture
   }

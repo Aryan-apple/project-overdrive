@@ -277,7 +277,7 @@ const final=/*glsl*/`
     c+=sunTint*volume*.221;
     c+=sunTint*beams*(.425+exp(-d*3.35)*1.11);
 #ifdef LONDON_NIGHT
-    c+=vec3(1.,.865,.718)*(.093*aura.rgb+.052*glow)*(1.-.581*backlight)*1.34;
+    c+=vec3(1.,.865,.718)*(.093*aura.rgb+.052*glow)*(1.-.581*backlight)*2.0;
 #else
     c+=vec3(1.,.968,.932)*(.093*aura.rgb+.052*glow)*(1.-.581*backlight);
 #endif
@@ -299,15 +299,17 @@ const final=/*glsl*/`
     float compressed=.311*excess/(.311+excess*.771);
     c*=1.-(excess-compressed)*.854/max(.001,broad);
 #ifdef LONDON_NIGHT
-    c+=.0073*(noise(gl_FragCoord.xy)-.5)*.72;
-    c=(c-.205)*1.22+.205;
+    c+=.0073*(noise(gl_FragCoord.xy)-.5)*.6;
+    // London night: keep blacks deep and let the real sources carry the
+    // picture (no lifted black floor; gentle contrast and cool toe only).
+    c=(c-.175)*1.12+.175;
     c=max(c,vec3(0.));
     float gradedLuma=lum(c);
-    c=mix(vec3(gradedLuma),c,1.12);
-    float shadowToe=1.-smoothstep(.06,.46,gradedLuma);
-    float warmShoulder=smoothstep(.27,.78,gradedLuma);
-    c+=vec3(-.009,.004,.024)*shadowToe;
-    c+=vec3(.024,.009,-.006)*warmShoulder;
+    c=mix(vec3(gradedLuma),c,1.10);
+    float shadowToe=1.-smoothstep(.05,.40,gradedLuma);
+    float warmShoulder=smoothstep(.30,.85,gradedLuma);
+    c+=vec3(-.006,.001,.014)*shadowToe;
+    c+=vec3(.012,.005,-.003)*warmShoulder;
 #else
     c+=.0073*(noise(gl_FragCoord.xy)-.5);
 #endif

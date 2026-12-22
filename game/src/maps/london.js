@@ -200,6 +200,25 @@ export const gaps=[
   [2750,2820,-1], // yards on the return
   [2780,2860,1],
 ]
+// River patches (v015 Tower Bridge fit). Data drives the v007 gap and the
+// water/quay meshes built in src/london-river.js; no map rebuild.
+// gap: v007 blocks whose centre lies inside are dropped at load (both sides),
+//   so the terrace rows stop where the 244 m bridge abutments run into them.
+//   The effective cleared span is 1556.652-1636.902 (the two blocks living at
+//   the gap edges). Districts and landmark distances are unchanged.
+// water: flat river plane at world y = level between d0..d1, |l| <= lateral,
+//   following the road bend in road-frame strips. level 18.8 is about 3.0 m
+//   below the road at d 1594 and 1.0 m below the bridge deck underside.
+// quay: stone wall ring: causeway wall at |l| edge..edge+width across the
+//   river with a low parapet (parapet above the pavement), bank walls at d0
+//   and d1 with a low quay top (bank above ground), lateral walls at |l| = lateral.
+//   bed is the wall footing below the water plane.
+export const riverPatches=[{
+  id:'tower-bridge',
+  gap:{d0:1552,d1:1635},
+  water:{d0:1558,d1:1636,level:18.8,bed:16.4,lateral:60},
+  quay:{edge:9.0,width:0.5,parapet:0.35,bank:0.3},
+}]
 // Slice landmark (placeholder) and skyline cluster positions (d, l, w, depth, h).
 export const landmarks=[
   // Placeholder Elizabeth Tower on the right at the Westminster / South Bank

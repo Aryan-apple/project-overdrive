@@ -3,6 +3,15 @@
 This file lists the public releases and the internal milestones that led to
 them. All dates are in 2026.
 
+## v0.1.2 — 2026-12-22
+
+Browser build deployed to Vercel and live at
+[https://project-overdrive-sigma.vercel.app/](https://project-overdrive-sigma.vercel.app/).
+No game code changed.
+
+- README: new "Play in your browser" line with the live link and the `?map=london` address.
+- Release asset: `project-overdrive-v0.1.2.zip` (the public tree at this tag).
+
 ## v0.1.1 — 2026-12-22
 
 README and project history pass. No game code changed.

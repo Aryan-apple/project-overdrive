@@ -14,8 +14,13 @@ game. The browser build is a playable prototype, not the finished campaign.
 
 ![Passo Sera at sunset, the start of the free drive](game/public/plates/1.webp)
 
-**Status:** version `v0.1.1`, an open prototype. Last updated: 2026-12-22. See
+**Status:** version `v0.1.2`, an open prototype. Last updated: 2026-12-22. See
 [CHANGELOG.md](CHANGELOG.md).
+
+**Play in your browser:** [https://project-overdrive-sigma.vercel.app/](https://project-overdrive-sigma.vercel.app/).
+This is the current prototype build from branch `public`. Add `?map=london` to
+the address to open the London loop:
+[https://project-overdrive-sigma.vercel.app/?map=london](https://project-overdrive-sigma.vercel.app/?map=london).
 
 ## Download and play
 

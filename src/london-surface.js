@@ -16,22 +16,14 @@ void main(){
   gl_Position=projectionMatrix*vec4(eyeRelative,1.);
 }`
 
-const fragment=`
-uniform sampler2D londonMasonry,londonData,londonTrim;
+// Shared local lamp pool code (used by the LDN1 surface, the v004 street
+// props and the Half Light hero facade). Expects varying vec3 P and uniforms
+// lampShadowAtlas, lampShadowVP, lampPositionRadius, lampColourPower, dusk, lampsOn.
+export const lampCode=`
 uniform sampler2DShadow lampShadowAtlas;
 uniform mat4 lampShadowVP[4];
 uniform vec4 lampPositionRadius[8];
 uniform vec4 lampColourPower[8];
-uniform float londonFamily,lampsOn,damp;
-varying vec3 P,N,paint;
-varying vec2 coord,fUV;
-varying float cell,facadeCell;
-vec2 tileUV(float id,vec2 local,vec2 grid){
-  // Atlas files are PNG top-down and TextureLoader flips them for WebGL UVs.
-  vec2 tile=vec2(mod(id,grid.x),grid.y-1.-floor(id/grid.x));
-  vec2 inner=mix(vec2(.035),vec2(.965),fract(local));
-  return (tile+inner)/grid;
-}
 float lampShadow(int slot){
   vec4 q=lampShadowVP[slot]*vec4(P,1.);
   vec3 p=q.xyz/q.w*.5+.5;
@@ -61,6 +53,21 @@ vec3 pools(vec3 n){
   }
   return outLight*(.5+.5*dusk)*(.55+.45*lampsOn);
 }
+`
+
+const fragment=`
+uniform sampler2D londonMasonry,londonData,londonTrim;
+uniform float londonFamily,lampsOn,damp;
+varying vec3 P,N,paint;
+varying vec2 coord,fUV;
+varying float cell,facadeCell;
+vec2 tileUV(float id,vec2 local,vec2 grid){
+  // Atlas files are PNG top-down and TextureLoader flips them for WebGL UVs.
+  vec2 tile=vec2(mod(id,grid.x),grid.y-1.-floor(id/grid.x));
+  vec2 inner=mix(vec2(.035),vec2(.965),fract(local));
+  return (tile+inner)/grid;
+}
+${lampCode}
 // Procedural warm room behind a lit window: lamp near the ceiling, darker
 // furniture band at the sill, occasional curtain. Reads as an interior, not a
 // flat panel, at street distance and in close-ups.
@@ -172,6 +179,96 @@ export function londonMaterial(uniforms,family,atlases){
     side:T.DoubleSide,
   })
   m.name=['London masonry','London trim','London glass','London glow'][family]||'London surface'
+  m.userData.own=false
+  return m
+}
+
+// Half Light hero facade: the original v001 Half Light front mesh (painted
+// windows, lettering, panelled doors) with the authored hero colour, normal
+// and roughness maps sampled through its source UVs. The map files are the
+// existing pack textures (manifest.textures.half_light_*), no new art.
+const heroVertex=`
+varying vec3 P,N;
+varying vec2 vUv;
+void main(){
+  P=position;N=normal;vUv=uv;
+  vec3 eyeRelative=mat3(viewMatrix)*(P-cameraPosition);
+  gl_Position=projectionMatrix*vec4(eyeRelative,1.);
+}`
+const heroDecl=`
+uniform sampler2D halfColor,halfNormal,halfRough;
+uniform float lampsOn,damp;
+varying vec3 P,N;
+varying vec2 vUv;
+`
+const heroFragment=`
+void main(){
+  vec3 n=normalize(N),view=normalize(eyePos-P);
+  if(dot(n,view)<0.)n=-n;
+  // Build a tangent frame from screen-space derivatives of position and UV.
+  vec3 dp1=dFdx(P),dp2=dFdy(P);
+  vec2 du1=dFdx(vUv),du2=dFdy(vUv);
+  vec3 T=dp1*du2.y-dp2*du1.y;
+  T=T-n*dot(n,T);
+  T=dot(T,T)>1.e-10?normalize(T):normalize(cross(n,vec3(0.,1.,0.)));
+  vec3 B=cross(n,T);
+  vec3 nm=texture2D(halfNormal,vUv).xyz*2.-1.;
+  vec3 wn=normalize(T*nm.x+B*nm.y+n*max(nm.z,.25));
+  vec3 albedo=texture2D(halfColor,vUv).rgb;
+  float rough=clamp(texture2D(halfRough,vUv).g,0.,1.);
+  vec3 local=pools(wn);
+  float sh=surfaceLight(P,wn);
+  float nl=max(0.,dot(wn,sun));
+  float wet=clamp(1.-rough+.22*damp,0.,1.);
+  // Damp stone and paint: darker diffuse, glossy lamp highlights.
+  vec3 base=albedo*(1.-.16*wet*(.4+.6*damp));
+  vec3 c=base*(ambientLight(wn,P)+(nl+.12)*sh*keyLight+bounce*.07);
+  c+=base*local*1.85;
+  c+=mix(vec3(.95,.96,1.),albedo,.55)*local*wet*(.45+.55*lampsOn);
+  float fres=pow(1.-sat(dot(wn,view)),4.);
+  c+=base*bounce*fres*wet*.6;
+  gl_FragColor=vec4(aerial(c,P),1.);
+}`
+export function londonHeroMaterial(uniforms,textures){
+  const m=new T.ShaderMaterial({
+    vertexShader:heroVertex,
+    fragmentShader:common+heroDecl+lampCode+heroFragment,
+    uniforms:{...uniforms,halfColor:{value:textures.half_light_color},halfNormal:{value:textures.half_light_normal},halfRough:{value:textures.half_light_rough}},
+    side:T.DoubleSide,
+    polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,
+  })
+  m.name='London Half Light hero facade'
+  m.userData.own=false
+  return m
+}
+
+// Hero glow pieces (lantern glass, lit sign faces) are flat emissive in the
+// source GLB: tone colour drives a warm lamp or sign emission.
+const heroGlowVertex=`
+attribute vec3 tone;
+varying vec3 P,tint;
+void main(){
+  P=position;tint=tone;
+  vec3 eyeRelative=mat3(viewMatrix)*(P-cameraPosition);
+  gl_Position=projectionMatrix*vec4(eyeRelative,1.);
+}`
+const heroGlowFragment=`
+uniform float lampsOn;
+varying vec3 P,tint;
+void main(){
+  float strength=tint.b<.8?3.0:1.7;
+  vec3 c=tint*strength*(.80+.20*lampsOn);
+  gl_FragColor=vec4(aerial(c,P),1.);
+}`
+export function londonHeroGlowMaterial(uniforms){
+  const m=new T.ShaderMaterial({
+    vertexShader:heroGlowVertex,
+    fragmentShader:common+heroGlowFragment,
+    uniforms:{...uniforms},
+    side:T.DoubleSide,
+    polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,
+  })
+  m.name='London Half Light hero glow'
   m.userData.own=false
   return m
 }

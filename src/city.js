@@ -20,8 +20,9 @@ import * as T from 'three'
 import {CHUNK,LENGTH,chunks as CHUNK_COUNT,chunkDelta,altitude,heading,roadPoint,random} from './route.js'
 import {districts,gaps,landmarks,skyline,TONES,TRIM_TONES} from './maps/london.js'
 import {packChunk,packSkyline,packBlocks,activePack} from './london-pack.js'
-import {londonMaterial} from './london-surface.js'
+import {londonMaterial,londonHeroMaterial,londonHeroGlowMaterial} from './london-surface.js'
 import {activeShops,shopMaterials,buildChunkShops,buildLondonHalos} from './london-shops.js'
+import {activeProps,propMaterials,buildChunkProps,buildHalfLightHero} from './london-props.js'
 
 const rgb=a=>[a[0]/255,a[1]/255,a[2]/255]
 const ROOF=rgb(TRIM_TONES.roof), CREAM=rgb(TRIM_TONES.cream), SHOP=rgb(TRIM_TONES.shop)
@@ -471,9 +472,32 @@ export class CityWorld {
       this.halos=halos
       this.root.add(halos)
     }
+    // v004 street props: one merged vertex-colour draw per chunk LOD.
+    if(activeProps())this.propMats=propMaterials(u)
+    // Half Light hero facade: original v001 front mesh with the authored hero
+    // colour, normal and roughness maps. Kept apart from the four LDN1 groups.
+    const heroBlock=chunkBlocks(0).find(b=>b.kind==='half_light')
+    const heroIdx=heroBlock?pack?.manifest?.assets?.findIndex(a=>a.id===heroBlock.asset):-1
+    if(heroBlock&&pack?.kit&&pack?.textures?.half_light_color&&heroIdx>=0){
+      const hg=buildHalfLightHero(pack.kit,heroBlock,heroIdx)
+      if(hg){
+        this.hero=[
+          new T.Mesh(hg.masonry,londonHeroMaterial(u,pack.textures)),
+          new T.Mesh(hg.glow,londonHeroGlowMaterial(u)),
+        ]
+        for(const [k,m] of this.hero.entries()){
+          m.name='London Half Light hero '+(k?'glow':'masonry')
+          m.userData.own=true
+          m.userData.family='hero'
+          m.visible=false
+          this.root.add(m)
+        }
+      }
+    }
     this.chunks=[]
     this.triangles=0
     this.drawables=0
+    if(this.hero)for(const m of this.hero){this.triangles+=m.geometry.index.count/3;this.drawables++}
     for(let i=0;i<CHUNK_COUNT;i++)this.chunks.push(this.buildChunk(i))
     const realSky=packSkyline()
     const sg=realSky?packedGeometry(realSky,pack?.manifest,'masonry'):addAtlasCells(skylineMesh(this.mats),pack?.manifest,'masonry')
@@ -552,13 +576,32 @@ export class CityWorld {
         this.drawables++
       }
     }
+    // v004 kit props (cars, sills, cornices, chimneys, fence, park strip).
+    const props=[[],[]]
+    if(this.propMats&&activeProps()){
+      const lods=buildChunkProps(blocks,i)
+      for(let k=0;k<2;k++){
+        const g=lods[k];if(!g)continue
+        const mesh=new T.Mesh(g,this.propMats)
+        mesh.name='London '+i+' LOD'+k+' props'
+        mesh.userData.own=true
+        mesh.userData.family='props'
+        mesh.visible=false
+        this.root.add(mesh)
+        props[k].push(mesh)
+        if(k===0)box.union(g.boundingBox)
+        this.triangles+=g.index.count/3
+        this.drawables++
+      }
+    }
     if(box.isEmpty())box.setFromCenterAndSize(roadPoint((start+end)/2,0).setY(altitude((start+end)/2)+10),new T.Vector3(120,40,CHUNK))
-    return {i,start,end,box,band:2,groups,extras}
+    return {i,start,end,box,band:2,groups,extras,props}
   }
   // Called by the renderer after the valley chunk visibility loop. `d` is the
   // camera station, `back`/`ahead` are the active pass window in metres.
   visible(pass,camera,d,back,ahead){
     const p=camera.position
+    let heroMode=-1
     for(const rec of this.chunks){
       const off=chunkDelta(d,rec.i*CHUNK)      // chunk start minus camera station
       const span=rec.end-rec.start
@@ -589,7 +632,17 @@ export class CityWorld {
         if(k===1&&mode===2)v=mesh.userData.family==='shop_opaque'&&pass===0
         mesh.visible=v
       }
+      // Street props: LOD0 near, LOD1 ahead to 260 m; never in probe/shadow and
+      // kept out of the mirror pass (small shapes, saves draws in the reflection).
+      for(let k=0;k<2;k++)for(const mesh of rec.props?.[k]||[]){
+        let v=mode===k&&pass!==1
+        if(k===1&&off>150)v=false
+        mesh.visible=v
+      }
+      if(rec.i===0)heroMode=mode
     }
+    // Half Light hero: LOD0 in main, LOD1 masonry window in mirrors, hidden in probe/shadow.
+    if(this.hero)for(const [k,m] of this.hero.entries())m.visible=(pass===0&&heroMode===0)||(pass===1&&heroMode===1&&k===0)
     if(this.halos)this.halos.visible=pass===0||pass===1
     this.sky.visible=pass===0||pass===2
   }

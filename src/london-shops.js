@@ -173,9 +173,9 @@ function planChunk(blocks,kit){
     if(!(Number.isFinite(b.d0)&&Number.isFinite(b.d1)&&Number.isFinite(b.front)&&Number.isFinite(b.depth)))continue
     const side=b.side||1,w=b.d1-b.d0,dc=(b.d0+b.d1)/2
     if(b.kind==='half_light'){
-      // The Half Light pub front: two bar interior bays and a wide warm spill.
-      add(b,'interior_bar',dc,.55,.16,1.42,.84)
-      add(b,'spill',dc,.014,.22,1.6,1)
+      // The Half Light pub front now carries the authored v001 hero maps, so
+      // only the warm pavement spill from the v005 kit stays here.
+      add(b,'spill',dc,.014,.20,1.65,1)
       continue
     }
     if(b.kind!=='terrace')continue

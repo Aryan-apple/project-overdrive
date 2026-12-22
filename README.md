@@ -14,6 +14,9 @@ game. The browser build is a playable prototype, not the finished campaign.
 
 ![Passo Sera at sunset, the start of the free drive](game/public/plates/1.webp)
 
+**Status:** version `v0.1.1`, an open prototype. Last updated: 2026-12-22. See
+[CHANGELOG.md](CHANGELOG.md).
+
 ## Download and play
 
 Take the release zip from the [v0.1.0 release](https://github.com/Aryan-apple/project-overdrive/releases/tag/v0.1.0):
@@ -42,6 +45,11 @@ addresses and commands.
 - [People and cars](#people-and-cars)
 - [Chapters and missions](#chapters-and-missions)
 - [What works now](#what-works-now)
+- [Roadmap](#roadmap)
+- [Where the project is going](#where-the-project-is-going)
+- [Project history and engine](#project-history-and-engine)
+- [Art, assets and Blender](#art-assets-and-blender)
+- [How the work is organised](#how-the-work-is-organised)
 - [Run it](#run-it)
 - [Docs](#docs)
 - [Credits and licence](#credits-and-licence)
@@ -118,6 +126,67 @@ Every mission is described in [MISSION_DESIGN.md](MISSION_DESIGN.md).
 Not built yet: Paris and Italy maps, most missions, real character models and
 animation, police pursuit, and the full London loop.
 
+## Roadmap
+
+The items below match what is in this repository today.
+
+- [x] Design documents: game, story, characters, missions and technical architecture
+- [x] Browser build on the STRADA engine: Passo Sera free drive, time trial, road race, garage, cockpit views and photo mode
+- [x] Main menu with the `Passo Sera` / `London` switch
+- [x] Campaign framework and the stand-in prologue mission (PR-01)
+- [x] First real London assets at the start of the loop: terraces, the Half Light bar front, street furniture, road paint, the Elizabeth Tower, the Parliament frontage and the skyline
+- [x] Licence gate for the public tree: [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md)
+- [x] London building kit v007 and the v008 facade texture pages, built and checked in the private working tree
+- [ ] Import the v007 buildings into the game and check their performance
+- [ ] The full London loop and the rest of the London look
+- [ ] The Paris map
+- [ ] The Italy map
+- [ ] The rest of the campaign missions
+- [ ] Real character models and animation
+- [ ] Police pursuit
+
+## Where the project is going
+
+London is the current focus. Paris is the next city. Italy comes after Paris.
+The campaign is a prologue and three chapters. [MISSION_DESIGN.md](MISSION_DESIGN.md)
+holds the mission list, the rules and the fail states.
+
+These are design targets. This file gives no dates.
+
+## Project history and engine
+
+The game was first built in Unreal Engine 4.27.2. That work is finished and kept
+frozen. It is not part of this repository.
+
+This repository is now a browser build, written in JavaScript with WebGL and
+Three.js, built on the open-source **STRADA** engine. The team moved to the
+browser because the browser build runs anywhere with no engine install. It also
+lets the team work faster on the look and on the story.
+
+## Art, assets and Blender
+
+The art is built in Blender 5.3.1 and exported as GLB for the browser. These
+asset kits exist in the private working tree:
+
+| Kit | Note |
+| --- | --- |
+| London building kit v007 | 11 building variants for the rest of the London loop (stucco bays, mansion blocks, City offices, the Canary Wharf tower base and Docklands sheds), each as LOD0 and LOD1. Built and checked. Not placed in the game yet. |
+| v008 facade texture pages | 18 seamless pages (6 tiles x basecolour, normal and roughness, 1,024 px) for the v007 building facades. |
+| Landmark set | The Elizabeth Tower, the Parliament frontage and the skyline from slice v003 are in the public build. The wider set from the Unreal era (Tower Bridge, Admiralty Arch, Nelson's Column, Buckingham Palace and gantries) is frozen and still needs a GLB export. Tower Bridge and a London Eye silhouette for the loop are not built yet. |
+| Character set | The Elias test model (65,194 triangles, 52 bones, 52 face shapes) is built with MPFB2 and CC0 MakeHuman assets. It needs a budget pass before it can be used in crowds. Bella and Nathan are planned, not built. The character model files are not in the public tree because their source licence does not allow sharing. |
+| Props kit v004 | 12 street prop variants: two plane trees, railing, fence, bench, blank sign and awning, chimney, sill, cornice and three parked cars. Built and checked. Not placed in the game yet. |
+| Shop glow kit v005 | 13 shop pieces: lit interior cards, invented-name sign fascias, awnings, doors and pavement spill, with three texture atlases. In progress in the working tree. |
+
+The public tree is a subset of the working tree. Some bought or licensed assets
+cannot be shared. [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) lists what
+is left out and why.
+
+## How the work is organised
+
+- The studio works in parallel lanes: game code, Blender assets, asset integration and checks, audio and licences, and research.
+- Every change is checked against the tests and a performance gate before it counts as done.
+- Only checked work goes into this public tree.
+
 ## Run it
 
 You need Node.js 22.22 or a newer release.
@@ -162,6 +231,7 @@ Notes:
 | [MISSION_DESIGN.md](MISSION_DESIGN.md) | Mission list, rules and fail states |
 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) | Technical design |
 | [docs/pipeline/](docs/pipeline/) | Build pipeline and production notes |
+| [CHANGELOG.md](CHANGELOG.md) | Releases and internal milestones |
 | [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) | Licence gate: every item, credit line and exclusion |
 
 The design documents are targets, not a report of working code. They were

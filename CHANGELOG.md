@@ -1,0 +1,53 @@
+# Changelog
+
+This file lists the public releases and the internal milestones that led to
+them. All dates are in 2026.
+
+## v0.1.1 — 2026-12-22
+
+README and project history pass. No game code changed.
+
+- README: new sections for the roadmap, where the project is going, the project
+  history and engine, art and Blender asset kits, and how the work is organised.
+- README: new status line and a link to this changelog.
+- Added this `CHANGELOG.md`.
+- Release asset: `project-overdrive-v0.1.1.zip` (the public tree at this tag).
+
+## v0.1.0 — 2026-12-22
+
+First public release. Open prototype.
+
+- Design documents: `STORY_BIBLE.md`, `CHARACTER_BIBLE.md`,
+  `GAME_DESIGN_DOCUMENT.md`, `MISSION_DESIGN.md` and
+  `TECHNICAL_ARCHITECTURE.md`, plus the production notes in `docs/pipeline/`.
+- Licence gate: `PUBLIC_REPO_LICENCES.md` lists every third-party item, credit
+  line and excluded item.
+- Playable browser prototype: Passo Sera (free drive, time trial, road race,
+  garage, cockpit views, photo mode), the Project Overdrive main menu with the
+  `Passo Sera` / `London` switch, the London loop in progress, and the campaign
+  framework with the stand-in prologue mission (PR-01).
+- Release asset: `project-overdrive-v0.1.0.zip`.
+
+## Internal milestone — 2026-12-22
+
+London assets and nightlife work in the private working tree. Not a public
+release.
+
+- London building kit v007 built and checked: 11 building variants, 22 GLBs
+  (LOD0 and LOD1). Not placed in the game yet.
+- v008 facade texture pages: 6 tiles x 3 maps (basecolour, normal, roughness),
+  1,024 px, seamless.
+- London street prop kit v004 and shop glow kit v005 runtime copies.
+- Nightlife modules: signal and audio code with tests.
+
+## Internal milestone — 2026-12-21
+
+Start of the browser build and the first London assets. Not a public release.
+
+- Design documents and pipeline notes collected in the docs repository.
+- Direction change: the game moves from Unreal Engine 4.27.2 to a browser build
+  on the open-source STRADA engine.
+- STRADA web port, with Passo Sera as the playable route.
+- London slice v001 to v003 (Half Light bar front, terrace block, street
+  furniture, Elizabeth Tower, Parliament frontage, skyline) and London pack
+  v001.

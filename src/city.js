@@ -24,6 +24,7 @@ import {londonMaterial,londonHeroMaterial,londonHeroGlowMaterial} from './london
 import {activeShops,shopMaterials,buildChunkShops,buildLondonHalos} from './london-shops.js'
 import {activeProps,propMaterials,buildChunkProps,buildHalfLightHero} from './london-props.js'
 import {activeBuildings,applyKitCity} from './london-buildings.js'
+import {activeLandmarks,applyLandmarkCity} from './london-landmarks.js'
 import {districtFixtures,districtLightMaterial,buildDistrictLightChunk} from './london-districts.js'
 
 const rgb=a=>[a[0]/255,a[1]/255,a[2]/255]
@@ -515,6 +516,8 @@ export class CityWorld {
     this.skylineTriangles=sg.index.count/3
     // v007 building kit: swap grey-box chunks 15-41 for the real kit families.
     if(activeBuildings())this.kit=applyKitCity(this)
+    // v006 landmark v2 set: Elizabeth Tower and Tower Bridge (own materials).
+    if(activeLandmarks())this.landmarks=applyLandmarkCity(this,u)
     this.root.updateMatrixWorld(true)
     this.root.traverse(o=>{if(o.isMesh){o.matrixAutoUpdate=false;o.matrixWorldAutoUpdate=false}})
   }
@@ -670,6 +673,7 @@ export class CityWorld {
     }
     // Half Light hero: LOD0 in main, LOD1 masonry window in mirrors, hidden in probe/shadow.
     if(this.hero)for(const [k,m] of this.hero.entries())m.visible=(pass===0&&heroMode===0)||(pass===1&&heroMode===1&&k===0)
+    if(this.landmarks)this.landmarks.visible(pass,camera,d,back,ahead)
     if(this.halos)this.halos.visible=pass===0||pass===1
     this.sky.visible=pass===0||pass===2
   }

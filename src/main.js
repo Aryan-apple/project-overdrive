@@ -19,6 +19,7 @@ import {loadLondonPack} from './london-pack.js'
 import {loadLondonShops} from './london-shops.js'
 import {loadLondonProps} from './london-props.js'
 import {loadLondonBuildings} from './london-buildings.js'
+import {loadLondonLandmarks} from './london-landmarks.js'
 import {Input} from './input.js'
 import {HUD} from './hud.js'
 import {Menu} from './menu.js'
@@ -94,6 +95,7 @@ export class Strada {
     const report=loaderProgress(loader,document.getElementById('loadMessage'),!!window.__stradaFiles)
     report(0,'Opening the route')
     if(CITY){
+      try{await loadLondonLandmarks(new URL('london/v006/',document.baseURI).href)}catch(e){console.warn('London landmarks not loaded, placeholder landmarks used',e)}
       try{await loadLondonPack(new URL('london/v001/',document.baseURI).href)}catch(e){console.warn('London pack not loaded, grey-box city used',e)}
       try{await loadLondonShops(new URL('london/v005/',document.baseURI).href)}catch(e){console.warn('London shop kit not loaded, plain facades used',e)}
       try{await loadLondonProps(new URL('london/v004/',document.baseURI).href)}catch(e){console.warn('London props kit not loaded, street left bare',e)}

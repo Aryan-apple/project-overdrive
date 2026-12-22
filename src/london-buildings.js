@@ -2,8 +2,12 @@
 // New module, Chat 7 lane. Reads public/london/v007/building-kit.json and
 // placements.json, builds chunks 15-41 (d 1,200-3,300 m) as merged geometry
 // in the existing four LDN1 families (masonry, trim, glass, glow) per LOD, and
-// swaps them in for the grey-box chunks. No new material, shader, texture or
-// instanced set: the kit reuses masonry_atlas, data_atlas and trim_atlas.
+// swaps them in for the grey-box chunks. No new material or instanced set: the
+// kit uses the same four LDN1 materials; masonry and unlit glass sample the
+// v008 facade pages (public/london/v008, loaded here and passed to
+// london-surface.js via setLondonV008) while trim, glow and legacy geometry
+// stay on the v001 atlas. fillPlanGap() adds the left-side kit blocks in the
+// map gap [2750,2820,-1] at load without changing placements.json.
 //
 // Wiring for chat 13:
 //   main.js, after loadLondonProps(...):
@@ -14,6 +18,7 @@
 import * as T from 'three'
 import {heading,roadPoint,altitude} from './route.js'
 import {packChunk} from './london-pack.js'
+import {setLondonV008} from './london-surface.js'
 
 const SINK=0.06                       // kit base sits 6 cm under the pavement top
 const FAMILIES=['masonry','trim','glass','glow']
@@ -36,7 +41,77 @@ export async function loadLondonBuildings(base){
     return r.json()
   }
   const [kit,plan]=await Promise.all([get('building-kit.json'),get('placements.json')])
-  return setActiveBuildings(kit,plan)
+  fillPlanGap(kit,plan)
+  const a=setActiveBuildings(kit,plan)
+  try{
+    const url=new URL('../v008/manifest.json',base)
+    const r=await fetch(url)
+    if(!r.ok)throw new Error('HTTP '+r.status)
+    const vm=await r.json()
+    const loader=new T.TextureLoader()
+    const load=async(map,cs)=>{
+      const page=vm.pages.find(q=>q.mapType===map)
+      if(!page)throw new Error('missing '+map+' page')
+      const tex=await loader.loadAsync(new URL(page.file,url).href)
+      tex.name='London v008 '+map
+      tex.wrapS=tex.wrapT=T.RepeatWrapping
+      tex.magFilter=T.LinearFilter
+      tex.minFilter=T.LinearMipmapLinearFilter
+      tex.generateMipmaps=true
+      tex.anisotropy=vm.sampler.anisotropy
+      tex.flipY=vm.sampler.flipY
+      tex.colorSpace=cs
+      tex.needsUpdate=true
+      return tex
+    }
+    const [albedo,normal,roughness]=await Promise.all([
+      load('albedo',T.SRGBColorSpace),load('normal',T.NoColorSpace),load('roughness',T.NoColorSpace)])
+    const tileIndex={}
+    for(const [mat,rec] of Object.entries(vm.materials||{}))tileIndex[mat]=rec.cell
+    const v8={albedo,normal,roughness,tiles:vm.tiles,tileIndex}
+    a.v008=v8
+    setLondonV008(v8)
+  }catch(e){
+    console.warn('London v008 pages not loaded, v001 atlas fallback',e)
+    a.v008=null
+    setLondonV008(null)
+  }
+  return a
+}
+
+// The map gap [2750,2820,-1] ("yards on the return") skipped the left front
+// between the chunk 34 row (ends 2740.916) and the chunk 35 row (starts 2820).
+// Fill it at load with the existing v007 kit: two Canary bases and the yard
+// shed that fits the leftover, plus a yard shed in the chunk 35 gap. The data
+// file public/london/v007/placements.json stays unchanged so the v009 detail
+// plan keyed to its block ids stays aligned.
+export function fillPlanGap(kit,plan){
+  if(!kit||!plan||!Array.isArray(plan.blocks))return plan
+  const blocks=plan.blocks,have=new Set(blocks.map(b=>b.id))
+  const add=(id,chunk,asset,d0,d1,front,k)=>{
+    const meta=kit.assets[asset]
+    if(!meta||have.has(id))return
+    const a=Number(d0.toFixed(3)),b=Number(d1.toFixed(3))
+    blocks.push({id,chunk,kind:'building',asset,district:'canary',d0:a,d1:b,
+      w:Number((b-a).toFixed(3)),side:-1,front,depth:meta.depth,H:meta.H,
+      tone:(chunk*5+6+k*2)%8})
+    have.add(id)
+  }
+  let d=2741.166
+  const c34=blocks.filter(b=>b.chunk===34&&b.side===-1)
+  if(c34.length)d=Math.max(...c34.map(b=>b.d1))+0.25
+  const seq=[['canary_wharf_base_lobby_v007',10.1,1],['canary_wharf_base_glass_v007',9.0,2],['docklands_yard_shed_v007',9.5,3]]
+  for(const [asset,front,k] of seq){
+    const w=kit.assets[asset]?.w
+    if(!w||d+w>2800-1e-6)break
+    add(`c34L${k}`,34,asset,d,d+w,front,k)
+    d+=w+0.25
+  }
+  const c35=blocks.filter(b=>b.chunk===35&&b.side===-1)
+  const first=c35.length?Math.min(...c35.map(b=>b.d0)):2820
+  const yw=kit.assets.docklands_yard_shed_v007?.w
+  if(yw&&first-yw-0.25>=2800-1e-6)add('c35Lf0',35,'docklands_yard_shed_v007',2800,2800+yw,10.1,0)
+  return plan
 }
 
 // Block frame: front wall centre at roadPoint(dc, side*front), local +X along
@@ -99,8 +174,8 @@ function masonryCell(kit,col){
 }
 
 class Acc{
-  constructor(family){this.family=family;this.pos=[];this.nor=[];this.uv=[];this.tone=[];this.cell=[];this.data=[];this.fUV=[];this.idx=[];this.count=0}
-  add(mesh,F,xf,frames,force){
+  constructor(family){this.family=family;this.pos=[];this.nor=[];this.uv=[];this.tone=[];this.cell=[];this.data=[];this.fUV=[];this.tile=[];this.idx=[];this.count=0}
+  add(mesh,F,xf,frames,force,tile=-1){
     const fam=this.family,base=this.count
     const col=force?.col||mesh.col,cell=force?.cell??mesh.cell,spec=force?.spec??mesh.spec
     const glassOrGlow=fam==='glass'||fam==='glow'
@@ -117,6 +192,7 @@ class Acc{
       this.data.push(glassOrGlow?dataCellAt(wx,wz,frames):0)
       const uv=facadeAt(wx,wy,wz,frames)
       this.fUV.push(uv[0],uv[1])
+      this.tile.push(tile)
       this.count++
     }
     for(const id of mesh.idx)this.idx.push(base+id)
@@ -131,6 +207,7 @@ class Acc{
     g.setAttribute('atlasCell',new T.Float32BufferAttribute(this.cell,1))
     g.setAttribute('dataCell',new T.Float32BufferAttribute(this.data,1))
     g.setAttribute('facadeUV',new T.Float32BufferAttribute(this.fUV,2))
+    g.setAttribute('tileCell',new T.Float32BufferAttribute(this.tile,1))
     g.setIndex(this.count>65535?new T.Uint32BufferAttribute(this.idx,1):new T.Uint16BufferAttribute(this.idx,1))
     g.computeBoundingBox();g.computeBoundingSphere()
     return g
@@ -143,6 +220,7 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
   if(!kit||!blocks.length)return null
   const acc=[0,1,2].map(k=>Object.fromEntries((k===2?['masonry']:FAMILIES).map(f=>[f,new Acc(f)])))
   const frames=blocks.map(frameFor)
+  const tileMap=active?.kit===kit&&active?.v008?active.v008.tileIndex:null
   let tris0=0,tris1=0,tris2=0
   for(let bi=0;bi<blocks.length;bi++){
     const b=blocks[bi],piece=kit.assets[b.asset]
@@ -154,7 +232,11 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
       for(const [fam,group] of Object.entries(L.families)){
         const a=acc[lod][fam]
         if(!a)continue
-        for(const m of group.meshes){a.add(m,F,fr,frames,null);if(lod===0)tris0+=m.tris;else tris1+=m.tris}
+        for(const m of group.meshes){
+          const tile=tileMap&&Number.isFinite(tileMap[m.mat])?tileMap[m.mat]:-1
+          a.add(m,F,fr,frames,null,tile)
+          if(lod===0)tris0+=m.tris;else tris1+=m.tris
+        }
       }
     }
     // LOD2: LOD1 silhouette merged into one masonry mesh with the average tone
@@ -162,7 +244,7 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
     const L1=piece.lods[1]||piece.lods[0]
     for(const [fam,group] of Object.entries(L1.families)){
       for(const m of group.meshes){
-        acc[2].masonry.add(m,F,fr,frames,{col:m.col,cell:masonryCell(kit,m.col),spec:0.07})
+        acc[2].masonry.add(m,F,fr,frames,{col:m.col,cell:masonryCell(kit,m.col),spec:0.07},-1)
         tris2+=m.tris
       }
     }

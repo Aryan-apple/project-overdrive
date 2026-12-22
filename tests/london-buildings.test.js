@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import * as T from 'three'
 import {gaps, CHUNK, LENGTH, chunkIndex} from '../src/maps/london.js'
-import {setActiveBuildings,activeBuildings,buildKitChunk,applyKitCity} from '../src/london-buildings.js'
+import {setActiveBuildings,activeBuildings,buildKitChunk,applyKitCity,fillPlanGap} from '../src/london-buildings.js'
 
 const read=p=>JSON.parse(fs.readFileSync(new URL(p,import.meta.url),'utf8'))
 const kit=read('../public/london/v007/building-kit.json')
@@ -101,8 +101,10 @@ test('v007 chunk builder: attributes, triangle counts and LOD2 silhouette',()=>{
   const l0=built.lods[0]
   assert.deepEqual(Object.keys(l0).sort(),['glass','glow','masonry','trim'])
   for(const [fam,g] of Object.entries(l0)){
-    for(const name of ['position','normal','uv','tone','atlasCell','dataCell','facadeUV'])assert.ok(g.getAttribute(name),fam+' has '+name)
+    for(const name of ['position','normal','uv','tone','atlasCell','dataCell','facadeUV','tileCell'])assert.ok(g.getAttribute(name),fam+' has '+name)
     assert.equal(g.index.count/3>0,true)
+    const tc=g.getAttribute('tileCell')
+    for(let i=0;i<tc.count;i++)assert.equal(tc.getX(i),-1,'legacy tileCell without v008')
   }
   const l2=built.lods[2]
   assert.deepEqual(Object.keys(l2),['masonry'])
@@ -114,6 +116,54 @@ test('v007 chunk builder: attributes, triangle counts and LOD2 silhouette',()=>{
   assert.ok(minV<0.5&&maxV>10,'facade height in metres')
   const pos=l0.masonry.getAttribute('position')
   assert.ok(pos.count>10)
+})
+
+test('v007 runtime gap fill closes the left front between d 2741 and 2820 with the kit',()=>{
+  const clone=structuredClone(plan),before=clone.blocks.length
+  fillPlanGap(kit,clone)
+  const added=clone.blocks.slice(before)
+  assert.equal(added.length,4)
+  assert.deepEqual(added.map(b=>b.id),['c34L1','c34L2','c34L3','c35Lf0'])
+  assert.equal(new Set(clone.blocks.map(b=>b.id)).size,clone.blocks.length)
+  const left=clone.blocks.filter(b=>b.side===-1&&b.chunk>=33&&b.chunk<=35).sort((a,b)=>a.d0-b.d0)
+  for(let i=1;i<left.length;i++)assert.ok(left[i].d0>=left[i-1].d1,'no overlap '+left[i].id)
+  for(const b of added){
+    assert.equal(b.side,-1);assert.equal(b.kind,'building');assert.ok(kit.assets[b.asset])
+    assert.equal(b.chunk,chunkIndex(b.d0+0.01))
+    const c0=b.chunk*CHUNK,c1=Math.min(c0+CHUNK,LENGTH)
+    assert.ok(b.d0>=c0-1e-6&&b.d1<=c1+1e-6)
+    assert.ok(Math.abs(b.d1-(b.d0+b.w))<1e-6)
+    assert.ok(b.tone>=0&&b.tone<=7)
+  }
+  const filled=added.filter(b=>b.d1>=2741&&b.d0<=2820).reduce((a,b)=>a+b.w,0)
+  assert.ok(filled>69,'fills most of the 79 m gap')
+  // calling it again must not duplicate blocks
+  fillPlanGap(kit,clone)
+  assert.equal(clone.blocks.length,before+4)
+})
+
+test('v007 chunk builder uses the v008 tile cells only for LOD0/LOD1 kit materials',()=>{
+  const p2=structuredClone(plan)
+  fillPlanGap(kit,p2)
+  setActiveBuildings(kit,p2)
+  const v8=read('../public/london/v008/manifest.json')
+  const tileIndex={}
+  for(const [mat,rec] of Object.entries(v8.materials))tileIndex[mat]=rec.cell
+  activeBuildings().v008={tileIndex}
+  const built=buildKitChunk(34)
+  let mapped=0
+  for(const lod of [0,1])for(const [fam,g] of Object.entries(built.lods[lod])){
+    const tc=g.getAttribute('tileCell'),idx=g.getIndex()
+    for(let t=0;t<idx.count;t+=3){
+      const x=tc.getX(idx.getX(t))
+      if(fam==='glass'){assert.ok(x>=0&&x<=5,'glass tile cell '+x);mapped++}
+      else if(fam==='masonry'){assert.ok(x===-1||(x>=0&&x<=5),'masonry tile cell '+x);if(x>=0)mapped++}
+      else assert.equal(x,-1,fam+' stays legacy')
+    }
+  }
+  assert.ok(mapped>0,'v008 cells present on the kit')
+  const l2=built.lods[2].masonry.getAttribute('tileCell')
+  for(let i=0;i<l2.count;i++)assert.equal(l2.getX(i),-1,'LOD2 stays legacy')
 })
 
 test('v007 applyKitCity replaces grey meshes on chunks 15-41 and keeps other chunks',()=>{

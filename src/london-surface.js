@@ -7,11 +7,12 @@ attribute vec3 tone;
 attribute float atlasCell;
 attribute float dataCell;
 attribute vec2 facadeUV;
+attribute float tileCell;
 varying vec3 P,N,paint;
 varying vec2 coord,fUV;
-varying float cell,facadeCell;
+varying float cell,facadeCell,v008Cell;
 void main(){
-  P=position;N=normal;paint=tone;coord=uv;cell=atlasCell;facadeCell=dataCell;fUV=facadeUV;
+  P=position;N=normal;paint=tone;coord=uv;cell=atlasCell;facadeCell=dataCell;fUV=facadeUV;v008Cell=tileCell;
   vec3 eyeRelative=mat3(viewMatrix)*(P-cameraPosition);
   gl_Position=projectionMatrix*vec4(eyeRelative,1.);
 }`
@@ -57,15 +58,41 @@ vec3 pools(vec3 n){
 
 const fragment=`
 uniform sampler2D londonMasonry,londonData,londonTrim;
+uniform sampler2D londonV008Albedo,londonV008Normal,londonV008Rough;
+uniform vec4 londonV008Rect[6];
+uniform float londonV008Scale[6];
 uniform float londonFamily,lampsOn,damp;
 varying vec3 P,N,paint;
 varying vec2 coord,fUV;
-varying float cell,facadeCell;
+varying float cell,facadeCell,v008Cell;
 vec2 tileUV(float id,vec2 local,vec2 grid){
   // Atlas files are PNG top-down and TextureLoader flips them for WebGL UVs.
   vec2 tile=vec2(mod(id,grid.x),grid.y-1.-floor(id/grid.x));
   vec2 inner=mix(vec2(.035),vec2(.965),fract(local));
   return (tile+inner)/grid;
+}
+vec3 v008Alb(float k,vec2 uvM,out vec3 nTS,out float rough){
+  int ti=int(clamp(floor(k+.5),0.,5.));
+  vec4 r=londonV008Rect[ti];
+  vec2 suv=r.zw-r.xy;
+  vec2 uvT=uvM*londonV008Scale[ti];
+  vec2 gx=dFdx(uvT),gy=dFdy(uvT);
+  vec2 auv=mix(r.xy,r.zw,fract(uvT));
+  vec3 albedo=textureGrad(londonV008Albedo,auv,gx*suv,gy*suv).rgb;
+  nTS=textureGrad(londonV008Normal,auv,gx*suv,gy*suv).xyz*2.-1.;
+  rough=clamp(textureGrad(londonV008Rough,auv,gx*suv,gy*suv).r,0.,1.);
+  return albedo;
+}
+vec3 v008WorldNormal(vec3 n,vec3 view,float k,vec2 uvM,vec3 nTS){
+  if(dot(n,view)<0.)n=-n;
+  vec2 uvT=uvM*londonV008Scale[int(clamp(floor(k+.5),0.,5.))];
+  vec3 dp1=dFdx(P),dp2=dFdy(P);
+  vec2 du1=dFdx(uvT),du2=dFdy(uvT);
+  vec3 Tt=dp1*du2.y-dp2*du1.y;
+  Tt=Tt-n*dot(n,Tt);
+  Tt=dot(Tt,Tt)>1.e-10?normalize(Tt):normalize(cross(n,vec3(0.,1.,0.)));
+  vec3 Bt=cross(n,Tt);
+  return normalize(Tt*nTS.x+Bt*nTS.y+n*max(nTS.z,.25));
 }
 ${lampCode}
 // Procedural warm room behind a lit window: lamp near the ceiling, darker
@@ -97,17 +124,29 @@ void main(){
   float cellHash=hash21(vec2(floor(bay+dataTone*.37),floor(storey))+dataTone*7.3);
   vec3 room=warmRoom(cellHash,bay,fract(storey));
   if(londonFamily<.5){
-    float tone=clamp(floor(id+.5),0.,7.);
-    vec2 local=fUV*.52+vec2(dataTone*.37,dataTone*.11);
-    vec2 auv=tileUV(tone,local,vec2(4.,2.));
-    vec3 masonry=texture2D(londonMasonry,auv).rgb;
-    vec4 data=texture2D(londonData,auv);
-    float dirt=(data.b-.5);
-    c=masonry*(.82+.18*paint)*(1.-dirt*.22);
-    spec=mix(spec,.14+data.a*.66,.35);
-    vec3 wet=c*(1.-.2*damp)+bounce*.035*damp;
-    c=mix(c,wet,.32);
-    poolGain=.52;
+    if(v008Cell>-.5){
+      vec3 nTS;float rough;
+      vec3 albedo=v008Alb(v008Cell,fUV,nTS,rough);
+      n=v008WorldNormal(n,view,v008Cell,fUV,nTS);
+      float gloss=1.-rough;
+      c=albedo*(1.-.16*gloss*(.4+.6*damp));
+      spec=mix(.06,.55,gloss);
+      vec3 wet=c*(1.-.2*damp)+bounce*.035*damp;
+      c=mix(c,wet,.32);
+      poolGain=.52;
+    }else{
+      float tone=clamp(floor(id+.5),0.,7.);
+      vec2 local=fUV*.52+vec2(dataTone*.37,dataTone*.11);
+      vec2 auv=tileUV(tone,local,vec2(4.,2.));
+      vec3 masonry=texture2D(londonMasonry,auv).rgb;
+      vec4 data=texture2D(londonData,auv);
+      float dirt=(data.b-.5);
+      c=masonry*(.82+.18*paint)*(1.-dirt*.22);
+      spec=mix(spec,.14+data.a*.66,.35);
+      vec3 wet=c*(1.-.2*damp)+bounce*.035*damp;
+      c=mix(c,wet,.32);
+      poolGain=.52;
+    }
   }else if(londonFamily<1.5){
     vec4 trim=texture2D(londonTrim,tileUV(id,fUV*.85+vec2(0.,.07),vec2(8.,8.)));
     c=trim.rgb*(.84+.16*paint);
@@ -116,9 +155,16 @@ void main(){
     poolGain=.28;
     spec=.15;
   }else if(londonFamily<2.5){
-    vec3 darkGlass=texture2D(londonTrim,tileUV(7.,fUV*.85+vec2(0.,.07),vec2(8.,8.))).rgb;
     float lit=step(cellHash,storey<1.05?.13:.10);
-    c=mix(darkGlass*.72,room,lit);
+    if(v008Cell>-.5){
+      vec3 nTS;float rough;
+      vec3 albedo=v008Alb(v008Cell,fUV,nTS,rough);
+      n=v008WorldNormal(n,view,v008Cell,fUV,nTS);
+      c=mix(albedo*.72,room,lit);
+    }else{
+      vec3 darkGlass=texture2D(londonTrim,tileUV(7.,fUV*.85+vec2(0.,.07),vec2(8.,8.))).rgb;
+      c=mix(darkGlass*.72,room,lit);
+    }
     spec=mix(.5,.85,lit);
     emission=lit;
     poolGain=.12;
@@ -171,11 +217,24 @@ void main(){
   gl_FragColor=vec4(aerial(c,P),1.);
 }`
 
+let v008=null
+export function setLondonV008(v){
+  v008=v&&v.albedo&&v.normal&&v.roughness&&v.tiles?{
+    albedo:v.albedo,normal:v.normal,rough:v.roughness,
+    rects:v.tiles.map(t=>new T.Vector4(...t.contentRectUV)),
+    scales:v.tiles.map(t=>1/t.tileMetres),
+  }:null
+}
+
 export function londonMaterial(uniforms,family,atlases){
   const m=new T.ShaderMaterial({
     vertexShader:common+vertex,
     fragmentShader:common+fragment,
-    uniforms:{...uniforms,londonMasonry:{value:atlases.masonry},londonData:{value:atlases.data},londonTrim:{value:atlases.trim},lampShadowAtlas:uniforms.lampShadowAtlas,lampShadowVP:uniforms.lampShadowVP,lampPositionRadius:uniforms.lampPositionRadius,lampColourPower:uniforms.lampColourPower,londonFamily:{value:family}},
+    uniforms:{...uniforms,londonMasonry:{value:atlases.masonry},londonData:{value:atlases.data},londonTrim:{value:atlases.trim},lampShadowAtlas:uniforms.lampShadowAtlas,lampShadowVP:uniforms.lampShadowVP,lampPositionRadius:uniforms.lampPositionRadius,lampColourPower:uniforms.lampColourPower,londonFamily:{value:family},
+      londonV008Albedo:{value:v008?v008.albedo:null},londonV008Normal:{value:v008?v008.normal:null},londonV008Rough:{value:v008?v008.rough:null},
+      londonV008Rect:{value:v008?v008.rects:Array.from({length:6},()=>new T.Vector4(0,0,1,1))},
+      londonV008Scale:{value:v008?v008.scales:new Array(6).fill(.5)}},
+    defaultAttributeValues:{tileCell:[-1]},
     side:T.DoubleSide,
   })
   m.name=['London masonry','London trim','London glass','London glow'][family]||'London surface'

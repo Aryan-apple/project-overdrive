@@ -248,12 +248,16 @@ function planV007(blocks,kit,chunk){
       const st=b.d0+(j+.5)*bayW
       const rng=random((seedBase+j*2654435761)>>>0)
       if(j%4===3){
-        // Entrance bay: door, canopy porch, spill.
+        // Entrance bay: door in front of a v005 interior card, canopy porch, spill.
         const piece=rng()<.5?'door_double':'door_single'
         const p=kit.pieces[piece],bw=p.bounds.max[0]-p.bounds.min[0]
-        add(b,piece,st,0,.10,Math.min(1,(bayW-.3)/bw),1)
+        add(b,piece,st,0,.17,Math.min(1,(bayW-.3)/bw),1)
         if(rng()<.75)add(b,'awning_oxblood',st,2.30,.30,Math.min(.9,(bayW-.2)/2.4),1)
         add(b,'spill',st,.014,.16,Math.min(.85,(bayW-.4)/3.2),1)
+        const types=['bar','cafe','takeaway','newsagent']
+        const type=types[Math.floor(rng()*types.length)%types.length]
+        const ip=kit.pieces['interior_'+type],iw=ip.bounds.max[0]-ip.bounds.min[0]
+        add(b,'interior_'+type,st,.62,.03,Math.min(1,(bayW-.5)/iw),1)
         continue
       }
       const roll=rng()
@@ -273,11 +277,15 @@ function planV007(blocks,kit,chunk){
         }
         add(b,'spill',st,.014,.14,Math.min(1.0,(bayW-.3)/3.2),1)
       }else if(roll<.80){
-        // Lit doorway without retail.
+        // Lit doorway without retail: door in front of a v005 interior card.
         const piece=rng()<.45?'door_double':'door_single'
         const p=kit.pieces[piece],bw=p.bounds.max[0]-p.bounds.min[0]
-        add(b,piece,st,0,.10,Math.min(1,(bayW-.3)/bw),1)
+        add(b,piece,st,0,.17,Math.min(1,(bayW-.3)/bw),1)
         if(rng()<.7)add(b,'spill',st,.014,.16,Math.min(.8,(bayW-.4)/3.2),1)
+        const types=['bar','cafe','takeaway','newsagent']
+        const type=types[Math.floor(rng()*types.length)%types.length]
+        const ip=kit.pieces['interior_'+type],iw=ip.bounds.max[0]-ip.bounds.min[0]
+        add(b,'interior_'+type,st,.62,.03,Math.min(1,(bayW-.5)/iw),1)
       }
       // Remaining bays stay dark: the real kit glazing shows through.
     }

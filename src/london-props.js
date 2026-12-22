@@ -8,12 +8,18 @@
 //   cars 3 per chunk on chunks 0-6 (d 0-560, 2 per chunk beyond),
 //   fence modules on the yard gap at d 467-492 (chunk 5),
 //   trees, railings and benches on the park-facing side (chunks 8-9, 640-800).
+// v012 carries the kit over the v007 blocks (chunks 15-41): sills under every
+// detected upper window pane of the stucco/mansion assets, cornices on every
+// block roofline, two chimneys per residential roof, and parked cars per the
+// plan table (chunks 15-41, chunk 26 tunnel portal stays clear).
 // One merged vertex-colour draw per chunk LOD. London path only; Passo Sera
 // never loads this file and the four LDN1 family draws are untouched.
 import * as T from 'three'
 import {common} from './light.js'
 import {lampCode} from './london-surface.js'
 import {heading,roadPoint,altitude} from './route.js'
+import {activeBuildings} from './london-buildings.js'
+import {v7Panes} from './london-districts.js'
 
 let active=null
 export function activeProps(){return active}
@@ -140,12 +146,48 @@ function planChunk(blocks,chunk,kit){
       out.push({piece:'chimney',o:at(f,baseY),ex:f.ex,ez:f.ez,y0:H-.05,sx:1,sy:1,sz:1})
     }
   }
+  // --- v007 kit blocks (chunks 15-41): sills, cornices, chimneys ----------
+  // Same v004 pieces on the real kit frontage. Sills follow the detected
+  // front glass panes of each residential asset (every upper bay row),
+  // cornices run under the roofline of every block, chimneys sit on the
+  // roofs of the stucco and mansion terraces.
+  const ab=activeBuildings()
+  const kb=ab?.byChunk?.[chunk]
+  if(kb?.length){
+    for(const b of kb){
+      if(!(Number.isFinite(b.d0)&&Number.isFinite(b.d1)&&Number.isFinite(b.front)))continue
+      const side=b.side||1,w=b.d1-b.d0,dc=(b.d0+b.d1)/2,a=b.asset||''
+      const baseY=altitude(dc)+.12
+      const H=b.H||ab.kit?.assets?.[a]?.H||10
+      const res=/^(stucco_bay|mansion_block)/.test(a)
+      if(res){
+        for(const p of v7Panes(ab.kit,a,3.4)){
+          const st=dc+(p.x0+p.x1)/2,f=facadeFrame(st,side,b.front,-.05)
+          const sx=Math.min(1.25,Math.max(.42,((p.x1-p.x0)+.26)/2.4))
+          out.push({piece:'sill',o:{x:f.o.x,y:baseY,z:f.o.z},ex:f.ex,ez:f.ez,y0:p.y0-.28,sx,sy:1,sz:1})
+        }
+      }
+      const nMod=Math.max(1,Math.round(w/3.08)),step=w/nMod
+      for(let k=0;k<nMod;k++){
+        const st=b.d0+(k+.5)*step,f=facadeFrame(st,side,b.front,.06)
+        out.push({piece:'cornice',o:{x:f.o.x,y:baseY,z:f.o.z},ex:f.ex,ez:f.ez,y0:H-1.05,sx:step/3.08,sy:1,sz:1})
+      }
+      if(res)for(const du of [-w/4,w/4]){
+        const f=facadeFrame(dc+du,side,b.front,-1.8)
+        out.push({piece:'chimney',o:{x:f.o.x,y:baseY,z:f.o.z},ex:f.ex,ez:f.ez,y0:H-.55,sx:1,sy:1,sz:1})
+      }
+    }
+  }
   // --- Parked cars ---------------------------------------------------------
-  const carCounts=[3,3,3,3,3,3,3,2,2,2,2,2,2,2,3]
+  // Per-chunk counts from the placement plan table (chunks 0-41); chunk 26
+  // is the tunnel portal and stays clear. Total 105 of the planned 107 (the
+  // tunnel pair is the fixed story gap).
+  const carCounts=[3,3,3,3,3,3,3,2,2,2,2,2,2,2,3, 3,3,3,3,3,3,2,2,2,2,2,0,2,3,3,3,3,2,2,2,3,3,3,3,3,3,1]
   const nCars=chunk<carCounts.length?carCounts[chunk]:0
   if(nCars){
     const start=chunk*80,major=chunk%2===0?-1:1
-    const offs=nCars===3?[20,42,64]:[26,58]
+    const offs=nCars===3?[20,42,64]:nCars===2?[26,58]:[10]
+    const bays=kb?.length?kb:blocks
     const tones=['car_a','car_b','car_c']
     for(let k=0;k<nCars;k++){
       const side=k%2===0?major:-major
@@ -153,7 +195,7 @@ function planChunk(blocks,chunk,kit){
       // Keep the bay on a frontage: shift clear of the mews/junction gaps.
       for(const shift of [0,8,-8,16,-16,24,-24]){
         const s=st+shift
-        if(blocks.some(b=>Number.isFinite(b.d0)&&b.kind!=='half_light'&&(b.side||1)===side&&s>=b.d0+4&&s<=b.d1-4)){st=s;break}
+        if(bays.some(b=>Number.isFinite(b.d0)&&b.kind!=='half_light'&&(b.side||1)===side&&s>=b.d0+4&&s<=b.d1-4)){st=s;break}
       }
       const piece=tones[(chunk*3+k)%3]
       if(!kit.pieces[piece])continue

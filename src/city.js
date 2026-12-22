@@ -24,6 +24,7 @@ import {londonMaterial,londonHeroMaterial,londonHeroGlowMaterial} from './london
 import {activeShops,shopMaterials,buildChunkShops,buildLondonHalos} from './london-shops.js'
 import {activeProps,propMaterials,buildChunkProps,buildHalfLightHero} from './london-props.js'
 import {activeBuildings,applyKitCity} from './london-buildings.js'
+import {districtFixtures,districtLightMaterial,buildDistrictLightChunk} from './london-districts.js'
 
 const rgb=a=>[a[0]/255,a[1]/255,a[2]/255]
 const ROOF=rgb(TRIM_TONES.roof), CREAM=rgb(TRIM_TONES.cream), SHOP=rgb(TRIM_TONES.shop)
@@ -465,7 +466,7 @@ export class CityWorld {
     this.skyMat=this.mats.masonry
     if(activeShops()){
       this.shopMats=shopMaterials(u)
-      const halos=new T.Mesh(buildLondonHalos(pack?.manifest),this.shopMats.halo)
+      const halos=new T.Mesh(buildLondonHalos(pack?.manifest,districtFixtures()),this.shopMats.halo)
       halos.name='London lamp halos'
       halos.userData.own=true
       halos.renderOrder=6
@@ -475,6 +476,8 @@ export class CityWorld {
     }
     // v004 street props: one merged vertex-colour draw per chunk LOD.
     if(activeProps())this.propMats=propMaterials(u)
+    // v007 district night lighting: one additive draw per chunk LOD.
+    if(activeBuildings())this.frontMat=districtLightMaterial(u)
     // Half Light hero facade: original v001 front mesh with the authored hero
     // colour, normal and roughness maps. Kept apart from the four LDN1 groups.
     const heroBlock=chunkBlocks(0).find(b=>b.kind==='half_light')
@@ -564,7 +567,7 @@ export class CityWorld {
     // kept out of groups[] so the four LDN1 family draws stay unchanged.
     const extras=[[],[]]
     if(this.shopMats&&activeShops()){
-      const lods=buildChunkShops(blocks)
+      const lods=buildChunkShops(blocks,i)
       for(let k=0;k<2;k++)for(const [channel,g] of Object.entries(lods[k])){
         const mesh=new T.Mesh(g,this.shopMats[channel])
         mesh.name='London '+i+' LOD'+k+' shop '+channel
@@ -597,8 +600,27 @@ export class CityWorld {
         this.drawables++
       }
     }
+    // v007 district lighting (wall washes, ground glazing, vertical slits).
+    const night=[[],[]]
+    if(this.frontMat&&activeBuildings()){
+      const lods=buildDistrictLightChunk(i)
+      for(let k=0;k<2;k++){
+        const g=lods[k];if(!g)continue
+        const mesh=new T.Mesh(g,this.frontMat)
+        mesh.name='London '+i+' LOD'+k+' district light'
+        mesh.userData.own=true
+        mesh.userData.family='district_light'
+        mesh.visible=false
+        mesh.renderOrder=4
+        this.root.add(mesh)
+        night[k].push(mesh)
+        if(k===0)box.union(g.boundingBox)
+        this.triangles+=g.index.count/3
+        this.drawables++
+      }
+    }
     if(box.isEmpty())box.setFromCenterAndSize(roadPoint((start+end)/2,0).setY(altitude((start+end)/2)+10),new T.Vector3(120,40,CHUNK))
-    return {i,start,end,box,band:2,groups,extras,props}
+    return {i,start,end,box,band:2,groups,extras,props,night}
   }
   // Called by the renderer after the valley chunk visibility loop. `d` is the
   // camera station, `back`/`ahead` are the active pass window in metres.
@@ -642,6 +664,8 @@ export class CityWorld {
         if(k===1&&off>150)v=false
         mesh.visible=v
       }
+      // District night lighting: main pass only, LOD0 near / LOD1 ahead.
+      for(let k=0;k<2;k++)for(const mesh of rec.night?.[k]||[])mesh.visible=mode===k&&pass===0
       if(rec.i===0)heroMode=mode
     }
     // Half Light hero: LOD0 in main, LOD1 masonry window in mirrors, hidden in probe/shadow.

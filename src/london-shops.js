@@ -8,6 +8,8 @@
 import * as T from 'three'
 import {common} from './light.js'
 import {heading,roadPoint,altitude,random} from './route.js'
+import {activeBuildings} from './london-buildings.js'
+import {districtFixtures} from './london-districts.js'
 
 let active=null
 export function activeShops(){return active}
@@ -226,9 +228,68 @@ function planChunk(blocks,kit){
   return out
 }
 
-export function buildChunkShops(blocks){
+// v007 South Bank ground floors (chunks 15-20): v005 shop bays on the
+// mansion and stucco frontage where retail fits; where it does not, an
+// entrance bay with a v005 glazed door, a canopy porch, and a warm spill so
+// the pavement has a reason to exist.
+function planV007(blocks,kit,chunk){
+  const out=[]
+  const add=(b,piece,st,y0,zoff,sx=1,sy=1)=>{
+    if(kit.pieces[piece])out.push({b,piece,st,y0,zoff,sx,sy})
+  }
+  for(const b of blocks){
+    if(!(chunk>=15&&chunk<=20))continue
+    const name=b.asset||''
+    if(!/^(mansion_block|stucco_bay)/.test(name))continue
+    const side=b.side||1,w=b.d1-b.d0
+    const bays=/^mansion_block/.test(name)?7:4,bayW=w/bays
+    const seedBase=(Math.round(b.d0*17)*7919+Math.round(b.d1*3)*131+(side>0?7:0))>>>0
+    for(let j=0;j<bays;j++){
+      const st=b.d0+(j+.5)*bayW
+      const rng=random((seedBase+j*2654435761)>>>0)
+      if(j%4===3){
+        // Entrance bay: door, canopy porch, spill.
+        const piece=rng()<.5?'door_double':'door_single'
+        const p=kit.pieces[piece],bw=p.bounds.max[0]-p.bounds.min[0]
+        add(b,piece,st,0,.10,Math.min(1,(bayW-.3)/bw),1)
+        if(rng()<.75)add(b,'awning_oxblood',st,2.30,.30,Math.min(.9,(bayW-.2)/2.4),1)
+        add(b,'spill',st,.014,.16,Math.min(.85,(bayW-.4)/3.2),1)
+        continue
+      }
+      const roll=rng()
+      if(roll<.58){
+        const types=['bar','cafe','takeaway','newsagent']
+        const type=types[Math.floor(rng()*types.length)%types.length]
+        const p=kit.pieces['interior_'+type],pw=p.bounds.max[0]-p.bounds.min[0]
+        add(b,'interior_'+type,st,.62,.13,Math.min(1.02,(bayW-.5)/pw),1)
+        if(rng()<.66){
+          const sign=type==='bar'?'sign_copper':type==='cafe'?'sign_red':type==='newsagent'?'sign_cyan':(rng()<.55?'sign_red':'sign_copper')
+          const sp=kit.pieces[sign],sw=sp.bounds.max[0]-sp.bounds.min[0]
+          add(b,sign,st,2.80,.17,Math.min(.92,(bayW-.45)/sw),1)
+        }
+        if(rng()<.28){
+          const ar=rng(),aw=rng()<.42?'awning_oxblood':ar<.8?'awning_green':'awning_slate'
+          add(b,aw,st,2.30,.32,Math.min(.92,(bayW-.25)/2.4),1)
+        }
+        add(b,'spill',st,.014,.14,Math.min(1.0,(bayW-.3)/3.2),1)
+      }else if(roll<.80){
+        // Lit doorway without retail.
+        const piece=rng()<.45?'door_double':'door_single'
+        const p=kit.pieces[piece],bw=p.bounds.max[0]-p.bounds.min[0]
+        add(b,piece,st,0,.10,Math.min(1,(bayW-.3)/bw),1)
+        if(rng()<.7)add(b,'spill',st,.014,.16,Math.min(.8,(bayW-.4)/3.2),1)
+      }
+      // Remaining bays stay dark: the real kit glazing shows through.
+    }
+  }
+  return out
+}
+
+export function buildChunkShops(blocks,chunk){
   const kit=active.kit
   const plan=planChunk(blocks,kit)
+  const kb=activeBuildings()?.byChunk?.[chunk]
+  if(kb?.length)plan.push(...planV007(kb,kit,chunk))
   const lods=[0,1].map(()=>({opaque:new Acc(),spill:new Acc()}))
   for(const pl of plan){
     const piece=kit.pieces[pl.piece],b=pl.b
@@ -266,6 +327,34 @@ export function buildChunkShops(blocks){
       }
     }
   }
+  // Thin warm pavement spill under each v007 district wall lamp, merged into
+  // the same v005 spill card draw (no extra material or texture).
+  if(chunk>=15){
+    const fx=districtFixtures().filter(f=>f.chunk===chunk)
+    for(let lod=0;lod<2;lod++){
+      const acc=lods[lod].spill
+      for(const f of fx){
+        const side=f.side||1,a=heading(f.st),lat=side*(f.front-.25)
+        const ex=[-side*Math.sin(a),0,side*Math.cos(a)]
+        const ez=[-side*Math.cos(a),0,-side*Math.sin(a)]
+        const o=roadPoint(f.st,lat,0)
+        const y=f.baseY+.016
+        const w=Math.min(3.0,f.w-.8),dep=Math.min(4.4,Math.max(2.0,f.front-4.55))
+        const b=acc.count
+        const corner=[[-w/2,0,0,0],[w/2,0,1,0],[w/2,dep,1,1],[-w/2,dep,0,1]]
+        for(const [lx,lz,u,v] of corner){
+          acc.pos.push(o.x+ex[0]*lx+ez[0]*lz,y,o.z+ex[2]*lx+ez[2]*lz)
+          acc.nor.push(0,1,0)
+          acc.uv.push(u,v)
+          acc.col.push(1,1,1)
+          acc.emit.push(0)
+          acc.page.push(2)
+        }
+        acc.idx.push(b,b+1,b+2,b,b+2,b+3)
+        acc.count+=4
+      }
+    }
+  }
   return lods.map(L=>{
     const o={}
     for(const [k,acc] of Object.entries(L)){const g=acc.geometry();if(g)o[k]=g}
@@ -275,7 +364,7 @@ export function buildChunkShops(blocks){
 
 // Bright lamp heads: one additive billboard mesh for every manifest lamp and
 // Half Light fixture (real light sources only, no invented positions).
-export function buildLondonHalos(manifest){
+export function buildLondonHalos(manifest,extras){
   const pos=[],corner=[],size=[],tint=[],idx=[]
   const push=(p,s,c,power)=>{
     const i=pos.length/3
@@ -293,6 +382,12 @@ export function buildLondonHalos(manifest){
     if(!f.pos)continue
     const r=(f.strength||1)
     push(f.pos,f.kind==='warm wall'?.52+f.radius*.045:.5,f.colour||[255,214,170],.3+.1*r)
+  }
+  // v007 district wall lamps: small warm wall halos (no new art, same mesh).
+  for(const f of extras||[]){
+    if(!f.pos)continue
+    const r=(f.strength||1)
+    push(f.pos,.34+f.radius*.024,f.colour||[255,200,136],.24+.09*r)
   }
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3))

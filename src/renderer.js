@@ -58,6 +58,7 @@ import {CITY} from './maps/index.js'
 import {CityWorld} from './city.js'
 import {activePack} from './london-pack.js'
 import {buildLondonSignals} from './london-signals.js'
+import {districtFixtures} from './london-districts.js'
 
 const V=T.Vector3, M=T.Matrix4
 const defaultViews=[
@@ -451,7 +452,7 @@ export class Renderer {
     if(!this.city)return
     const manifest=activePack()?.manifest
     const records=manifest?.lampPools?.lamps||[]
-    const fixtures=manifest?.fixtures||[]
+    const fixtures=[...(manifest?.fixtures||[]),...districtFixtures()]
     const p=this.camera.position
     const candidates=[]
     for(const lamp of records){

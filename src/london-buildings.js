@@ -20,6 +20,7 @@ import {heading,roadPoint,altitude} from './route.js'
 import {packChunk} from './london-pack.js'
 import {setLondonV008} from './london-surface.js'
 import {riverPatches} from './maps/london.js'
+import {activeInteriors,roomKey,triInBoxes,subtractRect} from './london-interiors.js'
 
 const SINK=0.06                       // kit base sits 6 cm under the pavement top
 const FAMILIES=['masonry','trim','glass','glow']
@@ -31,8 +32,16 @@ export function setActiveBuildings(kit,plan){
   if(!kit||!plan)return null
   const byChunk={}
   for(const b of plan.blocks||[]){(byChunk[b.chunk]??=[]).push(b)}
-  active={kit,plan,byChunk}
+  active={kit,plan,byChunk,v009:null}
   return active
+}
+export function activeDetails(){return active?.v009||null}
+export function setActiveDetails(detailKit,detailPlan){
+  if(!active||!detailKit||!detailPlan)return null
+  const byChunk={}
+  for(const row of detailPlan.placements||[]){(byChunk[row.chunk]??=[]).push(row)}
+  active.v009={kit:detailKit,plan:detailPlan,byChunk}
+  return active.v009
 }
 
 export async function loadLondonBuildings(base){
@@ -77,6 +86,19 @@ export async function loadLondonBuildings(base){
     console.warn('London v008 pages not loaded, v001 atlas fallback',e)
     a.v008=null
     setLondonV008(null)
+  }
+  try{
+    const dUrl=new URL('../v009/',base)
+    const getD=async f=>{
+      const r=await fetch(new URL(f,dUrl))
+      if(!r.ok)throw new Error('HTTP '+r.status)
+      return r.json()
+    }
+    const [detailKit,detailPlan]=await Promise.all([getD('detail-kit.json'),getD('placements.json')])
+    setActiveDetails(detailKit,detailPlan)
+  }catch(e){
+    console.warn('London v009 street details not loaded, bare ground floors used',e)
+    a.v009=null
   }
   return a
 }
@@ -213,6 +235,62 @@ class Acc{
     }
     for(const id of mesh.idx)this.idx.push(base+id)
   }
+  addDetail(m,F,bayCentreX,W,useV008=true,test=null){
+    const fam=this.family,base=this.count
+    const col=m.col,cell=m.cell,spec=m.spec??0
+    const glow=fam==='glow'
+    const tile=useV008&&(fam==='masonry'||fam==='glass')&&Number.isFinite(m.tileCell)?m.tileCell:-1
+    const pos=m.pos,nrm=m.nrm,xs=F.X,Zs=F.Z
+    const put=vi=>{
+      const x=pos[vi*3],y=pos[vi*3+1],z=pos[vi*3+2]
+      const lx=bayCentreX+x
+      const wx=F.T[0]+xs[0]*lx+Zs[0]*z,wy=F.T[1]+y,wz=F.T[2]+xs[2]*lx+Zs[2]*z
+      const nx=xs[0]*nrm[vi*3]+Zs[0]*nrm[vi*3+2],ny=nrm[vi*3+1],nz=xs[2]*nrm[vi*3]+Zs[2]*nrm[vi*3+2]
+      const l=Math.hypot(nx,ny,nz)||1
+      this.pos.push(wx,wy,wz);this.nor.push(nx/l,ny/l,nz/l)
+      this.uv.push(spec,0)
+      this.tone.push(col[0],col[1],col[2])
+      this.cell.push(cell)
+      this.data.push(glow?m.dataCell:0)
+      if(glow&&m.uv)this.fUV.push(m.uv[vi*2],m.uv[vi*2+1])
+      else this.fUV.push(W/2+lx,y)
+      this.tile.push(tile)
+      return this.count++
+    }
+    if(!test){
+      for(let vi=0;vi<pos.length/3;vi++)put(vi)
+      for(const id of m.idx)this.idx.push(base+id)
+      return
+    }
+    for(let t=0;t<m.idx.length;t+=3){
+      const ia=m.idx[t],ib=m.idx[t+1],ic=m.idx[t+2]
+      if(!test(t/3,ia,ib,ic))continue
+      const p0=this.count
+      put(ia);put(ib);put(ic)
+      this.idx.push(p0,p0+1,p0+2)
+    }
+  }
+  // Flat polygon (already clipped in block-local x,y with plane z) pushed
+  // with the same masonry/glass attributes as addDetail.
+  pushFlat(m,F,bayCentreX,W,tile,poly,nx,ny,nz){
+    const xs=F.X,Zs=F.Z,col=m.col,cell=m.cell,spec=m.spec??0
+    const gx=xs[0]*nx+Zs[0]*nz,gy=ny,gz=xs[2]*nx+Zs[2]*nz
+    const l=Math.hypot(gx,gy,gz)||1
+    const base=this.count
+    for(const p of poly){
+      const lx=bayCentreX+p[0]
+      this.pos.push(F.T[0]+xs[0]*lx+Zs[0]*p[2],F.T[1]+p[1],F.T[2]+xs[2]*lx+Zs[2]*p[2])
+      this.nor.push(gx/l,gy/l,gz/l)
+      this.uv.push(spec,0)
+      this.tone.push(col[0],col[1],col[2])
+      this.cell.push(cell)
+      this.data.push(0)
+      this.fUV.push(W/2+lx,p[1])
+      this.tile.push(tile)
+      this.count++
+    }
+    for(let k=1;k<poly.length-1;k++)this.idx.push(base,base+k,base+k+1)
+  }
   geometry(){
     if(!this.count)return null
     const g=new T.BufferGeometry()
@@ -238,10 +316,33 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
   const frames=blocks.map(frameFor)
   const tileMap=active?.kit===kit&&active?.v008?active.v008.tileIndex:null
   let tris0=0,tris1=0,tris2=0
+  // v009b interior rooms: only when both the v009 fronts and the rooms are
+  // loaded. A room owns one v009 shop bay (blockId:bayIndex) of this chunk.
+  const ints=active?.kit===kit&&active?.v009?activeInteriors():null
+  const dKit0=active?.v009?.kit
+  const interS=ints&&ints.kit
+  const rowsV9=active?.v009?.byChunk?.[i]||[]
+  const v9Keys=new Set(rowsV9.map(r=>roomKey(r)))
+  const blockById=new Map(blocks.map(b=>[b.id,b]))
+  const liveRooms=interS?(ints.byChunk?.[i]||[]).filter(r=>v9Keys.has(roomKey(r))&&blockById.has(r.blockId)&&interS.variants?.[r.variant]):[]
+  const openingsByBlock=new Map()
+  for(const r of liveRooms){
+    const op=r.frontCut?.v007WallOpening
+    if(!op)continue
+    const list=openingsByBlock.get(r.blockId)||[]
+    list.push({x0:r.bayCentreX+op.x0,x1:r.bayCentreX+op.x1,y0:op.z0,y1:op.z1,outMin:op.outMin,outMax:op.outMax})
+    openingsByBlock.set(r.blockId,list)
+  }
+  const cutAcc=[0,1].map(()=>Object.fromEntries(FAMILIES.map(f=>[f,new Acc(f)])))
+  const wallAcc=[0,1].map(()=>({masonry:new Acc('masonry'),glass:new Acc('glass')}))
+  const roomAcc=[0,1].map(()=>Object.fromEntries(['masonry','trim','glass','glow'].map(f=>[f,new Acc(f)])))
+  const roomPoints=[]
+  let cutWallTris=0,restoreTris=0,roomRows=0
   for(let bi=0;bi<blocks.length;bi++){
     const b=blocks[bi],piece=kit.assets[b.asset]
     if(!piece)throw new Error('v007 placement uses unknown asset: '+b.asset)
     const F=blockFrame(b),fr=frames[bi]
+    const openings=openingsByBlock.get(b.id)
     for(const lod of [0,1]){
       const L=piece.lods[lod]
       if(!L)continue
@@ -250,6 +351,53 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
         if(!a)continue
         for(const m of group.meshes){
           const tile=tileMap&&Number.isFinite(tileMap[m.mat])?tileMap[m.mat]:-1
+          if(openings&&(fam==='masonry'||fam==='glass')){
+            // Clip the v007 front wall around each room opening: outside pieces
+            // stay in the chunk wall, the removed piece waits in the restore
+            // overlay so the far view keeps the full original wall.
+            const keep=acc[lod][fam],restore=wallAcc[lod][fam]
+            const pos=m.pos,nrm=m.nrm
+            for(let t=0;t<m.idx.length;t+=3){
+              const ia=m.idx[t],ib=m.idx[t+1],ic=m.idx[t+2]
+              const A=[pos[ia*3],pos[ia*3+1],pos[ia*3+2]],B=[pos[ib*3],pos[ib*3+1],pos[ib*3+2]],C=[pos[ic*3],pos[ic*3+1],pos[ic*3+2]]
+              const zmin=Math.min(A[2],B[2],C[2]),zmax=Math.max(A[2],B[2],C[2])
+              const nx=(nrm[ia*3]+nrm[ib*3]+nrm[ic*3])/3,ny=(nrm[ia*3+1]+nrm[ib*3+1]+nrm[ic*3+1])/3,nz=(nrm[ia*3+2]+nrm[ib*3+2]+nrm[ic*3+2])/3
+              // The v007 front wall sits at z 0..0.22 on houses and 0.30-0.42 m
+              // behind the frame plane on the city office blocks; anything
+              // deeper than 0.5 m behind the plane is the interior/back wall.
+              const cutOps=openings.filter(op=>zmin>=op.outMin-0.45-1e-6&&zmax<=op.outMax+1e-6)
+              const before=keep.idx.length
+              if(!cutOps.length)keep.pushFlat(m,F,0,b.w,tile,[A,B,C],nx,ny,nz)
+              else{
+                const det=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0])
+                const zAt=p=>{
+                  if(Math.abs(det)<1e-9)return (A[2]+B[2]+C[2])/3
+                  const u=((p[0]-A[0])*(C[1]-A[1])-(p[1]-A[1])*(C[0]-A[0]))/det
+                  const v=((B[0]-A[0])*(p[1]-A[1])-(B[1]-A[1])*(p[0]-A[0]))/det
+                  return A[2]+u*(B[2]-A[2])+v*(C[2]-A[2])
+                }
+                let pieces=[[[A[0],A[1]],[B[0],B[1]],[C[0],C[1]]]]
+                const removed=[]
+                for(const op of cutOps){
+                  const next=[]
+                  for(const pc of pieces){
+                    const r=subtractRect(pc,op)
+                    for(const o of r.outside)next.push(o)
+                    if(r.inside)removed.push(r.inside)
+                  }
+                  pieces=next
+                }
+                for(const pc of pieces)keep.pushFlat(m,F,0,b.w,tile,pc.map(p=>[p[0],p[1],zAt(p)]),nx,ny,nz)
+                for(const pc of removed){
+                  restore.pushFlat(m,F,0,b.w,tile,pc.map(p=>[p[0],p[1],zAt(p)]),nx,ny,nz)
+                  cutWallTris+=pc.length-2
+                }
+              }
+              const added=(keep.idx.length-before)/3
+              if(lod===0)tris0+=added;else tris1+=added
+            }
+            continue
+          }
           a.add(m,F,fr,frames,null,tile)
           if(lod===0)tris0+=m.tris;else tris1+=m.tris
         }
@@ -265,12 +413,105 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
       }
     }
   }
+  // v009 street-level detail fronts (shopfronts, awnings, entrances, shutters,
+  // loading bays): merge into the same 4 LOD0/LOD1 family accumulators so they
+  // add zero extra draw calls, materials, or textures.
+  let detailRows=0
+  if(active?.kit===kit&&active?.v009?.byChunk?.[i]?.length){
+    const dKit=active.v009.kit,byId=new Map(blocks.map(b=>[b.id,b]))
+    const useV008=!!active.v008
+    for(const row of active.v009.byChunk[i]){
+      const b=byId.get(row.blockId)
+      if(!b)continue
+      const piece=dKit.variants?.[row.variant]
+      if(!piece)continue
+      const F=blockFrame(b),W=b.w
+      const bayKey=roomKey(row)
+      const room=interS&&v9Keys.has(bayKey)?ints.byKey.get(bayKey):null
+      const boxes=room?.frontCut?.v009Silhouettes?.boxes
+      for(const lod of [0,1]){
+        const L=piece.lods?.[lod]
+        if(!L)continue
+        for(const [fam,group] of Object.entries(L.families)){
+          const a=acc[lod][fam]
+          const c=cutAcc[lod][fam]
+          if(!a)continue
+          for(const m of group.meshes){
+            if(!room||!boxes){
+              a.addDetail(m,F,row.bayCentreX,W,useV008)
+              if(lod===0)tris0+=m.tris;else tris1+=m.tris
+              continue
+            }
+            // Room bay front rule: drop the bay glow panes and the flat
+            // silhouette trim triangles from the live front; they move to the
+            // restore overlay that returns past the room cull distance.
+            if(fam==='glow'){
+              c.addDetail(m,F,row.bayCentreX,W,useV008)
+              if(lod===0)restoreTris+=m.tris;else restoreTris+=m.tris
+              continue
+            }
+            if(fam==='trim'){
+              const pos=m.pos
+              const inBox=(ti,ia,ib,ic)=>triInBoxes(
+                [pos[ia*3],pos[ia*3+1],pos[ia*3+2]],
+                [pos[ib*3],pos[ib*3+1],pos[ib*3+2]],
+                [pos[ic*3],pos[ic*3+1],pos[ic*3+2]],boxes)
+              const before0=c.idx.length,before1=a.idx.length
+              a.addDetail(m,F,row.bayCentreX,W,useV008,(ti,ia,ib,ic)=>!inBox(ti,ia,ib,ic))
+              c.addDetail(m,F,row.bayCentreX,W,useV008,(ti,ia,ib,ic)=>inBox(ti,ia,ib,ic))
+              const kept=(a.idx.length-before1)/3,cutT=(c.idx.length-before0)/3
+              if(lod===0)tris0+=kept;else tris1+=kept
+              restoreTris+=cutT
+              continue
+            }
+            a.addDetail(m,F,row.bayCentreX,W,useV008)
+            if(lod===0)tris0+=m.tris;else tris1+=m.tris
+          }
+        }
+      }
+      detailRows++
+      const kitRoom=room?interS.variants?.[room.variant]:null
+      if(kitRoom){
+        // Room body: LOD0 full room, LOD1 shell only, merged into the same
+        // four LDN1 families; same bay transform as the v009 row.
+        for(const lod of [0,1]){
+          const L=kitRoom.lods?.[String(lod)]||kitRoom.lods?.[lod]
+          if(!L)continue
+          const target=roomAcc[lod]
+          for(const [fam,group] of Object.entries(L.families)){
+            const a=target[fam]
+            if(!a)continue
+            for(const m of group.meshes)a.addDetail(m,F,row.bayCentreX,W,useV008)
+          }
+        }
+        const lamp=kitRoom.lamp||{x:0,y:1.4}
+        const lx=row.bayCentreX+(lamp.x||0)
+        const z0=kitRoom.front_y??kitRoom.frontY??-0.1
+        roomPoints.push({x:F.T[0]+F.X[0]*lx+F.Z[0]*z0,y:F.T[1]+(lamp.y||1.4),z:F.T[2]+F.X[2]*lx+F.Z[2]*z0})
+        roomRows++
+      }
+    }
+  }
   const lods=acc.map(g=>{
     const out={}
     for(const [fam,a] of Object.entries(g)){const geo=a.geometry();if(geo)out[fam]=geo}
     return out
   })
-  return {chunk:i,blocks:blocks.length,lods,tris:{lod0:tris0,lod1:tris1,lod2:tris2}}
+  const geoMap=arr=>arr.map(g=>{
+    const out={}
+    for(const [fam,a] of Object.entries(g)){const geo=a.geometry();if(geo)out[fam]=geo}
+    return out
+  })
+  return {chunk:i,blocks:blocks.length,detailRows,roomRows,cutRows:roomRows,lods,
+    tris:{lod0:tris0,lod1:tris1,lod2:tris2},
+    interior:{
+      room:geoMap(roomAcc),
+      cut:geoMap(cutAcc),
+      wall:geoMap(wallAcc),
+      points:roomPoints,
+      restoreTris,
+      cutWallTris,
+    }}
 }
 
 // Swap the grey-box chunk meshes of chunks 15-41 for the v007 kit. Returns a
@@ -281,7 +522,9 @@ export function applyKitCity(city){
   if(city.kit)return null                      // already applied
   const plan=a.plan
   const first=plan?.range?.firstChunk??15,last=plan?.range?.lastChunk??41
-  const summary={chunks:0,blocks:0,openChunks:[],tris:{lod0:0,lod1:0,lod2:0},draws:0,replacedGrey:0,skipped:[]}
+  const summary={chunks:0,blocks:0,detailRows:0,roomRows:0,interiorDraws:0,restoreTris:0,cutWallTris:0,openChunks:[],tris:{lod0:0,lod1:0,lod2:0},draws:0,replacedGrey:0,skipped:[]}
+  const ints=activeInteriors()
+  if(ints)a.interiorsCull=ints.cull
   for(let i=first;i<=last;i++){
     const blocks=a.byChunk[i]||[]
     const rec=city.chunks?.[i]
@@ -319,8 +562,39 @@ export function applyKitCity(city){
       summary.tris['lod'+k]+=g.index.count/3
     }
     if(!box.isEmpty())rec.box=box
+    // v009b shop interior rooms: room body meshes, the v009 restore overlay
+    // (bay glow panes + flat silhouette trim) and the clipped v007 wall piece.
+    // All use the existing four LDN1 materials; visibility is per chunk in
+    // CityWorld.visible() by the room cull distances.
+    if(built.interior&&built.interior.points.length){
+      const I={cull:{...(a.interiorsCull||{lod0MaxMetres:18,lod1MaxMetres:45,cullMetres:45})},
+        room0:[],room1:[],cut:[[],[]],wall:[[],[]],points:built.interior.points,rooms:built.roomRows}
+      const add=(g,fam,list,name)=>{
+        const mesh=new T.Mesh(g,city.mats[fam])
+        mesh.name=name
+        mesh.userData.own=true
+        mesh.userData.family='interior_'+fam
+        mesh.visible=false
+        city.root.add(mesh)
+        list.push(mesh)
+        city.triangles+=g.index.count/3
+        city.drawables++
+        summary.interiorDraws++
+      }
+      for(const [fam,g] of Object.entries(built.interior.room[0]))add(g,fam,I.room0,`London v009b ${i} room LOD0 ${fam}`)
+      for(const [fam,g] of Object.entries(built.interior.room[1]))add(g,fam,I.room1,`London v009b ${i} room LOD1 ${fam}`)
+      for(let k=0;k<2;k++){
+        for(const [fam,g] of Object.entries(built.interior.cut[k]))add(g,fam,I.cut[k],`London v009b ${i} cut LOD${k} ${fam}`)
+        for(const [fam,g] of Object.entries(built.interior.wall[k]))add(g,fam,I.wall[k],`London v009b ${i} wall LOD${k} ${fam}`)
+      }
+      rec.interior=I
+      summary.roomRows+=built.roomRows
+      summary.restoreTris+=built.interior.restoreTris
+      summary.cutWallTris+=built.interior.cutWallTris
+    }
     summary.chunks++
     summary.blocks+=blocks.length
+    summary.detailRows+=built.detailRows||0
   }
   city.kit=summary
   return summary

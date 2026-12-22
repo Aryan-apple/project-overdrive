@@ -27,6 +27,7 @@ import {activeBuildings,applyKitCity} from './london-buildings.js'
 import {activeLandmarks,applyLandmarkCity} from './london-landmarks.js'
 import {buildLondonRiver} from './london-river.js'
 import {districtFixtures,districtLightMaterial,buildDistrictLightChunk} from './london-districts.js'
+import {activeInteriors} from './london-interiors.js'
 
 const rgb=a=>[a[0]/255,a[1]/255,a[2]/255]
 const ROOF=rgb(TRIM_TONES.roof), CREAM=rgb(TRIM_TONES.cream), SHOP=rgb(TRIM_TONES.shop)
@@ -517,6 +518,8 @@ export class CityWorld {
     this.skylineTriangles=sg.index.count/3
     // v007 building kit: swap grey-box chunks 15-41 for the real kit families.
     if(activeBuildings())this.kit=applyKitCity(this)
+    // v009b shop interiors: reported through the kit summary (0 extra materials).
+    if(activeInteriors()&&this.kit)this.interiors={rooms:this.kit.roomRows,draws:this.kit.interiorDraws}
     // River patches under Tower Bridge, built from the map riverPatches data.
     this.river=buildLondonRiver(this)
     // v006 landmark v2 set: Elizabeth Tower and Tower Bridge (own materials).
@@ -669,6 +672,28 @@ export class CityWorld {
         let v=mode===k&&pass!==1
         if(k===1&&off>150)v=false
         mesh.visible=v
+      }
+      // v009b shop interiors: room LOD0 <= 18 m, room LOD1 18-45 m, dropped
+      // past 45 m with the v009 overlay and the clipped v007 wall restored.
+      const rooms=rec.interior
+      if(rooms){
+        const near=mode===0||mode===1
+        let d2=Infinity
+        if(pass===0&&near)for(const q of rooms.points){
+          const dx=p.x-q.x,dy=p.y-q.y,dz=p.z-q.z
+          const s=dx*dx+dy*dy+dz*dz
+          if(s<d2)d2=s
+        }
+        const cull=rooms.cull
+        const skin=pass===0&&near?(d2<=cull.lod0MaxMetres*cull.lod0MaxMetres?0:d2<=cull.cullMetres*cull.cullMetres?1:-1):-1
+        for(const m of rooms.room0)m.visible=skin===0
+        for(const m of rooms.room1)m.visible=skin===1
+        const restore=skin<0&&near&&(pass===0||pass===1)
+        const lod=pass===1?1:mode
+        for(let k=0;k<2;k++){
+          for(const m of rooms.cut[k])m.visible=restore&&k===lod
+          for(const m of rooms.wall[k])m.visible=restore&&k===lod
+        }
       }
       // District night lighting: main pass only, LOD0 near / LOD1 ahead.
       for(let k=0;k<2;k++)for(const mesh of rec.night?.[k]||[])mesh.visible=mode===k&&pass===0

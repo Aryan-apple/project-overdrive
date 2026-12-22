@@ -1,11 +1,51 @@
 # Project Overdrive
 
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-green.svg)](LICENCE)
+[![Engine: Three.js 0.180](https://img.shields.io/badge/engine-Three.js%200.180-blue.svg)](game/package.json)
+[![Status: prototype](https://img.shields.io/badge/status-prototype-orange.svg)](#what-works-now)
+[![Playable: browser](https://img.shields.io/badge/playable-browser-brightgreen.svg)](#download-and-play)
+
 Project Overdrive is a browser racing game with a crime story. It runs in the
 browser with WebGL and Three.js. It is built on the open-source **STRADA**
 engine by Leonxlnx and Strada contributors (MIT).
 
 **This is an early work in progress.** The design documents describe the full
 game. The browser build is a playable prototype, not the finished campaign.
+
+![Passo Sera at sunset, the start of the free drive](game/public/plates/1.webp)
+
+## Download and play
+
+Take the release zip from the [v0.1.0 release](https://github.com/Aryan-apple/project-overdrive/releases/tag/v0.1.0):
+[project-overdrive-v0.1.0.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.0/project-overdrive-v0.1.0.zip).
+It holds the `game/` folder and the root files a player needs. There is no
+installer: you run it from the unzipped folder with Node.js.
+
+1. Unzip the file.
+2. Open a terminal in the `game` folder.
+3. Run the two commands below.
+4. Open the address printed by Vite (normally `http://127.0.0.1:5173/`).
+
+```sh
+cd game
+npm install
+npm run dev
+```
+
+You need Node.js 22.22 or a newer release. See [Run it](#run-it) for the other
+addresses and commands.
+
+## Contents
+
+- [Download and play](#download-and-play)
+- [The story](#the-story)
+- [People and cars](#people-and-cars)
+- [Chapters and missions](#chapters-and-missions)
+- [What works now](#what-works-now)
+- [Run it](#run-it)
+- [Docs](#docs)
+- [Credits and licence](#credits-and-licence)
+- [Disclaimer](#disclaimer)
 
 ## The story
 
@@ -130,7 +170,7 @@ browser-based. A few links inside the documents point to internal studio files
 (for example `ROADMAP.md` and `AGENTS.md`) that are not part of this public
 copy.
 
-## Credits and licences
+## Credits and licence
 
 - **Project Overdrive code and docs:** MIT. See [LICENCE](LICENCE).
 - **STRADA engine, vehicles and world assets:** MIT, © 2026 Leonxlnx and Strada
@@ -156,6 +196,9 @@ copy.
 - Items that are not cleared for publication (such as the AccuCities sample
   and Mixamo-sourced character files) are not included. See
   [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md).
+
+[PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) lists every third-party
+item, its credit line, its licence notice and every item left out on purpose.
 
 ## Disclaimer
 

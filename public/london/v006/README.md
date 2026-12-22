@@ -1,10 +1,10 @@
 # London free asset staging — v006
 
-Research date: 2026-12-21 (round 1), updated 2026-12-22 (rounds 2–3). Budget: £0. Staged sources and ready copies only; nothing here is placed in the map, shader or game pack.
+Research date: 2026-12-21 (round 1), updated 2026-12-22 (rounds 2–4). Budget: £0. Staged sources, ready copies and runtime textures only; nothing here is placed in the map, shader or game pack.
 
-**Licence status (checked on the source pages 2026-12-22):** Poly Haven items are CC0 1.0. The 14 Vinish.dev GLBs are **CC BY 4.0, credit required**. The two `3dmr` GLBs (`elizabeth_tower_3dmr117_r4.glb`, `tower_bridge_3dmr122_r4.glb`) are **CC0 1.0 Universal**, author **ysimonx**; the earlier ON HOLD note is resolved. Licence rows with source page, author and exact credit line: `docs/knowledge/assets/licences.md`, section "London v006 external assets: owners, credit lines and ready copies (checked 2026-12-22)".
+**Licence status (checked on the source pages 2026-12-22):** Poly Haven items are CC0 1.0. The 14 Vinish.dev GLBs are **CC BY 4.0, credit required**. The two `3dmr` GLBs (`elizabeth_tower_3dmr117_r4.glb`, `tower_bridge_3dmr122_r4.glb`) are **CC0 1.0 Universal**, author **ysimonx**; the earlier ON HOLD note is resolved. Licence rows with source page, author and exact credit line: `docs/knowledge/assets/licences.md`, section "London v006 external assets: owners, credit lines and ready copies (checked 2026-12-22)". Paste-ready in-game credits: `docs/pipeline/OVERDRIVE_LONDON_V006_CREDITS.md` and `ready/v1/CREDITS_v006.txt`.
 
-This folder is at `E:/PROJECT_OVERDRIVE_WEB/assets/london/v006/`, outside the game Git root (`E:/PROJECT_OVERDRIVE_WEB/game`), and is kept out of Git (116 files, 94,703,113 B / 90.3 MiB). A copy of this README is tracked in the game repo at `public/london/v006/README.md`. Full shortlist, rejected list, atlas test numbers and canon notes: `E:/PROJECT_OVERDRIVE_REPO/docs/pipeline/OVERDRIVE_LONDON_FREE_ASSETS.md`. Handoff table for Chat 7: `E:/PROJECT_OVERDRIVE_REPO/docs/pipeline/OVERDRIVE_LONDON_V006_HANDOFF.md`.
+This folder is at `E:/PROJECT_OVERDRIVE_WEB/assets/london/v006/`, outside the game Git root (`E:/PROJECT_OVERDRIVE_WEB/game`), and is kept out of Git (138 files, 107,738,386 B / 102.7 MiB). A copy of this README is tracked in the game repo at `public/london/v006/README.md`. Full shortlist, rejected list, test numbers and canon notes: `E:/PROJECT_OVERDRIVE_REPO/docs/pipeline/OVERDRIVE_LONDON_FREE_ASSETS.md`. Handoff table for Chat 7: `E:/PROJECT_OVERDRIVE_REPO/docs/pipeline/OVERDRIVE_LONDON_V006_HANDOFF.md`.
 
 ## Contents
 
@@ -17,10 +17,11 @@ This folder is at `E:/PROJECT_OVERDRIVE_WEB/assets/london/v006/`, outside the ga
 | `materials/asphalt_03/` | 3× 2K JPG (diffuse, OpenGL normal, roughness) | 10,978,491 | CC0 1.0 |
 | `materials/brick_pavement_04/` | 3× 2K JPG (diffuse, OpenGL normal, roughness) | 9,800,589 | CC0 1.0 |
 | `hdri/cobblestone_street_night_2k.hdr` | 2K / 2048×1024 night street HDRI. Reference only, not a runtime sky | 7,064,424 | CC0 1.0 |
-| `runtime/` | 3 atlas PNGs + JSON manifest (section below) | 11,887,414 | CC0 1.0 sources |
-| `ready/v1/` | 16 cleaned ready GLBs + `ready_manifest.json` + `logs/` (section below) | 19,354,684 | CC0 1.0 / CC BY 4.0 (Vinish) |
-| `previews/` | 15 source previews, 16 ready previews, atlas previews and atlas Three.js sample | 11,851,653 | own renders |
-| `tools/` | `glb_info.py`, `glb_tree.py`, `glb_prims.py`, `glb_strip_base.py`, `verify_one.py`, `verify_batch.py`, `verify_models.py`, `pack_runtime.py`, `atlas_three_test.mjs`, `atlas_three_page.js`, `build_ready_manifest.py`, `sf_hunt.py`, `sf_detail.py`, UID lists | 102,574 | own work |
+| `runtime/` | v1 mixed atlases: 3 × 2048² PNG + JSON manifest. **Kept, do not import as-is** (failed mixed-page test) | 11,887,414 | CC0 1.0 sources |
+| `runtime_v007/` | **Runtime set v007**: 9 single-purpose 1024² textures + `london_v006_runtime_manifest_v007.json` (section below) | 11,341,271 | CC0 1.0 sources |
+| `ready/v1/` | 16 cleaned ready GLBs + `ready_manifest.json` + `CREDITS_v006.txt` + `logs/` | 19,484,671 | CC0 1.0 / CC BY 4.0 (Vinish) |
+| `previews/` | 15 source previews, 16 ready previews + GLB contact sheet, atlas previews, v006 and v007 atlas Three.js samples | 13,336,624 | own renders |
+| `tools/` | `glb_info.py`, `glb_tree.py`, `glb_prims.py`, `glb_strip_base.py`, `verify_one.py`, `verify_batch.py`, `verify_models.py`, `pack_runtime.py`, `split_runtime_v007.py`, `atlas_three_test.mjs`, `atlas_three_page.js`, `atlas_v007_three_test.mjs`, `atlas_v007_three_page.js`, `glb_three_check.mjs`, `glb_three_page.js`, `build_ready_manifest.py`, `sf_hunt.py`, `sf_detail.py`, UID lists | 175,761 | own work |
 
 ### Vinish.dev London pieces (CC BY 4.0)
 
@@ -68,56 +69,60 @@ Made by the sourcing lane on 2026-12-22 with `tools/glb_strip_base.py` + `tools/
 | `vinish_london/london-westminster-riverside_clean_v1.glb` | ground mesh removed, y = 0 | 41,002 unique / 134,994 drawn | reference | 400.97 × 124.11 × 334.7 | 3,879,960 |
 | `vinish_london/london-tower-bridge_clean_v1.glb` | ground mesh removed, y = 0 | 48,347 unique / 148,646 drawn | reference | 460.4 × 73.2 × 464.7 | 4,494,560 |
 
-- `ready/v1/ready_manifest.json` lists the same 16 items with source, bounds, materials, licence, credit line and changes (19,201,024 B of GLBs + manifest; `logs/` adds the per-file JSON, the Blender verify log and the atlas test results).
+- `ready/v1/ready_manifest.json` lists the same 16 items with source, bounds, materials, licence, credit line and changes. `ready/v1/CREDITS_v006.txt` is the paste-ready credits text (full wording: `docs/pipeline/OVERDRIVE_LONDON_V006_CREDITS.md`). `ready/v1/logs/` holds the per-file strip JSON, Blender verify log, atlas tests and the GLB check.
 - **Slab strip:** the root base mesh (12–24 tris) is removed from all 12 Vinish pieces; bridge deck footpaths stay. In the two scenes the whole ground node is removed (`River_Banks_And_Roads` / `River_Embankments_And_Square`, incl. roads, embankment, water), unused materials/textures dropped (56 → 50 and 47 → 42 materials), BIN repacked, re-based to y = 0 (root shift −3.0 / −4.2 m). Cleaned Vinish files keep the credit line in `asset.copyright` and add `asset.extras.modifications`.
 - **Tower Bridge:** scaled from 141.00 × 69.00 × 303.33 m to exactly 141.00 (X) × 303.00 (Z, length) × 69.00 (Y, height) m; root rotation and 0.001 scale baked into world metres +Y up; bounds [−70.616, −4.0, −151.223] to [70.384, 65.0, 151.777]. Note: real Tower Bridge is 244 m between abutments, so the 303 m deck reads ~24 % long; flagged for placement.
-- **Re-check:** all 16 ready files load and render in Blender 5.3.1 EEVEE (`logs/blender_verify_ready_v1.txt`, previews in `previews/ready_v1/`); previews of 8 files were viewed — clean, no slab, sitting at y = 0.
+- **Re-check in Blender 5.3.1 EEVEE:** all 16 ready files load and render (`logs/blender_verify_ready_v1.txt`, previews in `previews/ready_v1/`); previews of 8 files were viewed — clean, no slab, sitting at y = 0.
+- **Load check in three r180 WebGL2** (separate worktree `E:/PROJECT_OVERDRIVE_WEB/game_wt_v006_assets`, detached `cd7b183`; main game copy not written): `tools/glb_three_check.mjs` + `glb_three_page.js`, log `logs/glb_three_check.json`, sheet `previews/ready_v1/glb_three_sheet.png` (viewed). 16 / 16 load with 0 errors and 0 warnings. Bounds and upright match the manifest within 0.0004 m; min y = 0 (Elizabeth Tower −0.5 m and Tower Bridge −4.0 m pier bases kept on purpose); triangle counts exact (scenes 134,994 and 148,646 drawn); 130 / 130 embedded images decoded; base-colour maps sRGB, normal maps linear, no textured mesh without UVs; Vinish pieces carry base colour + normal maps only (no ORM maps); 4 flat-colour items have 0 images. Credit line in place on all 14 Vinish GLBs (`asset.copyright` + `extras.credit` = `"<Title>" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0`, plus title, author, licence, source, modifications); 3DMR pair has no credit fields (CC0). No breakage found.
 
 ## Licences and credits
 
 - **Poly Haven (CC0 1.0, no credit required):** https://polyhaven.com/license — assets: https://polyhaven.com/a/rollershutter_window_01 (author MP), https://polyhaven.com/a/asphalt_03 (Dario Barresi, Charlotte Baglioni), https://polyhaven.com/a/brick_pavement_04 (Charlotte Baglioni), https://polyhaven.com/a/cobblestone_street_night (Greg Zaal, Jenelle van Heerden).
 - **3DMR (CC0 1.0 Universal, no credit required; author ysimonx):** `https://3dmr.eu/model/117` (Elizabeth Tower) and `https://3dmr.eu/model/122` (Tower Bridge), rev 4 uploaded 2026-12-06. Source pages: "This 3d model is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication". Description note: footprint data © OpenStreetMap contributors (ODbL); scripts CC0. The earlier ON HOLD note is resolved.
-- **Vinish.dev (CC BY 4.0, credit required):** 14 GLBs in `models/vinish_london/` (12 pieces + 2 full scenes). Each file carries its credit line in `asset.copyright` / `extras.license`: `"<Title>" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0`. For the ready copies the line to show is: `"<Title>" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified by PROJECT OVERDRIVE: ground slab removed, re-based to y = 0.` Licence text: https://creativecommons.org/licenses/by/4.0/ .
-- **Excluded file:** `models/rollershutter_window_01/textures/rollershutter_window_01_graffiti_diff_1k.jpg` contains readable tags and foreign-language words on the shutter. It is not packed into the runtime atlases and must not ship.
-- Licence rows were added to `docs/knowledge/assets/licences.md` on 2026-12-22 in the new section "London v006 external assets: owners, credit lines and ready copies": 2 3DMR CC0 rows, 4 Poly Haven CC0 rows, 14 Vinish CC BY 4.0 rows, plus the runtime atlas pages.
+- **Vinish.dev (CC BY 4.0, credit required):** 14 GLBs in `models/vinish_london/` (12 pieces + 2 full scenes). Each file carries its credit line in `asset.copyright` / `extras.license`: `"<Title>" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0`. For the ready copies the line to show is: `"<Title>" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified by PROJECT OVERDRIVE: ground slab removed, re-based to y = 0.` (scenes: "ground base removed"). Licence text: https://creativecommons.org/licenses/by/4.0/ . One line per title that ships; full paste block in `ready/v1/CREDITS_v006.txt` and `docs/pipeline/OVERDRIVE_LONDON_V006_CREDITS.md`.
+- **Excluded file:** `models/rollershutter_window_01/textures/rollershutter_window_01_graffiti_diff_1k.jpg` contains readable tags and foreign-language words on the shutter. It is not packed into any runtime texture and must not ship.
+- Licence rows were added to `docs/knowledge/assets/licences.md` on 2026-12-22 in the new section "London v006 external assets: owners, credit lines and ready copies": 2 3DMR CC0 rows, 4 Poly Haven CC0 rows, 14 Vinish CC BY 4.0 rows, the v006 atlas pages and the v007 split texture set.
 
-## Runtime atlases (`runtime/`)
+## Runtime set v007 (`runtime_v007/`) — use this set
 
-Built by `python tools/pack_runtime.py`. One atlas per material family, 2,048 px max, 1,024 px world tiles, 4 quadrants of 1,024 × 1,024:
+Built 2026-12-22 by `python tools/split_runtime_v007.py` from the v1 atlas quadrants (read-only on `runtime/`). **Headmaster ruling: do not use the mixed page; split it.** Output: 9 textures of 1024 × 1024 RGB PNG + `london_v006_runtime_manifest_v007.json` (38,218 B, schema `overdrive.london.runtime_texture_manifest.v2`). No new art; no reserved grey area; one purpose per texture.
 
-- q0 (0, 0) albedo (sRGB) — road / pavement / window shutter
-- q1 (1024, 0) OpenGL normal, +Y up, linear (re-normalised after resize) — road / pavement / facade
-- q2 (0, 1024) ORM data, linear: R = AO, G = roughness, B = metal — road / pavement / facade
-- q3 (1024, 1024) reserved, flat neutral grey, never sampled
+- Content 1008 × 1008 at px (8, 8) — LANCZOS resample of the old 1024 quadrant (normal re-normalised) — with an 8 px wrap-around gutter (periodic copy of the opposite content edge). Content rect px `[8, 8, 1008, 1008]`; content rect UV `[0.0078125, 0.0078125, 0.9921875, 0.9921875]`; full rect `[0, 0, 1, 1]`.
+- Same world tile as v006: 1024 px world tile (road 2.0 m, pavement 2.0 m, facade_shutter 2.0 m nominal shutter panel).
+- Sampler: `RepeatWrapping`, `LinearMipmapLinearFilter`, `generateMipmaps = true`, anisotropy 4, flipY true; albedo loaded as `SRGBColorSpace`, normal and ORM as `NoColorSpace`. Plain mips, no LOD cap.
+- Tiling: map UV into the content rect and repeat inside it with `fract` + `textureGrad` using the gradient of the un-fractured UV scaled by 0.984375. Do not repeat the full 0…1 texture (that shows the 16 px gutter strip; measured seam error 4–255 levels).
 
-| File | Family | Bytes | Decoded RGBA | WebP q92 test (not saved) |
-|---|---|---:|---:|---:|
-| `runtime/atlas_road_2048.png` | road (Asphalt 03) | 4,643,797 | 16.8 MB | 827,478 |
-| `runtime/atlas_pavement_2048.png` | pavement (Brick Pavement 04) | 4,397,422 | 16.8 MB | 710,492 |
-| `runtime/atlas_facade_shutter_2048.png` | facade_shutter (Rollershutter clean variant) | 2,829,560 | 16.8 MB | 311,602 |
-| `runtime/london_v006_runtime_manifest.json` | manifest | 16,635 | — | — |
+| Texture | Surface | Map | Colour space | Bytes |
+|---|---|---|---|---:|
+| `tex_road_albedo_1024_v007.png` | Asphalt 03 | albedo | sRGB | 1,772,188 |
+| `tex_road_normal_1024_v007.png` | Asphalt 03 | normal | linear | 1,832,568 |
+| `tex_road_orm_1024_v007.png` | Asphalt 03 | ORM | linear | 723,519 |
+| `tex_pavement_albedo_1024_v007.png` | Brick Pavement 04 | albedo | sRGB | 1,900,075 |
+| `tex_pavement_normal_1024_v007.png` | Brick Pavement 04 | normal | linear | 1,764,521 |
+| `tex_pavement_orm_1024_v007.png` | Brick Pavement 04 | ORM | linear | 439,244 |
+| `tex_facade_shutter_albedo_1024_v007.png` | Rollershutter Window 01 | albedo | sRGB | 1,200,651 |
+| `tex_facade_shutter_normal_1024_v007.png` | Rollershutter Window 01 | normal | linear | 554,264 |
+| `tex_facade_shutter_orm_1024_v007.png` | Rollershutter Window 01 | ORM | linear | 1,116,023 |
+| **Total (9 files)** | | | | **11,303,053** |
 
-Sizes: before 22,295,285 B (9 packed source JPGs; 29,359,709 B including the HDRI) → after 11,870,779 B of PNG atlases. The manifest lists every texture with source file, licence, intended use, colour space, atlas, atlas rect in px (top-left origin) and UV (bottom-left origin), channels and modifications; it also lists the excluded graffiti map, the reference-only HDRI, the size report and the not-verified list.
+**Size and budget:** 11,303,053 B on disk vs old 11,870,779 B (−567,726 B, −4.78 %); per family road 4,643,797 → 4,328,275, pavement 4,397,422 → 4,103,840, facade_shutter 2,829,560 → 2,870,938. GPU estimate with mips: 9 × 5.59 MB = 50.33 MB vs old 3 × 22.37 = 67.11 MB (−16.78 MB, −25.0 %). Against `OVERDRIVE_PERF_STRATEGY.md`: every page 1024² (rule: ≤ 2048, prefer 1024 → pass); London High probe 267.8–276.4 MB + 50.33 MB = 318.1–326.7 MB vs 520 MB gate → pass on the estimate (193–202 MB headroom); inside the ~64 MB London atlas design budget alone (50.33 MB, 78.6 %), but together with the v001 pack (61.1 MB) the total is 111.43 MB → over the design budget, so load only the families used (one family = 16.78 MB). No probe run yet.
 
-**Three.js test (three r180, WebGL2, ANGLE D3D11; 2026-12-22):** `tools/atlas_three_test.mjs` + `tools/atlas_three_page.js`; results `ready/v1/logs/atlas_three_test.json` + `_stdout.txt`; sample render `previews/atlas_three_test.png` (viewed).
+**Three.js r180 WebGL2 test** (`tools/atlas_v007_three_test.mjs` + `atlas_v007_three_page.js`; log `ready/v1/logs/atlas_v007_three_test.json` + `_stdout.txt`; sample `previews/atlas_v007_three_test.png`, viewed): content rect decode exact (max diff 0) for all 9; every gutter pixel equals the wrap copy (diff 0); albedo as `SRGBColorSpace` within 0.53–0.85 / 255 of the sRGB→linear formula, normal/ORM linear raw exact; LOD 10 (1 × 1) centre = own tile mean within 2.2 levels (old page: 66–147 levels off); seam 2 × 2 at 512 px: recipe max 1–34 levels vs the stand-alone tile (resample noise), wrong full-texture repeat 4–255; tiled render at 32 / 16 / 8 / 4 / 2 px per tile: bad pixels (> 8 levels) 0 % for road and pavement, shutter albedo 0.2 / 0 / 0 / 0 / 0 %, shutter normal 1.95 / 0 / 0 / 0 / 0 %, shutter ORM 9.18 / 6.64 / 4.69 / 0 / 0 % (the 1024 → 1008 resample on crisp shutter edges, not bleed; mean RGB within ~1.5 levels at every size). Naive `fract` without `textureGrad` is worse at 16–4 px; use the recipe.
 
-- Rect decode is exact (all 9 tiles, diff 0) with the manifest UVs, default flipY, ClampToEdge and a linear page; shader sRGB decode on albedo only is within 1/255.
-- **Whole-page sRGB load breaks normal/ORM tiles** (the current `london-pack.js` colour pattern): road normal mean [126.5, 126.3, 254.0] → [54.2, 54.2, 253.2]; shutter ORM [211.4, 168.8, 253.8] → [196.7, 102.8, 252.7]. Load the page linear and decode albedo in the shader, or split pages.
-- **Flush 2 × 2 tiles bleed under mips** from LOD 2 (pavement normal already at LOD 1), 43–75 levels off at LOD 2; at LOD 11 every tile centre is the 4-quadrant mix.
-- **Current `tileUV` style is unsafe on the mixed page:** worst seam pixel diff 25 (road), 37 (pavement), 74 (shutter albedo) levels; 3.4–10.7 % bad pixels at 32 px per tile, 25 % at 4 px.
-- Guarded sampler (3.5 % inset + `textureGrad` from the pre-`fract` UV + LOD cap 6) is clean for road/pavement at 32 / 16 / 8 px per tile but fails below 8 px per tile and zooms the shutter slats at 32 px.
-- **Rule before import:** do not import the mixed page as-is. Split into single-purpose textures (albedo sRGB, normal, ORM; 1024² with 8 px gutters) at import, or use linear load + shader sRGB decode + guarded sampler with tiles never under 8 px on screen. Keep the STRADA wet-road shader and London LUT sky (the HDRI is reference only). Details: `docs/pipeline/OVERDRIVE_LONDON_FREE_ASSETS.md` §5.1.
+### Old v1 mixed pages (`runtime/`) — do not import
+
+Built by `python tools/pack_runtime.py`: 3 × 2048² PNG, 4 quadrants of 1024² (albedo sRGB, normal linear, ORM linear, reserved grey), 11,870,779 B + manifest 16,635 B. Kept unchanged for reference. Sizes: before 22,295,285 B (9 packed source JPGs; 29,359,709 B including the HDRI) → after 11,870,779 B. Three.js r180 test (`logs/atlas_three_test.json`): rect decode exact, but whole-page sRGB load breaks normal/ORM tiles; flush 2 × 2 quadrants bleed from LOD 2; the `tileUV` fract style leaks at the seams (25 / 37 / 74 levels); guarded sampler failed below 8 px per tile. Verdict: do not import the mixed page. The manifest lists every texture with source file, licence, colour space, rects, channels and modifications, plus the excluded graffiti map and the reference-only HDRI (not a runtime sky).
 
 ## Verification
 
-- Headless Blender 5.3.1 (EEVEE): all 15 source GLB/GLTF files imported with no error, triangle counts and sizes measured, previews rendered to `previews/`. Previews of the landmarks, palace, bridges, warehouse row, stone row, bus and phone box were viewed and read correctly.
-- All 16 ready files in `ready/v1/` imported and rendered with no error in Blender 5.3.1; 8 ready previews viewed (clean, no slab, y = 0).
-- `tools/glb_info.py` parsed every source GLB directly (triangles, accessors, embedded image sizes, `asset.copyright` / `extras.license`); `tools/glb_tree.py` / `glb_prims.py` / `verify_batch.py` checked structure before and after stripping.
-- Atlas PNGs viewed as 640 px previews; Three.js r180 WebGL2 test run (above).
+- Headless Blender 5.3.1 (EEVEE): all 15 source GLB/GLTF files imported with no error, triangle counts and sizes measured, previews rendered to `previews/`. All 16 ready files in `ready/v1/` imported and rendered with no error; 8 ready previews viewed (clean, no slab, y = 0).
+- `tools/glb_info.py` parsed every source GLB directly; `tools/glb_tree.py` / `glb_prims.py` / `verify_batch.py` checked structure before and after stripping.
+- Three.js r180 WebGL2: v1 atlas test (§5.1), v007 texture test (§5.2), ready GLB load check in a separate worktree (section "Ready copies").
+- Atlas PNGs and the v006 / v007 test samples and the GLB contact sheet viewed.
 - Sketchfab hunt: public API only; 34 queries, 428 downloadable CC0/CC BY results kept in the research JSON, 57 candidate details fetched; every Sketchfab download endpoint returned 401 without auth, so no Sketchfab file was downloaded. They wait on Aryan's login.
 - Grab3D is blocked by ruling (no AI-generated content) and stays rejected.
-- Not tested: no ready GLB has been loaded in the Three.js game, no atlas has been baked into LDN1 (importer does not exist yet), no game placement, and no visual review in the game.
+- Not tested: no ready GLB or runtime texture has been imported into the game pack (no LDN1 importer), no perf-probe run, no placement, and no visual review in the game.
 
 ## Use boundary
 
-Staged source material and cleaned ready copies only. Do not replace the STRADA wet-road shader, add the HDRI as a runtime sky, place the assets in the map, or carry any model graffiti/text into a shipped facade. Keep the Art Bible muted wet London palette and one warm/red accent rule. Assets go only at Story Bible / London track locations when placement work is authorised (Chat 7).
+Staged source material, cleaned ready copies and runtime textures only. Do not replace the STRADA wet-road shader, add the HDRI as a runtime sky, place the assets in the map, or carry any model graffiti/text into a shipped facade. Keep the Art Bible muted wet London palette and one warm/red accent rule. Assets go only at Story Bible / London track locations when placement work is authorised (Chat 7).

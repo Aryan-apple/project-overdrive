@@ -79,6 +79,7 @@ uniform float damp,rain;
 uniform sampler2DShadow lampShadowAtlas;
 uniform mat4 lampShadowVP[4];
 uniform vec4 lampPositionRadius[8],lampColourPower[8];
+uniform float lampShadowStrength[8];
 float londonLampShadow(int slot,vec3 w){
   vec4 q=lampShadowVP[slot]*vec4(w,1.);
   if(q.w<=0.)return 1.;
@@ -101,7 +102,7 @@ void londonStreetLights(vec3 w,vec3 n,out vec3 pools,out vec3 streaks){
     float fall=pow(max(0.,1.-dist/radius),2.6);
     float facing=.34+.66*max(0.,dot(n,safeNorm(-delta)));
     float shadowSlot=lampColourPower[i].w;
-    float sh=shadowSlot>.5?londonLampShadow(int(shadowSlot-.5),w):1.;
+    float sh=shadowSlot>.5?mix(1.,londonLampShadow(int(shadowSlot-.5),w),clamp(lampShadowStrength[i],0.,1.)):1.;
     vec3 light=lampColourPower[i].rgb*fall*facing*sh;
     pools+=light;
     vec2 rel=w.xz-lampPositionRadius[i].xz;

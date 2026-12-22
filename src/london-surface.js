@@ -25,6 +25,7 @@ uniform sampler2DShadow lampShadowAtlas;
 uniform mat4 lampShadowVP[4];
 uniform vec4 lampPositionRadius[8];
 uniform vec4 lampColourPower[8];
+uniform float lampShadowStrength[8];
 float lampShadow(int slot){
   vec4 q=lampShadowVP[slot]*vec4(P,1.);
   vec3 p=q.xyz/q.w*.5+.5;
@@ -48,7 +49,7 @@ vec3 pools(vec3 n){
     float slot=lampColourPower[i].w;
     if(slot>.5){
       int si=int(slot-.5);
-      sh=lampShadow(si);
+      sh=mix(1.,lampShadow(si),clamp(lampShadowStrength[i],0.,1.));
     }
     outLight+=lampColourPower[i].rgb*fall*floorFacing*sh;
   }

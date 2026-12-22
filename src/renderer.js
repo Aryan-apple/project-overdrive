@@ -259,6 +259,8 @@ export class Renderer {
       this.lampShadowSignature=''
       this.lampShadowMark=-Infinity
       this.lampShadowCursor=0
+      this.lampShadowSlots=[null,null,null,null]
+      this.lampPoolSlots=Array.from({length:8},()=>null)
       this.u.lampShadowAtlas.value=this.lampShadowTarget.depthTexture
     }
     this.data[0]=data
@@ -469,54 +471,101 @@ export class Renderer {
     }
     candidates.sort((a,b)=>a.dist-b.dist)
     const chosen=candidates.slice(0,8)
-    const casters=chosen.filter(x=>x.shadow).slice(0,4)
+    const ideal=new Map(chosen.map(x=>[x.key,x]))
+
+    // The 8 lamp-pool slots fade in and out instead of switching in one frame.
+    // A leaving pool keeps its slot until its fade reaches zero, so a newly
+    // arriving pool waits a few frames at the far edge instead of popping.
+    const POOL_FADE=.16, SHADOW_FADE=.2
+    const slots=this.lampPoolSlots
     for(let i=0;i<8;i++){
-      const v=this.u.lampPositionRadius.value[i],c=this.u.lampColourPower.value[i],pool=chosen[i]
-      if(!pool){v.set(1e4,0,1e4,1);c.set(0,0,0,0);continue}
-      v.set(pool.pos[0],pool.pos[1],pool.pos[2],pool.radius)
-      const slot=casters.indexOf(pool)
-      c.set(pool.colour[0]/255*pool.power,pool.colour[1]/255*pool.power,pool.colour[2]/255*pool.power,slot>=0&&this.lampShadowValid[slot]?slot+1:0)
+      const e=slots[i]
+      if(!e)continue
+      const next=ideal.get(e.key)
+      if(next){e.pool=next;e.target=1;e.fade=Math.min(1,e.fade+POOL_FADE)}
+      else{e.target=0;e.fade=Math.max(0,e.fade-POOL_FADE);if(e.fade<=1e-4)slots[i]=null}
     }
-    const signature=casters.map(x=>x.key).join('|')
-    const moved=Math.abs(d-this.lampShadowMark)>5
-    if(signature!==this.lampShadowSignature||moved){
-      this.lampShadowSignature=signature
-      this.lampShadowMark=d
-      this.lampShadowPending=[0,1,2,3].filter(i=>i<casters.length)
-      this.lampShadowValid=[false,false,false,false]
+    for(const c of chosen){
+      if(slots.some(e=>e&&e.key===c.key))continue
+      const free=slots.indexOf(null)
+      if(free<0)continue
+      slots[free]={key:c.key,pool:c,fade:0,target:1,shadowMix:0}
     }
-    this.lampShadowRecords=casters
-    for(let slot=0;slot<casters.length;slot++){
-      const pool=casters[slot],cam=this.lampShadowCameras[slot]
-      const center=roadPoint(pool.d,0,0)
-      cam.position.fromArray(pool.pos)
+    const activeKeys=new Set()
+    for(const e of slots)if(e&&e.fade>0)activeKeys.add(e.key)
+
+    // Shadow tiles belong to fixed caster keys. A valid tile stays valid while
+    // its caster is still in the 4-set (and within 28 m of where it was drawn);
+    // only a new caster queues a scene render, one tile per frame at most.
+    const casters=chosen.filter(x=>x.shadow).slice(0,4)
+    const desired=new Map(casters.map(x=>[x.key,x]))
+    const shadowSlots=this.lampShadowSlots
+    const pending=[]
+    for(let s=0;s<4;s++){
+      const sh=shadowSlots[s]
+      if(!sh)continue
+      const want=desired.get(sh.key)
+      if(want){
+        const dx=want.pos[0]-sh.pos[0],dy=want.pos[1]-sh.pos[1],dz=want.pos[2]-sh.pos[2]
+        if(dx*dx+dy*dy+dz*dz>28*28){
+          sh.pos=[...want.pos];sh.d=want.d;sh.pool=want;this.lampShadowValid[s]=false
+        }else sh.pool=want
+        if(!this.lampShadowValid[s])pending.push(s)
+      }else if(!activeKeys.has(sh.key)){
+        shadowSlots[s]=null;this.lampShadowValid[s]=false
+      }
+    }
+    for(const c of casters){
+      if(shadowSlots.some(sh=>sh&&sh.key===c.key))continue
+      const free=shadowSlots.indexOf(null)
+      if(free<0)break
+      shadowSlots[free]={key:c.key,pos:[...c.pos],d:c.d,pool:c}
+      this.lampShadowValid[free]=false
+      if(!pending.includes(free))pending.push(free)
+    }
+    this.lampShadowPending=pending.filter(s=>shadowSlots[s]&&!this.lampShadowValid[s])
+    for(let s=0;s<4;s++){
+      const sh=shadowSlots[s],cam=this.lampShadowCameras[s]
+      if(!sh)continue
+      const center=roadPoint(sh.d,0,0)
+      cam.position.fromArray(sh.pos)
       cam.lookAt(center.x,center.y+.4,center.z)
-      cam.far=Math.max(22,pool.radius+10)
+      cam.far=Math.max(22,(sh.pool.radius||14)+10)
       cam.updateProjectionMatrix();cam.updateMatrixWorld()
-      this.u.lampShadowVP.value[slot].multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+      this.u.lampShadowVP.value[s].multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
     }
     if(this.lampShadowPending.length){
-      const update=this.lampShadowPending.splice(0,2)
+      const slot=this.lampShadowPending.shift()
+      const sh=shadowSlots[slot],cam=this.lampShadowCameras[slot],pool=sh.pool
       const old=this.scene.overrideMaterial,oldPass=this.pass,oldSky=this.city.sky.visible
       const oldViewport=this.r.getViewport(new T.Vector4()),oldScissor=this.r.getScissor(new T.Vector4()),oldScissorTest=this.r.getScissorTest()
       this.scene.overrideMaterial=this.shadowDepth
       this.r.setRenderTarget(this.lampShadowTarget)
       this.r.setScissorTest(true)
-      for(const slot of update){
-        const x=(slot%2)*512,y=Math.floor(slot/2)*512,cam=this.lampShadowCameras[slot],pool=casters[slot]
-        this.r.setViewport(x,y,512,512);this.r.setScissor(x,y,512,512);this.r.clear(true,true,false)
-        this.pass=3;this.city.sky.visible=false
-        this.visible(pool.d,28,28)
-        this.r.render(this.scene,cam)
-      }
+      const x=(slot%2)*512,y=Math.floor(slot/2)*512
+      this.r.setViewport(x,y,512,512);this.r.setScissor(x,y,512,512);this.r.clear(true,true,false)
+      this.pass=3;this.city.sky.visible=false
+      this.visible(pool.d,28,28)
+      this.r.render(this.scene,cam)
       this.scene.overrideMaterial=old;this.pass=oldPass;this.city.sky.visible=oldSky
       this.r.setViewport(oldViewport);this.r.setScissor(oldScissor);this.r.setScissorTest(oldScissorTest)
-      if(!this.lampShadowPending.length)for(let slot=0;slot<casters.length;slot++)this.lampShadowValid[slot]=true
+      this.lampShadowValid[slot]=true
     }
-    for(let i=0;i<chosen.length;i++){
-      const slot=casters.indexOf(chosen[i])
-      this.u.lampColourPower.value[i].w=slot>=0&&this.lampShadowValid[slot]?slot+1:0
+    for(let i=0;i<8;i++){
+      const v=this.u.lampPositionRadius.value[i],c=this.u.lampColourPower.value[i],e=slots[i]
+      if(!e||e.fade<=0){v.set(1e4,0,1e4,1);c.set(0,0,0,0);this.u.lampShadowStrength.value[i]=0;continue}
+      const pool=e.pool
+      v.set(pool.pos[0],pool.pos[1],pool.pos[2],pool.radius)
+      const s=shadowSlots.findIndex(sh=>sh&&sh.key===e.key)
+      const valid=s>=0&&this.lampShadowValid[s]
+      e.shadowMix=Math.max(0,Math.min(1,(e.shadowMix||0)+(valid?SHADOW_FADE:-SHADOW_FADE)))
+      const f=e.fade
+      c.set(pool.colour[0]/255*pool.power*f,pool.colour[1]/255*pool.power*f,pool.colour[2]/255*pool.power*f,valid?s+1:0)
+      this.u.lampShadowStrength.value[i]=valid?e.shadowMix:0
     }
+    this.lampShadowRecords=casters
+    const signature=casters.map(x=>x.key).join('|')
+    if(signature!==this.lampShadowSignature){this.lampShadowSignature=signature;this.lampShadowMark=d}
   }
   // A second driver has the same bodywork and deformation mesh as the
   // local car. Both can select the same model: their paint, wheel frames,

@@ -35,6 +35,7 @@ export class LightRig {
       lampOutput:U(lampField()),
       lampPositionRadius:U(Array.from({length:8},()=>new T.Vector4(1e4,0,1e4,1))),
       lampColourPower:U(Array.from({length:8},()=>new T.Vector4(0,0,0,0))),
+      lampShadowStrength:U(Array.from({length:8},()=>0)),
       lampShadowAtlas:U(null),
       lampShadowVP:U(Array.from({length:4},()=>new T.Matrix4())),
       cars:U(Array.from({length:6},()=>new T.Vector4(1e4,0,1e4,0))),

@@ -455,12 +455,12 @@ export class Renderer {
       if(!pos)continue
       const dx=pos[0]-p.x,dy=pos[1]-p.y,dz=pos[2]-p.z,dist=dx*dx+dy*dy+dz*dz
       if(dist>92*92)continue
-      candidates.push({key:'lamp:'+lamp.chunk+':'+lamp.d,source:lamp,pos,colour:lamp.poolColour||[255,196,120],radius:lamp.radius||14,power:1.1,dist,shadow:true,d:lamp.d})
+      candidates.push({key:'lamp:'+lamp.chunk+':'+lamp.d+':'+(lamp.side||0),source:lamp,pos,colour:lamp.poolColour||[255,196,120],radius:lamp.radius||14,power:1.35,dist,shadow:true,d:lamp.d})
     }
     for(const f of fixtures){
       const pos=f.pos,dx=pos[0]-p.x,dy=pos[1]-p.y,dz=pos[2]-p.z,dist=dx*dx+dy*dy+dz*dz
       if(dist>34*34)continue
-      candidates.push({key:'fixture:'+f.label,source:f,pos,colour:f.colour||[255,214,170],radius:f.radius||5,power:(f.strength||1)*.36,dist,shadow:false,d:f.d||d})
+      candidates.push({key:'fixture:'+f.label,source:f,pos,colour:f.colour||[255,214,170],radius:(f.radius||5)*1.35,power:(f.strength||1)*.42,dist,shadow:false,d:f.d||d})
     }
     candidates.sort((a,b)=>a.dist-b.dist)
     const chosen=candidates.slice(0,8)

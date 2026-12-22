@@ -35,15 +35,18 @@ export async function loadLondonProps(base){
 
 const propVertex=`
 attribute vec3 color;
+attribute float aGloss;
 varying vec3 P,N,vCol;
+varying float vGloss;
 void main(){
-  P=position;N=normal;vCol=color;
+  P=position;N=normal;vCol=color;vGloss=aGloss;
   vec3 eyeRelative=mat3(viewMatrix)*(P-cameraPosition);
   gl_Position=projectionMatrix*vec4(eyeRelative,1.);
 }`
 const propDecl=`
 uniform float lampsOn;
 varying vec3 P,N,vCol;
+varying float vGloss;
 `
 const propFragment=`
 void main(){
@@ -53,11 +56,11 @@ void main(){
   float sh=surfaceLight(P,n);
   float nl=max(0.,dot(n,sun));
   vec3 c=vCol*(ambientLight(n,P)+(nl+.12)*sh*keyLight+bounce*.05);
-  c+=vCol*local*1.35;
-  // Damp paint, glass and iron pick up lamp sheen on top of the diffuse pool.
+  // Glossy car paint takes less diffuse pool light and more wet sheen.
+  c+=vCol*local*mix(1.35,1.02,vGloss);
   float fres=pow(1.-sat(dot(n,view)),3.);
-  vec3 sunSpec=keyLight*(pow(max(0.,dot(normalize(view+sun),n)),48.)*sh*.3);
-  c+=local*fres*.14+sunSpec;
+  vec3 sunSpec=keyLight*(pow(max(0.,dot(normalize(view+sun),n)),mix(48.,140.,vGloss))*sh*mix(.3,1.5,vGloss));
+  c+=local*fres*(.12+.52*vGloss)+sunSpec;
   gl_FragColor=vec4(aerial(c,P),1.);
 }`
 
@@ -74,13 +77,14 @@ export function propMaterials(u){
 }
 
 class Acc{
-  constructor(){this.pos=[];this.nor=[];this.col=[];this.idx=[];this.count=0}
+  constructor(){this.pos=[];this.nor=[];this.col=[];this.gloss=[];this.idx=[];this.count=0}
   geometry(){
     if(!this.count)return null
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.Float32BufferAttribute(this.pos,3))
     g.setAttribute('normal',new T.Float32BufferAttribute(this.nor,3))
     g.setAttribute('color',new T.Float32BufferAttribute(this.col,3))
+    g.setAttribute('aGloss',new T.Float32BufferAttribute(this.gloss,1))
     g.setIndex(this.idx)
     g.computeBoundingBox();g.computeBoundingSphere()
     return g
@@ -197,6 +201,14 @@ function planChunk(blocks,chunk,kit){
   return out
 }
 
+// v004 cars are flat-painted boxes; runtime re-tint to dark London car paint
+// (no new art) and mark paint/glass glossy so lamps give wet highlights.
+const CAR_TINT={
+  M_LDN_CarCharcoal:[.105,.12,.14], M_LDN_CarGrey:[.19,.205,.22], M_LDN_CarOxblood:[.225,.062,.068],
+  M_LDN_Glass:[.032,.046,.06], M_LDN_Iron:[.065,.07,.08], M_LDN_IronEdge:[.075,.08,.09],
+  M_LDN_Oxblood:[.40,.07,.065], M_LDN_Rubber:[.055,.06,.065],
+}
+const CAR_GLOSS={M_LDN_Glass:1, M_LDN_CarCharcoal:1, M_LDN_CarGrey:1, M_LDN_CarOxblood:1, M_LDN_Oxblood:.8, M_LDN_LampWarm:.35, M_LDN_Iron:.35, M_LDN_IronEdge:.35, M_LDN_Rubber:.08}
 export function buildChunkProps(blocks,chunk){
   if(!active)return [null,null]
   const kit=active.kit,plan=planChunk(blocks,chunk,kit)
@@ -204,11 +216,14 @@ export function buildChunkProps(blocks,chunk){
   const lods=[new Acc(),new Acc()]
   for(const pl of plan){
     const piece=kit.pieces[pl.piece]
+    const car=/^car_/.test(pl.piece)
     for(let lod=0;lod<2;lod++){
       const L=piece.lods[lod]||piece.lods[Math.min(...Object.keys(piece.lods).map(Number))]
       const acc=lods[lod]
       for(const m of L.meshes){
         const mat=kit.materials[m.mat]||{base:[1,1,1]}
+        const col=car&&CAR_TINT[m.mat]?CAR_TINT[m.mat]:mat.base
+        const gloss=car?(CAR_GLOSS[m.mat]??.35):0
         const base=acc.count
         for(let i=0;i<m.pos.length;i+=3){
           const px=m.pos[i]*pl.sx,py=(m.pos[i+1]-piece.bounds.min[1])*pl.sy+pl.y0,pz=m.pos[i+2]*pl.sz
@@ -217,7 +232,8 @@ export function buildChunkProps(blocks,chunk){
           const l=Math.hypot(nx,ny,nz)||1
           nx/=l;ny/=l;nz/=l
           acc.nor.push(pl.ex[0]*nx+pl.ez[0]*nz,ny,pl.ex[2]*nx+pl.ez[2]*nz)
-          acc.col.push(mat.base[0],mat.base[1],mat.base[2])
+          acc.col.push(col[0],col[1],col[2])
+          acc.gloss.push(gloss)
         }
         for(const id of m.idx)acc.idx.push(base+id)
         acc.count+=m.pos.length/3

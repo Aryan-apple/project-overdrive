@@ -13,9 +13,9 @@ used. No credit duty.
 - Format: metres, +Y up. Emissive strength is stored with
   `KHR_materials_emissive_strength` on every GLB.
 - Source Blender files, build scripts and the large Cycles contact sheet stay
-  in `E:/PROJECT_OVERDRIVE_WEB/assets/london/v005/` (`london_shop_glow_kit_v005.blend`
-  or the build `.blend`, `src/`, `review/`). They are not copied into `public/`
-  and stay out of git.
+  in `E:/PROJECT_OVERDRIVE_WEB/assets/london/v005/`
+  (`london_shop_glow_kit_v005.blend`, `src/`, `review/`). They are not copied
+  into `public/` and stay out of git.
 - Kit notes: `assets/london/v005/README.md`.
 
 Runtime merging (`shop-kit.json`) is owned by the shopfront placement task and

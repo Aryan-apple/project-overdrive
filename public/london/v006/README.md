@@ -1,6 +1,11 @@
 # London free asset staging — v006
 
-Research date: 2026-12-21 (round 1), updated 2026-12-22 (round 2). Budget: £0. All files are free for commercial use with licences checked on the source pages. Nothing here is placed in the map, shader or placement. No game file was edited.
+Research date: 2026-12-21 (round 1), updated 2026-12-22 (round 2). Budget: £0. Staged sources only; nothing here is placed in the map, shader or placement.
+
+**Licence status (corrected 2026-12-22 by Chat 7, per HEADMASTER ruling 4):** this folder is no longer Poly Haven CC0 only.
+Poly Haven items are CC0 1.0. The 14 Vinish.dev GLBs are **CC BY 4.0, credit required** (credit line per piece in the table below).
+The two `3dmr` GLBs (`elizabeth_tower_3dmr117_r4.glb`, `tower_bridge_3dmr122_r4.glb`) are **ON HOLD: no licence statement**.
+Their embedded metadata names only the texture source (ambientCG, CC0). Do not import or ship them until the source and licence are recorded.
 
 This folder is at `E:/PROJECT_OVERDRIVE_WEB/assets/london/v006/`, outside the game Git root (`E:/PROJECT_OVERDRIVE_WEB/game`), and is kept out of Git (about 68.7 MB / 65.6 MiB). A copy of this README is tracked in the game repo at `public/london/v006/README.md`. Full shortlist, rejected list and canon notes: `E:/PROJECT_OVERDRIVE_REPO/docs/pipeline/OVERDRIVE_LONDON_FREE_ASSETS.md`.
 
@@ -8,8 +13,8 @@ This folder is at `E:/PROJECT_OVERDRIVE_WEB/assets/london/v006/`, outside the ga
 
 | Path | What | Bytes | Licence |
 |---|---|---:|---|
-| `models/elizabeth_tower_3dmr117_r4.glb` | 3DMR 117 rev 4 Elizabeth Tower (Big Ben). 6,194 tris, 15 meshes, 5 materials, 10× 1024² JPG maps | 1,454,640 | CC0 1.0 |
-| `models/tower_bridge_3dmr122_r4.glb` | 3DMR 122 rev 4 Tower Bridge. 9,184 tris, 9 meshes, 4 materials, 10× 1024² JPG maps | 2,786,640 | CC0 1.0 |
+| `models/elizabeth_tower_3dmr117_r4.glb` | 3DMR 117 rev 4 Elizabeth Tower (Big Ben). 6,194 tris, 15 meshes, 5 materials, 10× 1024² JPG maps. Metadata: `SolidCraft 0.53.0 + textures ambientCG (CC0)` | 1,454,640 | **ON HOLD - no licence** |
+| `models/tower_bridge_3dmr122_r4.glb` | 3DMR 122 rev 4 Tower Bridge. 9,184 tris, 9 meshes, 4 materials, 10× 1024² JPG maps. Metadata: `SolidCraft 0.53.0 + textures ambientCG (CC0)` | 2,786,640 | **ON HOLD - no licence** |
 | `models/rollershutter_window_01/` | Poly Haven GLTF, `.bin`, 4× 1K JPG maps. 1,104 tris, 2 mesh objects (clean + graffiti variant) | 2,236,225 | CC0 1.0 |
 | `models/vinish_london/` | 14 GLBs from two Vinish.dev packs (12 pieces + 2 full scenes); see table below | 17,175,008 | CC BY 4.0, credit per piece |
 | `materials/asphalt_03/` | 3× 2K JPG (diffuse, OpenGL normal, roughness) | 10,978,491 | CC0 1.0 |
@@ -45,10 +50,10 @@ Notes: the Vinish pieces are own-design "in the style of London" at real metre s
 ## Licences and credits
 
 - **Poly Haven (CC0 1.0, no credit required):** https://polyhaven.com/license — assets: https://polyhaven.com/a/rollershutter_window_01, https://polyhaven.com/a/asphalt_03, https://polyhaven.com/a/brick_pavement_04, https://polyhaven.com/a/cobblestone_street_night .
-- **3DMR (CC0 1.0, no credit required):** https://3dmr.eu/model/117 and https://3dmr.eu/model/122 . Descriptions credit OpenStreetMap contributors (ODbL) for the footprint; scripts are CC0 at https://github.com/ysimonx/3dmr-landmarks . Measured: Elizabeth Tower 16.58 × 16.58 × 96.5 m; Tower Bridge 141 × 303.3 × 69 m (scale check before placement).
-- **Vinish.dev (CC BY 4.0):** credit lines as in the table above. Licence text: https://creativecommons.org/licenses/by/4.0/ . If a model is changed (resized, recoloured, recut), add "modified" after the credit line.
+- **3DMR files (ON HOLD, licence not established):** `models/elizabeth_tower_3dmr117_r4.glb` and `models/tower_bridge_3dmr122_r4.glb`. An earlier draft of this README listed them as CC0 1.0. That claim is withdrawn. The files embed only `SolidCraft 0.53.0 + textures ambientCG (CC0)`, which covers the textures, not the model. No licence statement was found in the files or in this folder. Do not import, place or ship them. Measured for reference only: Elizabeth Tower 16.58 × 16.58 × 96.5 m; Tower Bridge 141 × 303.3 × 69 m.
+- **Vinish.dev (CC BY 4.0, credit required):** 14 GLBs in `models/vinish_london/` (12 pieces + 2 full scenes). Each file carries its credit line in `asset.copyright` / `extras.license`: `"<Title>" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0`. Use the exact title from the table above. Licence text: https://creativecommons.org/licenses/by/4.0/ . If a model is changed (resized, recoloured, recut), add `modified` after the credit line. Source pages were given by the staging lane; re-check each piece page before runtime use.
 - **Excluded file:** `models/rollershutter_window_01/textures/rollershutter_window_01_graffiti_diff_1k.jpg` contains readable tags and foreign-language words on the shutter. It is not packed into the runtime atlases and must not ship.
-- Licence rows still need adding to `docs/knowledge/assets/licences.md` before any file enters the game pack.
+- Licence rows were added to `docs/knowledge/assets/licences.md` on 2026-12-22 (section "London kits v004 and v005, and v006 staging"): 4 Poly Haven CC0 items, 14 Vinish CC BY 4.0 models, and the 2 `3dmr` files recorded as ON HOLD. Confirm the Vinish source pages again before any file enters the game pack.
 
 ## Runtime atlases (`runtime/`)
 

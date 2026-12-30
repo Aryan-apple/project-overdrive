@@ -1,7 +1,8 @@
 # Public repository licence record
 
-Checked on 2026-12-22 (second sync) for the `public` branch. This file lists the
-third-party items in the public tree, and the items left out on purpose.
+Checked on 2026-12-22 (second sync) for the `public` branch. Updated 2026-12-30
+for `CODE_OF_CONDUCT.md`. This file lists the third-party items in the public
+tree, and the items left out on purpose.
 
 Rule used: publish a file only when its licence allows redistribution in a
 public repository, and only when its credit line and licence notice stay with
@@ -42,6 +43,7 @@ The public tree combines:
 | Project Overdrive London street-level detail kit v009 | `game/public/london/v009/` (`detail-kit.json`, `manifest.json`, `placements.json`, `exports/` 28 GLBs, `README.md`) | Original PROJECT OVERDRIVE work | No third-party credit needed. `detail-kit.json` states: "Original PROJECT OVERDRIVE asset". | YES | Original work. |
 | Project Overdrive London shop interior rooms v009b | `game/public/london/v009b_interiors/` (`interiors-kit.json`, `manifest.json`, `placements.json`, `exports/` 14 GLBs, `README.md`) | Original PROJECT OVERDRIVE work | No third-party credit needed. `interiors-kit.json` states: "Original PROJECT OVERDRIVE asset". | YES | Original work. |
 | Project Overdrive loading plates | `game/public/plates/1.webp` to `9.webp` | Original PROJECT OVERDRIVE work | No third-party credit needed. Recorded in `game/CREDITS.md`. | YES | Original renders; replaced the earlier plates in game commit `cd3d8ac`. |
+| Contributor Covenant 2.1 text (contact section adapted) | `CODE_OF_CONDUCT.md` | CC BY 4.0, © Contributor Covenant authors (https://www.contributor-covenant.org) | Attribution kept at the end of `CODE_OF_CONDUCT.md`. | YES | CC BY 4.0 allows reuse with attribution. |
 | Project Overdrive code and docs | Everything else in this tree | MIT | [LICENCE](LICENCE) | YES | Our own work. |
 
 Development dependencies (`vite`, `playwright`, `linkedom` and others) appear

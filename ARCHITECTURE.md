@@ -166,6 +166,84 @@ because their source licence does not allow sharing.
 database schema. This repository does not deploy it. Solo play, time trial and
 road race need no server, no account and no network.
 
+## First hour with the code
+
+### See the game on screen
+
+The shortest path is the live build:
+[https://project-overdrivebeta.vercel.app/](https://project-overdrivebeta.vercel.app/)
+(add `?map=london` for the London loop).
+
+To run it from source, you need Node.js 22.22 or newer:
+
+```sh
+git clone https://github.com/Aryan-apple/project-overdrive.git
+cd project-overdrive/game
+npm install
+npm run dev
+```
+
+Open `http://127.0.0.1:5173/` for Passo Sera, or
+`http://127.0.0.1:5173/?map=london` for the London loop. `npm run build` writes
+the static site to `game/dist/`. The controls are in [CONTROLS.md](CONTROLS.md).
+
+### Open these files first
+
+| File | Why |
+| --- | --- |
+| `game/src/main.js` | The hub. `launch()` starts the app, the `Strada` class holds the state and preferences, `prepare()` loads the renderer, assets and London kits, and `frame(now)` runs the game loop |
+| `game/src/drive.js` | The car simulation. `TICK = 1/120` is the fixed step, `Drive` is the car state, and `reset()` sets a mode (`drive`, `trial`, `race` or `pair`) |
+| `game/src/maps/london.js` | The London map data: `LENGTH` 3,300 m, `STAGE` 550 m, `CHUNK` 80 m, the six `sections`, `districts`, `gaps`, `landmarks` and `skyline` |
+| `game/src/maps/index.js` | The map switch. It exports `MAP_ID` and `CITY` |
+| `game/src/city.js` | Builds the London city meshes and swaps in the real kits |
+| `game/src/route.js` | The Passo Sera road tables (24 km) |
+| `game/src/input.js`, `game/src/menu.js` | Input maps and menu pages, including the `Passo Sera` / `London` switch |
+
+### How a map is chosen
+
+1. Read the `map` query parameter: `?map=london` selects London. Without it,
+   the map is Passo Sera. `game/src/maps/index.js` does this and exports `CITY`
+   (`true` on London).
+2. `game/src/menu.js` has `mapUrl(id, href)`. The menu switch uses it to add or
+   remove `map=london` in the address.
+3. When `CITY` is true, `main.js::prepare()` loads the London kits (v006, v001,
+   v005, v004, v007) and the light style becomes rainy dusk. Then `city.js`
+   builds the London world.
+4. Tests for the switch: `tests/london-map.test.js`,
+   `tests/london-default.test.js` and `tests/overdrive-menu.test.js`.
+
+### Fast tests in the public copy
+
+Run one test file from `game/`:
+
+```sh
+cd game
+node --test tests/london-map.test.js
+```
+
+These files run in about 2 to 6 seconds each on Windows with Node 26 (measured
+on 2026-12-30) and cover the map switch, the campaign and core helpers:
+
+| Test file | Time | Tests |
+| --- | ---: | ---: |
+| `tests/trial.test.js` | 2.2 s | 6 pass |
+| `tests/campaign-missions.test.js` | 2.3 s | 10 pass |
+| `tests/asset.test.js` | 2.4 s | 2 pass |
+| `tests/fidelity.test.js` | 2.8 s | 4 pass |
+| `tests/london-map.test.js` | 3.2 s | 9 pass |
+| `tests/campaign-save.test.js` | 3.7 s | 10 pass |
+| `tests/london-default.test.js` | 3.8 s | 1 pass |
+| `tests/london-buildings.test.js` | 4.8 s | 6 pass |
+| `tests/overdrive-menu.test.js` | 6.4 s | 3 pass |
+
+Some files take longer: `tests/dynamics.test.js` took about 10 s and
+`tests/race.test.js` about 14 s.
+
+`npm test` runs all 82 test files one at a time. Three files
+(`coach-lod.test.js`, `london-interiors.test.js`, `private-room.test.js`)
+import helpers from `game/tools/`, which is not in this public copy. They fail
+to load here. That does not mean the code is broken.
+
 ## Where to read more
 
 - [docs/README.md](docs/README.md): index of the 48 notes in `docs/pipeline/`.

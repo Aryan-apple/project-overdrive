@@ -5,6 +5,13 @@ external files, no downloads, no AI images, no brands). Own set in
 `game/public/london/v009/`: it does not touch or overwrite the v001, v005, v007 or v008
 runtime files. Source: `assets/london/v009/`.
 
+> Status in this public tree: the kit files, `placements.json`, the GLBs and the
+> v009 data tests are included. The game code does not load v009 yet:
+> `game/src/main.js` loads v001, v004, v005, v006 and v007 (with the v008
+> pages) only. The "How to wire it" section is the plan for that pass. Paths
+> such as `assets/london/v009/` and `tools/strada/` are from the private studio
+> tree. The "Full suite on main" line below is the result from that tree.
+
 ## Files
 
 | File | Role | Bytes |
@@ -147,11 +154,12 @@ Kept-clear zones:
 
 ## Checks
 
-- Import + plan: `node tools/strada/import-london-v009.mjs`,
+- Import + plan (private studio tree): `node tools/strada/import-london-v009.mjs`,
   `node tools/strada/plan-london-v009.mjs`.
-- Kit tests: `node --test tests/london-details.test.js tests/london-buildings.test.js
-  tests/london-nightlife.test.js` -> 17 pass, 0 fail.
-- Full suite on main `90d4fa5`: `npm test` -> 526 tests, 526 pass, 0 fail, 99.5 s.
+- Kit tests in this public tree (2026-12-30): `node --test tests/london-details.test.js
+  tests/london-buildings.test.js tests/london-nightlife.test.js` -> 19 pass, 0 fail.
+- Full suite on main `90d4fa5` (private working tree): `npm test` -> 526 tests,
+  526 pass, 0 fail, 99.5 s.
 - Night preview (`assets/london/v009/tools/night_preview.mjs`, main `90d4fa5` in scratch
   worktree `game_buffy`): pass, 0 page errors; 10 PNGs and log in
   `assets/london/v009/review/`. The preview does not load `london-shops.js`; the real

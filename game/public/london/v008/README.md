@@ -6,6 +6,16 @@ external files, no downloads, no AI images, no brands). Own set in
 files. Pack `london-v008-runtime`, manifest schema
 `overdrive.london.runtime_texture_manifest.v3`.
 
+> Status in this public tree: `game/src/london-buildings.js` loads
+> `manifest.json` and the three pages inside `loadLondonBuildings()` (called
+> from `game/src/main.js` on the London map). It passes them to
+> `game/src/london-surface.js` through `setLondonV008()`. Kit faces carry
+> `tileCell` 0 to 5, so the v008 sampling path runs on the v007 kit. If a page
+> fails to load, the game logs a warning and falls back to the v001 atlas. The
+> notes below describe the asset set at the time of import. Paths such as
+> `assets/london/v008/` and the "chat 13" label are from the private studio
+> tree.
+
 Three single-purpose pages for the six v008 facade tiles used by the v007 building
 kit. Source tiles: `assets/london/v008/` (`london-facade-v008`, 6 tiles x 3 maps at
 1,024 px, 12,679,994 B). Packed by `assets/london/v008/src/pack_runtime_pages.py`.
@@ -120,8 +130,10 @@ headless Edge, ANGLE D3D11 AMD Radeon Pro 5300M, log in
   diff 4.303/255, 12.4 % of pixels differ by > 12/255. Views checked by eye; brick,
   Portland stone, stucco, glass grid and painted warehouse all read on the kit.
 
-Not done: no probe run (`textureMB` after load not measured); no full game map render
-(`src/city.js` / chat 13 wiring still pending); main checkout `src/` is untouched.
+Not done at import time: no probe run (`textureMB` after load not measured) and no
+full game map render. The `src/` files were untouched when this asset set was built.
+In this public tree the wiring now exists: `game/src/london-buildings.js` loads the
+manifest and the three pages, and `game/src/london-surface.js` samples them.
 
 ## Regenerate
 

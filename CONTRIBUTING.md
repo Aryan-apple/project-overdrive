@@ -85,6 +85,37 @@ Controls are listed in [CONTROLS.md](CONTROLS.md).
 Pull requests are reviewed by the project owner. Only the owner merges to
 `public`.
 
+## Docs upkeep checks
+
+Before you commit a docs change, check these:
+
+1. **Links.** Open each relative link you touched. The target file must exist
+   at that path from the file you edited. Do not link to a folder that is not in
+   this tree.
+2. **File names and commands.** Every path, file name, symbol and command you
+   write must exist in the tree. Run a command before you quote it. For a test
+   command, say what it does. Do not claim a result you did not see.
+3. **Dates and numbers.** Match the source: file counts, sizes, commit hashes,
+   release dates and test results. Say what date or commit you measured.
+4. **No local paths or private data.** Run this quick scan from the repository
+   root and fix what it finds:
+
+   ```sh
+   git grep -n -I -E 'PROJECT_OVERDRIVE_|/Users/|/home/|C:\\|E:\\|overclockedcashing|Adhikari' -- '*.md' '*.js' '*.json' '*.html' ':!CONTRIBUTING.md'
+   ```
+
+   No output is good. The scan looks for local drive paths, user-folder paths
+   and private handles. Also check that your change adds no e-mail address, token
+   or key.
+5. **Stale notes.** Do not rewrite history in `docs/pipeline/`. If an old note
+   says something is not done and the code now does it, add a short status line
+   at the top of the note and name the file that proves it. Relative studio
+   paths such as `assets/london/` in those notes are expected. Explain them in
+   `docs/README.md`; do not delete them.
+6. **Record the change.** Add a line to the `CHANGELOG.md` upkeep entry. If you
+   add third-party text or a file, add its row to `PUBLIC_REPO_LICENCES.md`. If
+   a release fact changes, update the Releases table in `README.md`.
+
 ## Licence of your contribution
 
 By contributing, you agree that your contribution is licensed under the MIT

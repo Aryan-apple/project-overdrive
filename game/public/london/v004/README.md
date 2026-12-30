@@ -12,5 +12,5 @@ PROJECT OVERDRIVE work. No external asset is used. No credit duty.
 - Placement plan: `docs/pipeline/LONDON_V004_ASSETS_PLACEMENT_PLAN.md` in the
   docs repo.
 
-These files are not placed in the map yet. They are the runtime payload for the
-next placement job.
+In the game: `game/src/london-props.js` loads these files when the London map
+is active (`game/src/main.js` calls `loadLondonProps` with `london/v004/`).

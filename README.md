@@ -14,7 +14,7 @@ game. The browser build is a playable prototype, not the finished campaign.
 
 ![Passo Sera at sunset, the start of the free drive](game/public/plates/1.webp)
 
-**Status:** version `v0.2.0`, an open prototype. Last updated: 2026-12-22. See
+**Status:** version `v0.2.0`, an open prototype. Last updated: 2026-12-30. See
 [CHANGELOG.md](CHANGELOG.md).
 
 **Play in your browser:** [https://project-overdrivebeta.vercel.app/](https://project-overdrivebeta.vercel.app/).
@@ -24,10 +24,13 @@ the address to open the London loop:
 
 ## Download and play
 
-Take the release zip from the [v0.1.0 release](https://github.com/Aryan-apple/project-overdrive/releases/tag/v0.1.0):
-[project-overdrive-v0.1.0.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.0/project-overdrive-v0.1.0.zip).
-It holds the `game/` folder and the root files a player needs. There is no
-installer: you run it from the unzipped folder with Node.js.
+Take the newest release zip from the [v0.1.3 release](https://github.com/Aryan-apple/project-overdrive/releases/tag/v0.1.3):
+[project-overdrive-v0.1.3.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.3/project-overdrive-v0.1.3.zip).
+It holds the `game/` folder and the root files a player needs at the `v0.1.3`
+tag (2026-12-22). It does not include the London kits added in `v0.2.0`. The
+`v0.2.0` snapshot has no zip asset yet: use the `public` branch or the live
+site for that version. There is no installer: you run the game from the
+unzipped folder with Node.js.
 
 1. Unzip the file.
 2. Open a terminal in the `game` folder.
@@ -57,6 +60,7 @@ addresses and commands.
 - [How the work is organised](#how-the-work-is-organised)
 - [Run it](#run-it)
 - [Docs](#docs)
+- [Contributing](#contributing)
 - [Credits and licence](#credits-and-licence)
 - [Disclaimer](#disclaimer)
 
@@ -120,16 +124,18 @@ Every mission is described in [MISSION_DESIGN.md](MISSION_DESIGN.md).
   menu. The loop is about 2.1 miles (3.3 km). It uses the London pack v001
   (Half Light bar front, terraces, street furniture, road paint, Parliament
   frontage and skyline), the building kit v007 with the v008 facade pages, the
-  v004 street props, the v005 shopfront glow, the v006 landmark LOD chains
-  (Elizabeth Tower and Tower Bridge), the v009 street-level detail kit and the
-  v009b shop interior rooms.
+  v004 street props, the v005 shopfront glow and the v006 landmark LOD chains
+  (Elizabeth Tower and Tower Bridge). The v009 street-level detail kit and the
+  v009b shop interior rooms are in this repository with tests and placement
+  plans, but the game code in this snapshot does not load them yet. The loader
+  in `game/src/main.js` loads v001, v004, v005, v006 and v007 only.
 - **Campaign framework:** mission records for the whole campaign, a dialogue
   and cutscene framework, and a stand-in prologue mission (PR-01) that wraps
   the Passo Sera time trial.
-- **London look:** in progress. Textured facades, facade pages, shopfront glow,
-  landmark LOD chains, street detail and shop interiors are in this snapshot.
-  Street-life props and further London polish are still in the private working
-  tree.
+- **London look:** in progress. Textured facades, facade pages, shopfront glow
+  and landmark LOD chains are in the game. Street detail and shop interiors are
+  in this repository but not loaded yet. Street-life props and further London
+  polish are still in the private working tree.
 
 Not built yet: Paris and Italy maps, most missions, real character models and
 animation, police pursuit, and the full London loop.
@@ -184,8 +190,8 @@ asset kits exist in the project:
 | Character set | The Elias test model (65,194 triangles, 52 bones, 52 face shapes) is built with MPFB2 and CC0 MakeHuman assets. It needs a budget pass before it can be used in crowds. Bella and Nathan are planned, not built. The character model files are not in the public tree because their source licence does not allow sharing. |
 | Props kit v004 | 12 street prop variants: two plane trees, railing, fence, bench, blank sign and awning, chimney, sill, cornice and three parked cars. Built, checked and placed in the game. |
 | Shop glow kit v005 | 13 shop pieces: lit interior cards, invented-name sign fascias, awnings, doors and pavement spill, with three texture atlases. In the game. |
-| Street-level detail kit v009 | 14 variants of narrow and wide shopfronts, entrances and warehouse doors, each as LOD0 and LOD1 (9,395 / 1,206 triangles). In the game. |
-| Shop interior rooms v009b | 7 shallow interior rooms for the v009 shopfronts, each as LOD0 and LOD1 (1,456 / 70 triangles), 152 rooms placed. In the game. |
+| Street-level detail kit v009 | 14 variants of narrow and wide shopfronts, entrances and warehouse doors, each as LOD0 and LOD1 (9,395 / 1,206 triangles). In the public tree with tests and a placement plan. Not loaded by the game code in this snapshot. |
+| Shop interior rooms v009b | 7 shallow interior rooms for the v009 shopfronts, each as LOD0 and LOD1 (1,456 / 70 triangles), 152 rooms in the placement plan. In the public tree with tests. Not loaded by the game code in this snapshot. |
 | Street-life kit v011 | Phone booths, post boxes, cafe sets, planters, bollards and bus stops. In progress in the private working tree; not in this snapshot. |
 
 The public tree is a subset of the working tree. Some bought or licensed assets
@@ -228,7 +234,9 @@ Notes:
   [Leonxlnx/Strada](https://github.com/Leonxlnx/Strada) at commit `49c6e86`
   into a folder named `original` next to `game/`.
 - `game/tools/` is not included, so npm scripts that call it (such as
-  `npm run portable`) do not work in this copy.
+  `npm run portable`) do not work in this copy. Three test files
+  (`coach-lod.test.js`, `london-interiors.test.js` and `private-room.test.js`)
+  import helpers from `game/tools/` and fail to load here.
 - This snapshot is the committed game repository at `overdrive` commit
   `2c777b8`. Uncommitted work-in-progress changes are not included.
 
@@ -241,6 +249,11 @@ Notes:
 | [CHARACTER_BIBLE.md](CHARACTER_BIBLE.md) | Cast, voices, relationships and visual identity |
 | [MISSION_DESIGN.md](MISSION_DESIGN.md) | Mission list, rules and fail states |
 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) | Technical design |
+| [CONTROLS.md](CONTROLS.md) | Keyboard, gamepad, touch, menu and photo mode controls for the browser build |
+| [FAQ.md](FAQ.md) | Common questions about the game, the docs, releases and licences |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to report a bug, run the game and send a pull request |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Contributor Covenant 2.1 |
+| [SECURITY.md](SECURITY.md) | How to report a security problem |
 | [docs/pipeline/](docs/pipeline/) | Build pipeline and production notes |
 | [CHANGELOG.md](CHANGELOG.md) | Releases and internal milestones |
 | [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) | Licence gate: every item, credit line and exclusion |
@@ -250,6 +263,16 @@ written when Roblox was the first planned platform; the playable build here is
 browser-based. A few links inside the documents point to internal studio files
 (for example `ROADMAP.md` and `AGENTS.md`) that are not part of this public
 copy.
+
+## Contributing
+
+Bug reports, docs fixes and small, focused pull requests are welcome. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+first. [FAQ.md](FAQ.md) answers common questions. Report security problems as
+described in [SECURITY.md](SECURITY.md), not in a public issue.
+
+A change to the story, a character, an ending or the mission list needs the
+owner's approval. Open an issue to propose it.
 
 ## Credits and licence
 

@@ -5,6 +5,12 @@
 > (CC0 1.0). No Vinish.dev model or other staged source file is in the public
 > tree. Paths below are relative to the private working tree.
 
+> Status in this public tree: `game/src/london-landmarks.js` loads the runtime
+> LOD chains in this folder (`landmarks.json`, the six `.bin` meshes and
+> `atlas/`) from `game/src/main.js` when the London map is active. The staging
+> notes below describe the private source folder at the time of import. Paths
+> such as `assets/london/v006/` and `tools/` are not in this repository.
+
 Research date: 2026-12-21 (round 1), updated 2026-12-22 (rounds 2–6). Budget: £0. Staged sources, ready copies, runtime textures and landmark LOD chains only; nothing here is placed in the map, shader or game pack.
 
 **Licence status (checked on the source pages 2026-12-22):** Poly Haven items are CC0 1.0. The 14 Vinish.dev GLBs are **CC BY 4.0, credit required**. The two `3dmr` GLBs (`elizabeth_tower_3dmr117_r4.glb`, `tower_bridge_3dmr122_r4.glb`) are **CC0 1.0 Universal**, author **ysimonx**; the earlier ON HOLD note is resolved. Licence rows with source page, author and exact credit line: `docs/knowledge/assets/licences.md`, section "London v006 external assets: owners, credit lines and ready copies (checked 2026-12-22)". Paste-ready in-game credits: `docs/pipeline/OVERDRIVE_LONDON_V006_CREDITS.md` and `ready/v1/CREDITS_v006.txt`.

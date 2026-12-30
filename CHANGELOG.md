@@ -3,7 +3,26 @@
 This file lists the public releases and the internal milestones that led to
 them. All dates are in 2026.
 
+## Docs upkeep — 2026-12-30
+
+Documentation and repository upkeep only. No game code changed.
+
+- Added `CONTROLS.md`, `FAQ.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and
+  `SECURITY.md`.
+- Added issue templates and a pull request template in `.github/`.
+- README: linked the new guides. Corrected the London kit status: the v009
+  detail kit and v009b interior rooms are in the tree, but the game code in
+  this snapshot does not load them yet. Noted that three test files need the
+  excluded `game/tools/` folder. Pointed the download section at the newest
+  zip (`v0.1.3`).
+- Corrected the stale placement notes in the `game/public/london/` v004, v006
+  and v007 READMEs.
+- Recorded the Contributor Covenant text in `PUBLIC_REPO_LICENCES.md`.
+
 ## v0.2.0 — 2026-12-22
+
+Tag `v0.2.0` marks this snapshot (commit `6e2899e`). It has no zip asset yet;
+the newest zip asset is `project-overdrive-v0.1.3.zip`.
 
 London work moved from the private working tree into the public build and the live site.
 

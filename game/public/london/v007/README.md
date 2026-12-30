@@ -9,7 +9,9 @@ unlit glass faces; trim, roof, iron and lit panes stay flat v001 materials.
 This kit fills the five building families that chunks 15-41 were missing:
 stucco bay, 4-6 storey brick or stone block, City office, Canary Wharf tower base,
 Docklands warehouse / rail shed / yard shed. 11 variants, each exported as LOD0 and
-LOD1: 22 GLB 2.0 files. Nothing here is placed in the game or imported yet.
+LOD1: 22 GLB 2.0 files. In the game: `game/src/london-buildings.js` loads
+`building-kit.json` and `placements.json` from `game/src/main.js` when the
+London map is active.
 
 ## Conventions
 

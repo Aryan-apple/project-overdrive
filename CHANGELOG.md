@@ -29,6 +29,15 @@ Documentation and repository upkeep only. No game code changed.
   absolute paths in `docs/pipeline/STRADA_WEB_RUN.md` and
   `docs/pipeline/OVERDRIVE_PERF_BASELINE.md` with repo-relative paths. Result
   recorded in `PUBLIC_REPO_LICENCES.md`, section 5.
+- `CONTRIBUTING.md`: new section "Docs upkeep checks" with a local-path scan
+  command.
+- `game/public/london/v008/README.md` and `v009/README.md`: added status notes
+  for the public tree and matched the claims to the loader code. The v008 pages
+  load through `game/src/london-buildings.js`; v009 is not loaded yet. The v009
+  test count is now the measured result in this tree (19 pass).
+- Checked the old live address `project-overdrive-sigma.vercel.app` on
+  2026-12-30: HTTP 200, same page, same JavaScript bundle and same London pack
+  manifest as `project-overdrivebeta.vercel.app`.
 
 ## v0.2.0 — 2026-12-22
 
@@ -105,7 +114,7 @@ animation, police pursuit and the full London loop are not built yet.
 
 ## v0.1.3 — 2026-12-22
 
-Live URL moved to [https://project-overdrivebeta.vercel.app/](https://project-overdrivebeta.vercel.app/) after the Vercel project rename to `project-overdrive-beta`. The old `project-overdrive-sigma.vercel.app` address still works. No game code changed.
+Live URL moved to [https://project-overdrivebeta.vercel.app/](https://project-overdrivebeta.vercel.app/) after the Vercel project rename to `project-overdrive-beta`. The old `project-overdrive-sigma.vercel.app` address still works. No game code changed. Checked 2026-12-30: the old address returns HTTP 200 and serves the same page, JavaScript bundle and London pack manifest as the new address.
 
 - README: the "Play in your browser" links now use the new address, with the `?map=london` link kept.
 - Release asset: `project-overdrive-v0.1.3.zip` (the public tree at this tag).

@@ -1,0 +1,39 @@
+name: Feature or design idea
+description: Suggest a feature, or a change to the story, characters, missions or docs.
+title: "idea: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The five design documents are the canon owned by the project owner. An issue is the first step: the owner must approve a canon change before it is edited.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Gameplay or driving
+        - London, Paris or Italy
+        - Story, character or mission
+        - UI, HUD or menus
+        - Docs or repository
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What is it, and what problem does it solve for the player or reader?
+    validations:
+      required: true
+  - type: textarea
+    id: cost
+    attributes:
+      label: Cost and risk
+      description: What work would it need, and what could go wrong?
+  - type: textarea
+    id: proof
+    attributes:
+      label: Proof from the current build (optional)
+      description: Does anything in the current game or docs already relate to this?

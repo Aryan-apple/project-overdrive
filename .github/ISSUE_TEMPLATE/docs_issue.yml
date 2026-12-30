@@ -1,0 +1,27 @@
+name: Docs issue or correction
+description: Report a wrong fact, a stale note or a broken link in the docs.
+title: "docs: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: file
+    attributes:
+      label: File or page
+      description: The path in the repository, or the section name.
+      placeholder: README.md, "What works now"
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong
+      description: Quote the line or describe the broken link.
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What it should say
+      description: Give the source that proves the correct fact, such as a file path and line, a log, or a page.
+    validations:
+      required: true

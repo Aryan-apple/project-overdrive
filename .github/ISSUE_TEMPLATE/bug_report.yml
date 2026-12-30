@@ -1,0 +1,68 @@
+name: Bug report
+description: Report something that is broken in the browser prototype or on the live site.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Do not use this form for security problems; see SECURITY.md.
+  - type: input
+    id: where
+    attributes:
+      label: Where did it happen?
+      description: The live address (with or without ?map=london), or a local run.
+      placeholder: https://project-overdrivebeta.vercel.app/?map=london
+    validations:
+      required: true
+  - type: dropdown
+    id: map
+    attributes:
+      label: Map
+      options:
+        - Passo Sera
+        - London
+        - Menu or loading screen
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the exact steps, one per line.
+      placeholder: |
+        1. Open the live site.
+        2. Pick London in the menu.
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include console errors if you can see them.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Browser, device and operating system
+      placeholder: Firefox 140, Windows 11, desktop
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the existing issues and did not find the same report.
+          required: true
+        - label: This report has no private data, tokens or secrets.
+          required: true

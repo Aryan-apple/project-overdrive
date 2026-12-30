@@ -18,6 +18,10 @@ Documentation and repository upkeep only. No game code changed.
 - Corrected the stale placement notes in the `game/public/london/` v004, v006
   and v007 READMEs.
 - Recorded the Contributor Covenant text in `PUBLIC_REPO_LICENCES.md`.
+- Added `ARCHITECTURE.md` (repository map, browser build stack and the London
+  stage) and `docs/README.md` (index of the 48 pipeline notes).
+- README: new Releases table for the four zips and the `v0.2.0` tag, and links
+  to the new pages.
 
 ## v0.2.0 — 2026-12-22
 

@@ -46,9 +46,25 @@ npm run dev
 You need Node.js 22.22 or a newer release. See [Run it](#run-it) for the other
 addresses and commands.
 
+## Releases
+
+The [releases page](https://github.com/Aryan-apple/project-overdrive/releases)
+holds four zip files. Each zip is the public tree at its tag: the docs, the
+changelog, the licence gate and the `game/` folder. All four were published on
+2026-12-22.
+
+| Version | Zip | What it is |
+| --- | --- | --- |
+| `v0.2.0` | None yet | Tag only, on commit `6e2899e` (2026-12-22). Adds the London runtime kits v004 to v009b and the London modules in `game/src/`. The live site and the `public` branch hold this version. |
+| `v0.1.3` | [project-overdrive-v0.1.3.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.3/project-overdrive-v0.1.3.zip) | Live address moved to `project-overdrivebeta.vercel.app`. No game code change. This is the newest zip. |
+| `v0.1.2` | [project-overdrive-v0.1.2.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.2/project-overdrive-v0.1.2.zip) | First live deployment on Vercel, at the old address `project-overdrive-sigma.vercel.app`. No game code change. |
+| `v0.1.1` | [project-overdrive-v0.1.1.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.1/project-overdrive-v0.1.1.zip) | README and project history pass. Added `CHANGELOG.md`. No game code change. |
+| `v0.1.0` | [project-overdrive-v0.1.0.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.0/project-overdrive-v0.1.0.zip) | First public release: the design documents, the licence gate and the browser prototype (Passo Sera, the start of the London loop and the campaign framework). |
+
 ## Contents
 
 - [Download and play](#download-and-play)
+- [Releases](#releases)
 - [The story](#the-story)
 - [People and cars](#people-and-cars)
 - [Chapters and missions](#chapters-and-missions)
@@ -235,8 +251,9 @@ Notes:
   into a folder named `original` next to `game/`.
 - `game/tools/` is not included, so npm scripts that call it (such as
   `npm run portable`) do not work in this copy. Three test files
-  (`coach-lod.test.js`, `london-interiors.test.js` and `private-room.test.js`)
-  import helpers from `game/tools/` and fail to load here.
+  (`coach-lod.test.js`, `london-interiors.test.js`, `private-room.test.js`)
+  cannot run here because they import helpers from `game/tools/`, which is not
+  published. The other test files do not use `game/tools/`.
 - This snapshot is the committed game repository at `overdrive` commit
   `2c777b8`. Uncommitted work-in-progress changes are not included.
 
@@ -249,6 +266,8 @@ Notes:
 | [CHARACTER_BIBLE.md](CHARACTER_BIBLE.md) | Cast, voices, relationships and visual identity |
 | [MISSION_DESIGN.md](MISSION_DESIGN.md) | Mission list, rules and fail states |
 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) | Technical design |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Repository map, browser build stack, frame loop and the London stage |
+| [docs/README.md](docs/README.md) | Index of the 48 pipeline notes in `docs/pipeline/`, grouped by topic |
 | [CONTROLS.md](CONTROLS.md) | Keyboard, gamepad, touch, menu and photo mode controls for the browser build |
 | [FAQ.md](FAQ.md) | Common questions about the game, the docs, releases and licences |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to report a bug, run the game and send a pull request |

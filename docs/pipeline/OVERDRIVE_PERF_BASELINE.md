@@ -42,10 +42,11 @@ changed). The git status went from 14 dirty entries to clean during the run, so 
 `meta.quietRun = false`, `meta.gameStart.head = 8195c63`, `meta.gameEnd.head = 4809ba9`. The
 build content measured is the `4809ba9` tree for all 30 cells.
 
-How to run the probe again:
+How to run the probe again (the probe lives in the private studio tree; `tools/`
+is not in this public copy):
 
 ```sh
-cd /e/PROJECT_OVERDRIVE_REPO
+cd <repository root>
 node tools/strada/perf-probe.mjs                      # Auto, High, Ultra x 6 region starts + 4 stress cases
 node tools/strada/perf-probe.mjs --presets=High --regions=0,3 --seconds=8 --tag=check
 node tools/strada/perf-probe.mjs --presets=High --regions=none --cases=rain,race,cockpit,photo --tag=stress

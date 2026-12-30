@@ -46,7 +46,7 @@ This is the author's own game "STRADA · Passo Sera". One 24 km road, 6 regions,
 Run these in Git Bash from `game`:
 
 ```sh
-cd /e/PROJECT_OVERDRIVE_WEB/game
+cd game
 npm ci                 # install packages (38 packages, ~30 s)
 npm run dev            # Vite dev server on http://127.0.0.1:5173/
 ```
@@ -64,7 +64,7 @@ npm run portable       # build + single-file play/Strada.html
 Run our check (needs the dev server on 127.0.0.1:5173):
 
 ```sh
-cd /e/PROJECT_OVERDRIVE_WEB/game
+cd game
 node tools/verify-overdrive.mjs      # writes screenshots/*.png + report.json
 ```
 

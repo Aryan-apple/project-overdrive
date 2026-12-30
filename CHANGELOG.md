@@ -22,6 +22,13 @@ Documentation and repository upkeep only. No game code changed.
   stage) and `docs/README.md` (index of the 48 pipeline notes).
 - README: new Releases table for the four zips and the `v0.2.0` tag, and links
   to the new pages.
+- Added `v0.2.0` release note text below, ready to paste into the GitHub
+  release page.
+- `ARCHITECTURE.md`: new section "First hour with the code".
+- Re-scanned the public tree for local paths and secrets. Replaced 3 Git Bash
+  absolute paths in `docs/pipeline/STRADA_WEB_RUN.md` and
+  `docs/pipeline/OVERDRIVE_PERF_BASELINE.md` with repo-relative paths. Result
+  recorded in `PUBLIC_REPO_LICENCES.md`, section 5.
 
 ## v0.2.0 — 2026-12-22
 
@@ -35,6 +42,66 @@ London work moved from the private working tree into the public build and the li
 - Game snapshot updated to `overdrive` commit `2c777b8`. `game/LICENSE` keeps the STRADA MIT notice.
 - Licence gate updated: the new London kits are original work; the v006 landmarks are CC0 (3DMR, ambientCG); Vinish.dev and character files stay out.
 - Live URL: [https://project-overdrivebeta.vercel.app/](https://project-overdrivebeta.vercel.app/) (add `?map=london`).
+
+### Release note text for GitHub (v0.2.0)
+
+Paste the block below into the `v0.2.0` release page when the zip is attached.
+Change the Download line to the zip link at that time.
+
+````markdown
+Project Overdrive v0.2.0 moves the London runtime work into the public build and
+the live site.
+
+**Download: not attached yet.** There is no zip file on this release page. Until
+a zip is added, play the live build or use the source on the `public` branch.
+The newest zip on the releases page is `project-overdrive-v0.1.3.zip`.
+
+## Play now
+
+- Passo Sera: https://project-overdrivebeta.vercel.app/
+- London loop: https://project-overdrivebeta.vercel.app/?map=london
+
+## What is in v0.2.0
+
+- London runtime kits in `game/public/london/`: street props v004, shopfront
+  glow v005, landmark LOD chains v006 (Elizabeth Tower, Tower Bridge at 244 m),
+  building kit v007, facade texture pages v008, street-level detail kit v009 and
+  shop interior rooms v009b.
+- New London modules in `game/src/`: buildings, landmarks, river, districts,
+  props, shops, signals and audio, with their tests. The game loads v001, v004,
+  v005, v006 and v007 (with the v008 pages) on the London map. The v009 and
+  v009b kits are in the tree with tests and placement plans, but the game code
+  in this snapshot does not load them yet.
+- Game snapshot updated to `overdrive` commit `2c777b8`. `game/LICENSE` keeps the
+  STRADA MIT notice.
+- Licence gate updated: the new London kits are original work; the v006
+  landmarks derive from CC0 3DMR models and ambientCG textures. Vinish.dev
+  files and character model files stay out. See `PUBLIC_REPO_LICENCES.md`.
+- New guides on the `public` branch: `ARCHITECTURE.md`, `docs/README.md`,
+  `CONTROLS.md`, `FAQ.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and
+  `SECURITY.md`.
+
+## Run the source
+
+You need Node.js 22.22 or newer. Download the zip (or clone the `public` branch
+and enter `game/`), then run:
+
+```sh
+cd game
+npm install
+npm run dev
+```
+
+Open http://127.0.0.1:5173/ for Passo Sera, or add `?map=london` for the London
+loop.
+
+## Still not finished
+
+This is an early prototype. Passo Sera is playable: free drive, time trial, road
+race, garage, cockpit views and photo mode. The London loop is in progress. The
+Paris and Italy maps, most campaign missions, real character models and
+animation, police pursuit and the full London loop are not built yet.
+````
 
 ## v0.1.3 — 2026-12-22
 

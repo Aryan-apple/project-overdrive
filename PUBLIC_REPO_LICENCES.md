@@ -97,6 +97,13 @@ http://creativecommons.org/licenses/by/4.0/
 - Scan for email addresses: 0 hits.
 - Scan for Windows user-folder paths and local drive-letter paths: 0 hits after
   sanitizing.
+- Re-scan on 2026-12-30 (text files): Windows drive paths 0, user-folder paths 0,
+  UNC paths 0, e-mail addresses 0, secrets or tokens 0. Three Git Bash absolute
+  paths were found and fixed: two in `docs/pipeline/STRADA_WEB_RUN.md` and one
+  in `docs/pipeline/OVERDRIVE_PERF_BASELINE.md`. The owner's first name and the
+  public GitHub account `Aryan-apple` stay in the docs and links on purpose.
+  Relative studio paths such as `scratch/` and `assets/london/` stay in the
+  pipeline notes and in section 3 of this file.
 - No `node_modules/`, `dist/`, `tools/`, `art/`, `brand/`, `media/`, character
   GLBs, review screenshots or working-repo `.git` history are in the tree.
 

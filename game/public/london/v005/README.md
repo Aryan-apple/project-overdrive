@@ -18,5 +18,7 @@ used. No credit duty.
   into `public/` and stay out of git.
 - Kit notes: `assets/london/v005/README.md`.
 
-Runtime merging (`shop-kit.json`) is owned by the shopfront placement task and
-is not part of this asset copy.
+Public-tree note: the runtime data file `shop-kit.json` is in this folder and
+in git. `game/src/london-shops.js` (`loadLondonShops`, called from
+`game/src/main.js`) loads it and merges the pieces into the shopfront draws for
+each London chunk.

@@ -3,6 +3,18 @@
 This file lists the public releases and the internal milestones that led to
 them. All dates are in 2026.
 
+## Docs upkeep — 2026-12-31
+
+Documentation only. No game code changed.
+
+- README roadmap: corrected the London kits line. The game loads kits v004 to
+  v007, the v008 facade pages and the v006 landmark LOD chains. The v009
+  detail kit and the v009b interior rooms are in the repository, with tests,
+  but the game code in this snapshot does not load them yet.
+- `game/public/london/v005/README.md`: the note said `shop-kit.json` is not
+  part of the asset copy. It is in the public tree, and
+  `game/src/london-shops.js` loads it at runtime. Updated the note.
+
 ## Docs upkeep — 2026-12-30
 
 Documentation and repository upkeep only. No game code changed.

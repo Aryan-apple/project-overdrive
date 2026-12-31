@@ -14,7 +14,7 @@ game. The browser build is a playable prototype, not the finished campaign.
 
 ![Passo Sera at sunset, the start of the free drive](game/public/plates/1.webp)
 
-**Status:** version `v0.2.0`, an open prototype. Last updated: 2026-12-30. See
+**Status:** version `v0.2.0`, an open prototype. Last updated: 2026-12-31. See
 [CHANGELOG.md](CHANGELOG.md).
 
 **Play in your browser:** [https://project-overdrivebeta.vercel.app/](https://project-overdrivebeta.vercel.app/).
@@ -167,7 +167,8 @@ The items below match what is in this repository today.
 - [x] First real London assets at the start of the loop: terraces, the Half Light bar front, street furniture, road paint, the Elizabeth Tower, the Parliament frontage and the skyline
 - [x] Licence gate for the public tree: [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md)
 - [x] London building kit v007 and the v008 facade texture pages, built, checked and imported into the game
-- [x] London kits v004 to v009b and the v006 landmark LOD chains imported into the game
+- [x] London runtime kits v004 to v007, the v008 facade texture pages and the v006 landmark LOD chains imported into the game
+- [ ] The v009 street-level detail kit and the v009b shop interior rooms wired into the game (both are in the repository, with tests)
 - [ ] The full London loop and the rest of the London look
 - [ ] The Paris map
 - [ ] The Italy map

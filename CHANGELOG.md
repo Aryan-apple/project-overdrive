@@ -14,6 +14,18 @@ Documentation only. No game code changed.
 - `game/public/london/v005/README.md`: the note said `shop-kit.json` is not
   part of the asset copy. It is in the public tree, and
   `game/src/london-shops.js` loads it at runtime. Updated the note.
+- README and `ARCHITECTURE.md`: the pipeline docs count is now 47 notes in
+  `docs/pipeline/` plus the gameplay audit in `docs/pipeline/audit/`, which
+  matches `docs/README.md`. The old line said 48 notes.
+- `game/public/london/v008/HANDOFF.md`: added a status note for the public
+  tree. The wiring the handoff asks for is already in
+  `game/src/london-buildings.js` and `game/src/london-surface.js`.
+- README: in the Docs section, added a short start point for new readers
+  (`FAQ.md`, then the "First hour with the code" section of
+  `ARCHITECTURE.md`).
+- Checked the GitHub links in the README, FAQ and issue templates on
+  2026-12-31: all return HTTP 200. The default branch is `public`, so the
+  `git clone` command in the FAQ works without a branch flag.
 
 ## Docs upkeep — 2026-12-30
 

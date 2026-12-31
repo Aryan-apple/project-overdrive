@@ -11,8 +11,9 @@ For the design target of the full game, read
 
 The public tree holds two things:
 
-1. **The design and production record:** five design documents at the root and
-   48 pipeline notes in `docs/pipeline/`.
+1. **The design and production record:** five design documents at the root, 47
+   pipeline notes in `docs/pipeline/` and one gameplay audit in
+   `docs/pipeline/audit/`.
 2. **A public copy of the browser game** in `game/`. The game started from the
    open-source STRADA racing game by Leonxlnx and Strada contributors (MIT,
    commit `49c6e86`), then changed for Project Overdrive.
@@ -246,7 +247,7 @@ to load here. That does not mean the code is broken.
 
 ## Where to read more
 
-- [docs/README.md](docs/README.md): index of the 48 notes in `docs/pipeline/`.
+- [docs/README.md](docs/README.md): index of the 47 notes in `docs/pipeline/` and the gameplay audit in `docs/pipeline/audit/`.
 - [docs/pipeline/STRADA_WEB_ARCHITECTURE.md](docs/pipeline/STRADA_WEB_ARCHITECTURE.md):
   full code review of the STRADA web build.
 - [docs/pipeline/STRADA_WEB_VEHICLES.md](docs/pipeline/STRADA_WEB_VEHICLES.md):

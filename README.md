@@ -268,7 +268,7 @@ Notes:
 | [MISSION_DESIGN.md](MISSION_DESIGN.md) | Mission list, rules and fail states |
 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) | Technical design |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Repository map, browser build stack, frame loop and the London stage |
-| [docs/README.md](docs/README.md) | Index of the 48 pipeline notes in `docs/pipeline/`, grouped by topic |
+| [docs/README.md](docs/README.md) | Index of the 47 pipeline notes in `docs/pipeline/` and the gameplay audit, grouped by topic |
 | [CONTROLS.md](CONTROLS.md) | Keyboard, gamepad, touch, menu and photo mode controls for the browser build |
 | [FAQ.md](FAQ.md) | Common questions about the game, the docs, releases and licences |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to report a bug, run the game and send a pull request |

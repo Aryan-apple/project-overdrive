@@ -1,5 +1,14 @@
 # Handoff: sampling the v008 pages in the kit (chat 13)
 
+> Status in this public tree: the change below is in the code. The wiring is in
+> `game/src/london-buildings.js` (`loadLondonBuildings` fetches
+> `../v008/manifest.json` and the three pages, then calls `setLondonV008`)
+> and in `game/src/london-surface.js` (`setLondonV008`, the `tileCell`
+> attribute and the `londonV008*` uniforms). `game/src/main.js` calls
+> `loadLondonBuildings()` on the London map. The steps below are kept as the
+> record of the handoff. Paths such as `assets/london/v008/` are from the
+> private studio tree.
+
 Note only: no `src/` file was edited in the main checkout. The exact change below was
 applied to a scratch worktree at `ce36d10` and tested pass with the real
 `londonMaterial` on chunks 17, 20, 24, 30 (log

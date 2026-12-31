@@ -260,6 +260,9 @@ Notes:
 
 ## Docs
 
+New to the project? Start with [FAQ.md](FAQ.md), then read
+[ARCHITECTURE.md](ARCHITECTURE.md), section "First hour with the code".
+
 | File | Contents |
 | --- | --- |
 | [GAME_DESIGN_DOCUMENT.md](GAME_DESIGN_DOCUMENT.md) | Pillars, driving, garage, races, pursuit, HUD and the vertical slice |

@@ -3,6 +3,33 @@
 This file lists the public releases and the internal milestones that led to
 them. Dates are in 2026 and 2027.
 
+## Maintenance and polish — 2027-01-01
+
+Small docs and UI text changes. No change to game look or gameplay. The STRADA
+benchmark street and its shaders are unchanged.
+
+- Maintainer record in `MAINTAINERS.md`: role, best-effort response expectation
+  and how to become a maintainer. `.github/CODEOWNERS` names `@Aryan-apple` for
+  `*` and `game/`.
+- Added `GOVERNANCE.md` with triage labels and release policy, including that a
+  release zip is built from its tag. Linked from `CONTRIBUTING.md` and
+  `README.md`.
+- Added `docs/CURRENT_BUILD.md` and linked it from the README, `docs/README.md`
+  and `CONTRIBUTING.md`. Added an archive banner to the 25 Unreal and Blender
+  notes in `docs/pipeline/`. No files were moved.
+- The `Original STRADA` menu button now opens the upstream
+  `Leonxlnx/Strada` repository on GitHub. Updated README, `CONTRIBUTING.md` and
+  the menu test.
+- The loading screen on `?map=london` uses London loop captions and the ready
+  text `Ready in London`. Passo Sera loading text is unchanged. Added
+  `game/tests/london-loading.test.js`.
+- Updated `game/package.json` and `game/package-lock.json` to version `0.2.2`.
+- Removed the relative-link allowlist. The public docs have 0 missing relative
+  links.
+- Updated test counts (83 files, 540 tests) and removed the stale failing-test
+  note from `ARCHITECTURE.md`.
+- README last-updated date set to the commit date of this batch (2027-01-01).
+
 ## Docs upkeep — 2027-01-01
 
 Documentation only. No game code changed.

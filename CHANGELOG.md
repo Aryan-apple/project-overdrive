@@ -1,12 +1,27 @@
 # Changelog
 
 This file lists the public releases and the internal milestones that led to
-them. All dates are in 2026.
+them. Dates are in 2026 and 2027.
 
 ## Docs upkeep — 2027-01-01
 
 Documentation only. No game code changed.
 
+- Added `v0.2.2` tag and release with the credits screen CSS fix from
+  `bd5ac6f`. Updated the README Releases table and download steps.
+- Paid assets wording in `README.md` and `FAQ.md`: state plainly that no paid
+  asset is in the project. The AccuCities sample and Mixamo rigs are free to
+  use, but their licences forbid sharing the files.
+- Added `game/README.md` (licence boundary), `DEPLOYING.md` (Vercel settings)
+  and `game/server/README.md` (optional Cloudflare Worker steps).
+- Updated `PUBLIC_REPO_LICENCES.md` and `ASSETS_LICENCE.md`: the London kits
+  v001 to v009b were made for this project by our own scripts; v006 is CC0;
+  the public history contains a personal email address and old local folder
+  paths and was not rewritten.
+- Added the scrubbed open-source audit report at
+  `docs/audits/OPEN_SOURCE_AUDIT_2027-01-01.md`.
+- `CONTRIBUTING.md`: replaced the scan pattern that named a private handle and
+  surname with generic patterns and included the file in the scan.
 - `CONTROLS.md`: checked the page against `game/src/input.js` and
   `game/src/menu.js`. Removed `B` from the gamepad pause row: in the code, `B`
   does not open the pause menu, it goes back in an open menu. The photo mode
@@ -77,15 +92,15 @@ Documentation and repository upkeep only. No game code changed.
 
 ## v0.2.0 — 2026-12-22
 
-Tag `v0.2.0` marks this snapshot (commit `6e2899e`). It has no zip asset yet;
-the newest zip asset is `project-overdrive-v0.1.3.zip`.
+Tag `v0.2.0` marks this snapshot (commit `6e2899e`). The release now has a zip
+asset built from this tag.
 
 London work moved from the private working tree into the public build and the live site.
 
 - London runtime kits added to `game/public/london/`: street props v004, shopfront glow v005, landmark LOD chains v006 (Elizabeth Tower, Tower Bridge at 244 m), building kit v007, facade texture pages v008, street-level detail kit v009 and shop interior rooms v009b.
 - New London modules in `game/src/`: buildings, landmarks, river, districts, props, shops, signals and audio, with their tests.
-- Game snapshot updated to `overdrive` commit `2c777b8`. `game/LICENSE` keeps the STRADA MIT notice.
-- Licence gate updated: the new London kits are original work; the v006 landmarks are CC0 (3DMR, ambientCG); Vinish.dev and character files stay out.
+- Game snapshot entered the public tree at tag `v0.2.0` (commit `6e2899e`). `game/LICENSE` keeps the STRADA MIT notice.
+- Licence gate updated: the new London kits were made for this project by our own scripts and are original MIT work; the v006 landmarks are CC0 (3DMR, ambientCG); Vinish.dev and character files stay out.
 - Live URL: [https://project-overdrivebeta.vercel.app/](https://project-overdrivebeta.vercel.app/) (add `?map=london`).
 
 ### Release note text for GitHub (v0.2.0)
@@ -117,9 +132,9 @@ The newest zip on the releases page is `project-overdrive-v0.1.3.zip`.
   v005, v006 and v007 (with the v008 pages) on the London map. The v009 and
   v009b kits are in the tree with tests and placement plans, but the game code
   in this snapshot does not load them yet.
-- Game snapshot updated to `overdrive` commit `2c777b8`. `game/LICENSE` keeps the
-  STRADA MIT notice.
-- Licence gate updated: the new London kits are original work; the v006
+- Game snapshot entered the public tree at tag `v0.2.0` (commit `6e2899e`).
+  `game/LICENSE` keeps the STRADA MIT notice.
+- Licence gate updated: the new London kits were made for this project by our own scripts and are original MIT work; the v006
   landmarks derive from CC0 3DMR models and ambientCG textures. Vinish.dev
   files and character model files stay out. See `PUBLIC_REPO_LICENCES.md`.
 - New guides on the `public` branch: `ARCHITECTURE.md`, `docs/README.md`,

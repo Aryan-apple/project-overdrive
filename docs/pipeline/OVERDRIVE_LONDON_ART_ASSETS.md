@@ -339,3 +339,44 @@ Still open:
   owns the shared files). Shop draw counts in `london-shops.js` are read from code, not
   measured. Target polycounts for missing items are estimates.
 
+## 10. District rollout of v009, v009b and v011 (2027-01-01)
+
+Status: district expression pass. No new kit, asset file, texture, atlas page, material family
+or licence row. The map, STRADA rendering, v004 parked cars, story gaps and existing function
+are unchanged. The v009 detail rows and v009b room rows already cover the built v007 chunks
+from `placements.json` (367 detail rows / 152 rooms planned; 352 / 144 live after the river and
+bridge gap filter), and the v011 kit builds one merged vertex-colour LOD0/LOD1 mesh per built
+street chunk (chunks 0-40, 80 meshes; City tunnel chunk 26 and loop seam chunk 41 stay clear).
+
+All district choices below use only existing v009, v009b, v011, v004, v005, v007/v008 and v001
+geometry. Placement mix and density live in `game/src/london-streetlife.js`; lamp spacing,
+warm/cool fixture pools, Canary lobby and City office ground-floor panes live in
+`game/src/london-districts.js`; sign and awning tone reuses existing trim materials in
+`game/src/london-architecture.js`. No real brands, no neon, no invented story place and no
+Mayfair set or sign are added.
+
+| District | Canon range (built chunks) | Street furniture mix and density | Lamps and warm/cool balance | Signs, awnings, interiors and pavement read | Why |
+| --- | --- | --- | --- | --- | --- |
+| **North London / The Half Light** | d 0-550 (chunks 0-6) | Unchanged benchmark: legacy terrace cafes 38 % / double planters 36 %, K6 phone booths on even chunks 0/2/4/6, pillar boxes 1/4, bus stop 2, bollards every 14 m both sides. | Warm sodium v001 street lamps and warm v005/v009 interior glow unchanged. | Existing oxblood/cream/green signs, striped awnings, warm shopfronts and Half Light hero front unchanged. | Keeps the reference street and benchmark budget without moving any existing prop. New district rules start at the Westminster join. |
+| **Westminster** | d 550-1100 (chunks 7-13) | Fewer pavement cafes (legacy terrace cafe chance 5 %, planter chance 63 %); three park-edge planters on the left park strip (664/704/744); no phone booths; pillar boxes 7/10/13; bus stops 7/10/13 (right side at 13 to clear Parliament gap); wider bollard spacing 20 m. | Existing v001 warm cream/white lamps; v007 fixtures do not cover this stretch. | Sign palette green/white/wood/slate, boards cream/green/gold/slate/white; awnings green/cream and slate/cream only, solids green/slate/wood. No oxblood or yellow. | Civic stone, park railings and Parliament frontage: lower clutter, more greenery, reliable bus transit and a green/cream/white direction. No awnings or planters invent a park/Parliament building addition; park planters sit on the existing pavement edge. |
+| **South Bank** | d 1100-1650 (chunks 14-20) | Densest cafe/greenery mix: legacy terrace chunk 14 cafe 48 % / planter 40 %; v009 counter-cafe/bakery rows get cafe sets; florist 1, bookshop 2 and stone/Camden entrances 1 planter; extra planter on wide double-window and awning-shelf rows; phone booth story stop at 1476 on the building side; pillar boxes 16/18; bus stop 17 on the building side; bollards every 12 m. River-gap left side stays automatically clear. | Warm riverside fixtures every 7.4 m, colour 255/204/142, strength 1.04; warm halos and pavement spill. | White/green/slate shop paints with red accents; cream/white/green/slate boards; red/cream, green/cream and slate/cream striped awnings; no yellow/oxblood solid awnings; v009/v009b warm interiors and retained v005 South Bank shop overlay. | Open bright riverside commercial strip: cafes, outdoor seating and planters cluster where the existing shop bays and v005 overlay allow; all furniture steps back from the river and bridge gaps. |
+| **Mayfair edge (restrained City-edge stone/stucco rows only)** | City rows on `mansion_block`/`stucco_bay` blocks in chunks 20-22/24 (about d 1649-1830) | No Mayfair set or sign. On those rows only: no cafe sets; one formal planter at florist/bookshop/stone entrance; no phone, pillar box or bus stop added. Other City rows keep the City profile. | Fixture group `mayfair`: 8.6 m spacing, cream 255/218/174, strength 1.02. | Dark/cream/green/slate paints and board colours with dark-gold/cream cards; awnings only green/cream or slate/cream; existing stone and stucco facades stay. | Follows the standing Mayfair note and HEADMASTER ruling: Mayfair stays reserve only at the canon City/Westminster edge, with quiet expensive frontage and no invented place name. The edge reads through restraint, not through a new kit. |
+| **City of London** | d 1650-2150 (chunks 20-25; tunnel 26 clear) | No cafes, phone booths or entrance planters; bookshop rows only get one planter (2 in the built City rows); pillar box 22; bus stop 22; tight bollard line every 9.5 m. | Cool-white fixtures every 11.2 m, colour 206/224/255, strength 1.04; City office glass ground-floor lobby panes lit cool white (existing kit ground-floor glass rows only, no upper tower glow); warm v009 shop interiors remain as contrast. | Slate/dark/green/white paints; slate/white/dark/green boards; slate/cream and green/cream awnings only, solids slate/green. Cool office glass, stone grids and tight kerbside. | Tight corporate street with orderly kerbside furniture, cool LED/glass base and no pavement-cafe or red-kiosk clutter. Warm shop windows are kept so the street still has evening life without turning the whole district amber. |
+| **Docklands** | d 2150-2630 and return yard 2830-2900 (chunks 27-32, 35-36) | Working street, sparse: no cafes, planters or phone booths; one pillar box at 30; bus stop 29; bollards every 26 m along the kerb (subject to dock basin/yard gaps). | Sparse dim warm fixtures every 13.0 m, colour 255/194/124, strength 1.16; existing warm amber warehouse wall washes, roll-door/service bay glazing and vertical slits stay. | Warehouse front families keep their existing signage/awning build (no shop palette); interiors are warm dim warehouse bays, never shop glow. | Film set, rail yard and dock basin read as a working industrial route: safety bollards, a single transit stop and one post box, with dark warm pools and heavy blank walls. |
+| **Canary Wharf** | d 2630-2830 (chunks 32-35) | One formal planter at each `canary_wharf` lobby block front (9 built); bus stop 33; clean regular bollards every 15 m; no phone booths, pillar boxes, pavement cafes or shopfront furniture. | Cool-white fixtures every 10.4 m, colour 204/224/255, strength 1.08; Canary lobby panes and tall vertical slits shifted from warm to cool white (0.86/0.95/1.10); warm v009 loading-bay front variants remain as small service contrast. | Canary assets skip shop signs; glass tower bases, lit cool-white lobbies and clipped planter rhythm. No shop glow on tower walls beyond the existing ground-level lobby panes. | Corporate estate: crisp regular plaza rhythm, clipped greenery, cool white glass/lobbies, plainly cooler and cleaner than the amber dock warehouses next door. |
+| **Camden return** | d 2900-3300 (chunks 36-40; seam 41 clear) | Dense warm shopfront life: cafes on bakery/counter-cafe rows; florist 1, bookshop 2, entrance 1 planter; extra planter on wide double-window and narrow lit-door rows; phone booths 36/38; pillar boxes 37/40; bus stops 36/39; bollards every 12.5 m. No legacy terrace rule beyond chunk 14. | Warm fixtures every 8.0 m, colour 255/194/126, strength 1.06. | Full warm oxblood/cream/red/green palette for paints, boards and awnings; v009b warm rooms behind shopfronts. | Warm residential/bohemian return with close shopfront life and more greenery than the City, but a different rhythm from South Bank and one fewer phone booth than before so no pair repeats across the seam. |
+
+Coverage check: the v011 plan populates every built street chunk 0-40 except the City tunnel
+chunk 26 (empty) and the 20 m seam chunk 41 (empty); the six kit pieces all stay in use and
+still merge into one LOD0 and one LOD1 geometry per chunk. The district rollout changes no
+mesh family, draw-call path or asset file.
+
+Measured rollout budget (production preview, 1440x810, High, same probe seats before and
+after; day/dusk/night, 16 street/facade views plus day drive): city triangles 2,679,253 ->
+2,675,119, city drawables 665 -> 665, kit draws 225 -> 225, street-life meshes 80 -> 80,
+street-life triangles 214,008 -> 209,308 (-2.2 %), detail rows 352 and rooms 144 unchanged.
+Worst view median 2.6 ms (night Westminster street); every median is under the 3 ms limit.
+Day drive FPS stayed at the baseline: 58.4 FPS final against 58.2-58.3 in the baseline runs
+(58.0 FPS in the same-seat baseline refresh). No new licence rows: no new file or asset was
+added.
+

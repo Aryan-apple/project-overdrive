@@ -212,7 +212,7 @@ asset kits exist in the project:
 | Shop glow kit v005 | 13 shop pieces: lit interior cards, invented-name sign fascias, awnings, doors and pavement spill, with three texture atlases. In the game. |
 | Street-level detail kit v009 | 14 variants of narrow and wide shopfronts, entrances and warehouse doors, each as LOD0 and LOD1 (9,395 / 1,206 triangles). Wired into the game. |
 | Shop interior rooms v009b | 7 shallow interior rooms for the v009 shopfronts, each as LOD0 and LOD1 (1,456 / 70 triangles), 152 rooms in the placement plan. Wired into the game. |
-| Street-life kit v011 | Phone booths, post boxes, cafe sets, planters, bollards and bus stops, built as merged per-chunk LOD meshes. In the game. |
+| Street-life kit v011 | Phone booths, post boxes, cafe sets, planters, bollards and bus stops, built as merged per-chunk LOD meshes and distributed by district across all built street chunks. In the game. |
 
 The public tree is a subset of the working tree. Some licensed assets cannot be
 shared. No paid asset is in the project. The raw AccuCities Unreal source and Mixamo

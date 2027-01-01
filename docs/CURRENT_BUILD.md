@@ -68,7 +68,8 @@ npm run dev
 - Police pursuit is not built.
 - The full London loop look is in progress. The v009 street-level detail kit,
   the v009b shop interior rooms and the v011 street-life kit are wired into the
-  London build.
+  London build across all built street chunks, with per-district furniture mix,
+  lamp spacing and warm/cool balance.
 - The loading plate photos are Passo Sera scenery. On `?map=london` the caption
   text names London loop sectors so the screen does not show Passo Sera names.
 - The Unreal Engine 4.27.2 project is frozen and is not in this repository.

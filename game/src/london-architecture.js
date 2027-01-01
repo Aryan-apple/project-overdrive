@@ -92,6 +92,88 @@ const BOARD_SPECS=[
 ]
 const BOARD_COLS=[M.board,M.cream,M.dark,M.slate,M.green,M.oxblood]
 
+// District sign and awning tone (2027-01 rollout). Every list reuses the
+// existing trim materials, BOARD_SPECS and awning routines; no new material,
+// geometry family or sign name is added. 'north' keeps the original arrays
+// and order so the Half Light benchmark street does not move.
+const TONE_PALETTES={
+  north:{paints:SHOP_PAINTS,boards:BOARD_SPECS,awnings:AWNING_COLS,solids:AWNING_SOLIDS,boardCols:BOARD_COLS},
+  westminster:{
+    paints:[M.green,M.green,M.white,M.white,M.wood,M.slate,M.green,M.white],
+    boards:[BOARD_SPECS[0],BOARD_SPECS[2],BOARD_SPECS[3],BOARD_SPECS[6],BOARD_SPECS[7],BOARD_SPECS[9]],
+    awnings:[AWNING_COLS[1],AWNING_COLS[2],AWNING_COLS[5],AWNING_COLS[6]],
+    solids:[M.green,M.slate,M.wood],
+    boardCols:[M.cream,M.board,M.white,M.green,M.slate],
+  },
+  'south-bank':{
+    paints:[M.white,M.green,M.slate,M.green,M.white,M.redDark,M.wood,M.slate,M.white,M.green],
+    boards:[BOARD_SPECS[1],BOARD_SPECS[2],BOARD_SPECS[3],BOARD_SPECS[5],BOARD_SPECS[6],BOARD_SPECS[7],BOARD_SPECS[9]],
+    awnings:[AWNING_COLS[0],AWNING_COLS[1],AWNING_COLS[2],AWNING_COLS[5],AWNING_COLS[6],AWNING_COLS[7]],
+    solids:[M.redDark,M.green,M.slate,M.terracotta,M.wood],
+    boardCols:[M.board,M.cream,M.white,M.green,M.slate,M.redDark],
+  },
+  mayfair:{
+    paints:[M.dark,M.dark,M.green,M.green,M.white,M.wood,M.slate,M.dark,M.green,M.white],
+    boards:[BOARD_SPECS[2],BOARD_SPECS[7],BOARD_SPECS[0],BOARD_SPECS[3],BOARD_SPECS[6],BOARD_SPECS[9]],
+    awnings:[AWNING_COLS[1],AWNING_COLS[2],AWNING_COLS[5],AWNING_COLS[6]],
+    solids:[M.green,M.slate,M.wood],
+    boardCols:[M.dark,M.cream,M.board,M.green,M.slate],
+  },
+  city:{
+    paints:[M.slate,M.slate,M.dark,M.dark,M.green,M.green,M.white,M.slate,M.dark,M.green],
+    boards:[BOARD_SPECS[6],BOARD_SPECS[0],BOARD_SPECS[9],BOARD_SPECS[2],BOARD_SPECS[5],BOARD_SPECS[3]],
+    awnings:[AWNING_COLS[2],AWNING_COLS[6],AWNING_COLS[1],AWNING_COLS[5]],
+    solids:[M.slate,M.green],
+    boardCols:[M.slate,M.dark,M.green,M.white,M.board],
+  },
+  docks:{
+    paints:[M.slate,M.dark,M.green,M.slate,M.dark,M.green],
+    boards:[BOARD_SPECS[0],BOARD_SPECS[6],BOARD_SPECS[3],BOARD_SPECS[5]],
+    awnings:[AWNING_COLS[2],AWNING_COLS[6]],
+    solids:[M.slate],
+    boardCols:[M.slate,M.dark,M.board],
+  },
+  canary:{
+    paints:[M.slate,M.dark,M.green,M.white,M.slate],
+    boards:[BOARD_SPECS[6],BOARD_SPECS[9],BOARD_SPECS[0]],
+    awnings:[AWNING_COLS[2],AWNING_COLS[6]],
+    solids:[M.slate],
+    boardCols:[M.slate,M.dark,M.board],
+  },
+  camden:{
+    paints:[M.oxblood,M.green,M.redDark,M.wood,M.white,M.green,M.oxblood,M.slate,M.redDark,M.wood],
+    boards:[BOARD_SPECS[0],BOARD_SPECS[1],BOARD_SPECS[4],BOARD_SPECS[5],BOARD_SPECS[7],BOARD_SPECS[8],BOARD_SPECS[9],BOARD_SPECS[3]],
+    awnings:AWNING_COLS,
+    solids:AWNING_SOLIDS,
+    boardCols:[M.board,M.cream,M.oxblood,M.dark,M.green,M.slate],
+  },
+}
+
+export function districtArchitectureTone(chunk,block){
+  const dist=block?.district||''
+  const a=block?.asset||''
+  if(dist==='south-bank')return 'south-bank'
+  if(dist==='city')return /^(mansion_block|stucco_bay)/.test(a)?'mayfair':'city'
+  if(dist==='canary')return 'canary'
+  if(/^docklands/.test(dist))return 'docks'
+  if(dist==='camden-return')return 'camden'
+  const c=Number(chunk)
+  if(c<=6)return 'north'
+  if(c<=13)return 'westminster'
+  if(c<=20)return 'south-bank'
+  if(c<=26)return 'city'
+  if(c<=32)return 'docks'
+  if(c<=34)return 'canary'
+  if(c===35)return 'docks'
+  return 'camden'
+}
+
+function tonePalette(tone){return TONE_PALETTES[tone]||TONE_PALETTES.north}
+
+export function districtToneMaterials(tone){
+  return tonePalette(tone)
+}
+
 class Bucket{
   constructor(){this.pos=[];this.nor=[];this.uv=[];this.tone=[];this.cell=[];this.data=[];this.fUV=[];this.tile=[];this.idx=[];this.count=0}
   geometry(){
@@ -718,7 +800,8 @@ function addResidentialSigns(acc,ctx,rows,blocksById,lod){
     if(/^docklands|^canary_wharf/.test(asset))continue
     const rng=rngFor('sign|'+row.blockId+'|'+row.bayIndex)
     if(rng()>0.18)continue
-    const mat=SHOP_PAINTS[Math.floor(rng()*SHOP_PAINTS.length)%SHOP_PAINTS.length]
+    const pal=tonePalette(districtArchitectureTone(ctx.chunk,b))
+    const mat=pal.paints[Math.floor(rng()*pal.paints.length)%pal.paints.length]
     const x=row.bayCentreX-row.width/2+0.08
     hangingSign(acc,mat,M.iron,x,3.74,1.04,lod)
   }
@@ -729,8 +812,9 @@ function infillShop(acc,F,row,opts,lod){
   const rng=rngFor('infill|'+row.blockId+'|'+row.bayIndex)
   const W=row.width,xc=row.bayCentreX,x0=xc-W/2,x1=xc+W/2
   const city=/city_office/.test(opts.asset||'')
-  const paint=SHOP_PAINTS[Math.floor(rng()*SHOP_PAINTS.length)%SHOP_PAINTS.length]
-  const boardCol=BOARD_COLS[Math.floor(rng()*BOARD_COLS.length)%BOARD_COLS.length]
+  const pal=tonePalette(opts.tone||'north')
+  const paint=pal.paints[Math.floor(rng()*pal.paints.length)%pal.paints.length]
+  const boardCol=pal.boardCols[Math.floor(rng()*pal.boardCols.length)%pal.boardCols.length]
   rng()
   const lit=rng()<0.62
   rng()
@@ -909,7 +993,7 @@ function addV007Infill(acc,ctx,lod){
     const F=frameFor(b,0.06)
     if(/^docklands|^canary_wharf/.test(asset))infillWarehouse(acc,F,row,{asset},lod)
     else if(row.kind==='E'||/^entrance_/.test(row.suggestedVariant||''))infillEntrance(acc,F,row,{asset},lod)
-    else infillShop(acc,F,row,{asset},lod)
+    else infillShop(acc,F,row,{asset,tone:districtArchitectureTone(ctx.chunk,b)},lod)
   }
 }
 
@@ -934,7 +1018,7 @@ export function buildV007Architecture({chunk,blocks,kit,v009,useV008=true}){
     addResidentialSigns(arch,{chunk},v009?.unplaced||[],blocksById,lod)
     if(lod===0&&v009?.unplaced?.length){
       const before=arch.tris
-      addV007Infill(arch,{unplaced:v009.unplaced,blocksById,kit},lod)
+      addV007Infill(arch,{chunk,unplaced:v009.unplaced,blocksById,kit},lod)
       if(lod===0)infill+=arch.tris-before
     }
     out[lod]=arch.geometryMap()
@@ -991,14 +1075,15 @@ function upperWindowDressing(acc,o){
 
 // Per-bay shop plan shared by LOD0 and LOD1 so both agree on style, paint,
 // board, door side and pane count.
-function v001BayPlan(seedKey,j,W,bays,bayW,pierHalf){
+function v001BayPlan(seedKey,j,W,bays,bayW,pierHalf,tone='north'){
   const rng=rngFor(seedKey+'|v1shop|'+j)
+  const pal=tonePalette(tone)
   const xb=-W/2+(j+0.5)*bayW
   const x0=-W/2+j*bayW+pierHalf,x1=-W/2+(j+1)*bayW-pierHalf
   const w=x1-x0
   const style=Math.floor(rng()*4)
-  const paint=SHOP_PAINTS[Math.floor(rng()*SHOP_PAINTS.length)]
-  const board=BOARD_SPECS[Math.floor(rng()*BOARD_SPECS.length)]
+  const paint=pal.paints[Math.floor(rng()*pal.paints.length)]
+  const board=pal.boards[Math.floor(rng()*pal.boards.length)]
   const lit=rng()<(style===2||style===3?0.52:0.68)
   const frameMat=style===3?M.cream:paint
   const doorMat=[M.oxblood,M.green,M.wood,M.dark][style]
@@ -1066,9 +1151,10 @@ function shopSignBoard(acc,board,x0,x1,xb,w,style,seedKey){
   }
 }
 
-function v001ShopRow(acc,W,lod,seedKey,matStone){
+function v001ShopRow(acc,W,lod,seedKey,matStone,tone='north'){
   const bays=Math.max(3,Math.round(W/3.486)),bayW=W/bays
   const pierHalf=0.155
+  const pal=tonePalette(tone)
   if(lod===1){
     for(let j=0;j<=bays;j++){
       const xb=-W/2+j*bayW
@@ -1076,7 +1162,7 @@ function v001ShopRow(acc,W,lod,seedKey,matStone){
       acc.box(matStone,x0,x1,0.12,3.34,0,0.56,{skip:'btd'})
     }
     for(let j=0;j<bays;j++){
-      const p=v001BayPlan(seedKey,j,W,bays,bayW,pierHalf)
+      const p=v001BayPlan(seedKey,j,W,bays,bayW,pierHalf,tone)
       acc.quad(p.frameMat,[[p.winX0,0.10,0.50],[p.winX1,0.10,0.50],[p.winX1,0.62,0.50],[p.winX0,0.62,0.50]],[0,0,1])
       const px0=p.winX0+0.03,px1=p.winX1-0.03,gapM=0.06,pw=(px1-px0-gapM*(p.panes-1))/p.panes
       for(let i=0;i<p.panes;i++){
@@ -1100,7 +1186,7 @@ function v001ShopRow(acc,W,lod,seedKey,matStone){
     acc.box(matStone,x0-0.035,x1+0.035,3.16,3.36,0,0.65,{skip:'bt'})
   }
   for(let j=0;j<bays;j++){
-    const p=v001BayPlan(seedKey,j,W,bays,bayW,pierHalf)
+    const p=v001BayPlan(seedKey,j,W,bays,bayW,pierHalf,tone)
     const {style,paint,board,lit,frameMat,doorMat,doorX0,doorX1,winX0,winX1,gw,panes,x0,x1,xb}=p
     // threshold step
     acc.box(M.trimCream,x0-0.02,x1+0.02,0.0,0.10,0,0.68,{skip:'b'})
@@ -1174,9 +1260,9 @@ function v001ShopRow(acc,W,lod,seedKey,matStone){
     const arng=rngFor(seedKey+'|awn|'+j)
     if(style!==3&&arng()<0.58){
       const solid=arng()<0.36
-      const pal=AWNING_COLS[Math.floor(arng()*AWNING_COLS.length)]
-      const single=AWNING_SOLIDS[Math.floor(arng()*AWNING_SOLIDS.length)]
-      const cols=solid?[single,single]:pal
+      const awnPal=pal.awnings[Math.floor(arng()*pal.awnings.length)]
+      const single=pal.solids[Math.floor(arng()*pal.solids.length)]
+      const cols=solid?[single,single]:awnPal
       const val=0.13+arng()*0.06
       const zF=1.03+arng()*0.13,yF=2.27+arng()*0.10
       const ax0=Math.max(x0+0.10,winX0-0.04)
@@ -1215,7 +1301,7 @@ export function buildV001Architecture({chunk,blocks,useV008=true}){
       }
       const matStone=M.trimCream
       // Ground floor: real shopfront row (replaces the old v005 cards).
-      v001ShopRow(arch,W,lod,seedKey,matStone)
+      v001ShopRow(arch,W,lod,seedKey,matStone,districtArchitectureTone(chunk,b))
       // LOD1 only carries the shopfront row; upper detail is LOD0 only.
       if(lod===1)continue
       // Per-house upper storeys with varied profiles.

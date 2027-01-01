@@ -191,7 +191,7 @@ export class Menu {
   build(){
     const {state:s,prefs:p}=this.app
     const event=s.racing||s.competing
-    const labelsMap={title:'Overdrive',lobby:'Private drive',duoFinish:'Punta Stella',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
+    const labelsMap={title:'Overdrive',lobby:'Private drive',duoFinish:'Punta Stella',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',licences:'Credits & licences',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
     const mapName=CITY?'London':'Passo Sera'
     const km=km=>(km*(p.imperial?.621371:1)).toFixed(1)+(p.imperial?' mi':' km')
     const car=lineup[s.carId]
@@ -206,7 +206,7 @@ export class Menu {
         (s.racing?'':row('race','Road race','chequers'))+row('trial',s.racing?'Leave time trial':'Time trial','timer')
       body='<nav>'+row('resume','Resume','resume')+(event&&s.started?'':row('garage','Change car','car'))+
         (!event&&this.app.duo.online?row('lobby','Private drive','duo'):'')+bookmark+row('route','Route map','pin')+challenge+times+
-        row('photo','Photo mode','photo')+row('settings','Settings','tune')+row('controls','Controls','controls')+row('restart','Restart','restart')+row('title','Main menu','left')+'</nav>'
+        row('photo','Photo mode','photo')+row('settings','Settings','tune')+row('controls','Controls','controls')+row('licences','Credits & licences','info')+row('restart','Restart','restart')+row('title','Main menu','left')+'</nav>'
       if(s.pair){
         const t=s.pair.peer
         body='<nav>'+row('resume','Resume','resume')+
@@ -245,6 +245,17 @@ export class Menu {
             '<div>'+icon(pic)+'<div><b>'+title+'</b><p>'+desc+'</p></div></div>').join('')+'</div>'
       }
       footer=hints(['back','Back','Esc'])
+    }
+    if(this.page==='licences'){
+      body='<div class="stack odLicences"><div class="kicker">Project Overdrive &nbsp; / &nbsp; '+car.name+'</div><div class="subhead">Credits &amp; licences</div>'+
+        '<div class="detail"><b>Project Overdrive</b> code, docs, London kits and loading plates: MIT licence, © 2026 Project Overdrive contributors.</div>'+
+        '<div class="detail"><b>STRADA</b> engine, vehicle models, world data and surface maps: MIT licence, © 2026 Leonxlnx and Strada contributors (github.com/Leonxlnx/Strada, commit 49c6e86).</div>'+
+        '<div class="detail"><b>Three.js</b> 0.180.0: MIT licence, © 2010-2025 three.js authors. <b>qrcode-generator</b> 2.0.4: MIT licence, © 2009 Kazuhiko Arase.</div>'+
+        '<div class="detail"><b>Inter font:</b> SIL Open Font License 1.1, © 2016 The Inter Project Authors. <a href="./fonts/INTER-LICENSE.txt" target="_blank" rel="noopener">Font licence</a>.</div>'+
+        '<div class="detail"><b>Music</b><br>"Hypnothis" Kevin MacLeod (incompetech.com)<br>Licensed under Creative Commons: By Attribution 4.0 License<br><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by/4.0/</a><br><br>"Water Prelude" Kevin MacLeod (incompetech.com)<br>Licensed under Creative Commons: By Attribution 4.0 License<br><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by/4.0/</a><br>The files keep the legacy STRADA names Afterglow.mp3 and Highline.mp3.</div>'+
+        '<div class="detail"><b>London v006 landmarks:</b> derived from 3DMR models 117 and 122 by ysimonx (CC0 1.0) and ambientCG textures (CC0 1.0). Courtesy note: footprint data © OpenStreetMap contributors (ODbL).</div>'+
+        '<div class="detail"><a href="./THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Full third-party notices</a></div></div>'
+      footer=backHint
     }
     if(this.page==='settings'){
       body=preferenceRows(this.app,labels,this.group)
@@ -348,6 +359,7 @@ export class Menu {
         row('garage','Garage','car')+
         row('settings','Settings','tune')+
         row('controls','Controls','controls')+
+        row('licences','Credits & licences','info')+
       '</nav>'
       const originalBtn='<div class="odFoot"><button type="button" class="odOriginal" data-action="original-strada" aria-label="Open original STRADA game">'+icon('left',15)+'<span>Original STRADA</span></button></div>'
       const meta='<div class="breadcrumb odMeta"><span>'+car.name+'</span><i></i><span class="dim">'+mapName+'</span></div>'

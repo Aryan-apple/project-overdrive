@@ -1,0 +1,40 @@
+# Asset licence map
+
+This file maps the asset groups in the public tree to their licence, source
+and credit. The full third-party inventory, including excluded items, is in
+[PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md). The notices that ship with
+the built game are in [game/public/THIRD_PARTY_NOTICES.md](game/public/THIRD_PARTY_NOTICES.md).
+
+## Shipped assets
+
+| Asset group | Paths | Licence | Source and credit |
+| --- | --- | --- | --- |
+| Project Overdrive original work | `game/src/` (original code), `game/public/london/v001/`, `v004/`, `v005/`, `v007/`, `v008/`, `v009/`, `v009b_interiors/`, `game/public/plates/` | MIT, © 2026 Project Overdrive contributors | Original PROJECT OVERDRIVE work. Root [LICENCE](LICENCE). |
+| STRADA-derived engine and assets | `game/src/` (STRADA-derived modules), `game/public/models/`, `game/public/surface/` | MIT, © 2026 Leonxlnx and Strada contributors | [Strada](https://github.com/Leonxlnx/Strada) commit `49c6e86`. Notice in [game/LICENSE](game/LICENSE). Credit: "Vehicle models, cockpits, props and world assets from Strada by Leonxlnx and Strada contributors (github.com/Leonxlnx/Strada, commit 49c6e86), MIT licence." |
+| Music track 1 | `game/public/sound/Afterglow.mp3` | CC BY 4.0 | "Hypnothis" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/. The file keeps the legacy STRADA name. |
+| Music track 2 | `game/public/sound/Highline.mp3` | CC BY 4.0 | "Water Prelude" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/. The file keeps the legacy STRADA name. |
+| Inter font | `game/public/fonts/Inter-Regular.woff2`, `Inter-SemiBold.woff2` | SIL Open Font License 1.1, © 2016 The Inter Project Authors | https://github.com/rsms/inter. Licence text in [game/public/fonts/INTER-LICENSE.txt](game/public/fonts/INTER-LICENSE.txt). |
+| London v006 landmarks | `game/public/london/v006/` | CC0 1.0 | Derived from 3DMR models 117 (Elizabeth Tower) and 122 (Tower Bridge) by ysimonx, https://3dmr.eu/model/117 and https://3dmr.eu/model/122; ambientCG textures, https://ambientcg.com. Courtesy note: footprint data © OpenStreetMap contributors (ODbL). |
+| Three.js runtime dependency | Installed from npm by `game/package.json` | MIT, © 2010-2025 three.js authors | https://threejs.org/. Notice in [game/THREE-LICENSE.txt](game/THREE-LICENSE.txt). |
+| qrcode-generator runtime dependency | Installed from npm by `game/package.json` | MIT, © 2009 Kazuhiko Arase | https://github.com/kazuhikoarase/qrcode-generator. Notice in [game/QR-LICENSE.txt](game/QR-LICENSE.txt). |
+
+The repository root [LICENCE](LICENCE) covers Project Overdrive original work.
+[game/LICENSE](game/LICENSE) keeps the STRADA MIT notice. Both are MIT; the
+owner review of the exact boundary between the two files is still open.
+
+## Per-folder notices
+
+- `game/public/models/NOTICE.md`
+- `game/public/surface/NOTICE.md`
+- `game/public/london/NOTICE.md`
+- `game/public/plates/NOTICE.md`
+- `game/public/sound/NOTICE.md`
+- `game/public/fonts/NOTICE.md` (plus `INTER-LICENSE.txt`)
+- `game/public/THIRD_PARTY_NOTICES.md` (copied to `dist/THIRD_PARTY_NOTICES.md` at build)
+
+## Not in the public tree
+
+Items that are not licence-cleared for publication are listed in
+[PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md), section 3. They include the
+AccuCities sample, Mixamo-sourced character files, STRADA brand marks and the
+private studio tools and source folders.

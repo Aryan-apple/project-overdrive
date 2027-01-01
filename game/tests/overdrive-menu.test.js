@@ -128,3 +128,21 @@ test('Title menu renders map choice, primary Drive, Original STRADA button and s
   await m.act('title')
   assert.equal(m.page,'title')
 })
+
+test('Credits and licences screen keeps the music credit lines and links the notices file',async()=>{
+  const {app}=fakeApp()
+  const m=app.menu
+  m.show('title')
+  assert.ok(m.root.querySelector('.odNav [data-action="licences"]'))
+  m.show('licences')
+  const text=m.root.textContent
+  assert.match(text,/Credits & licences/)
+  assert.match(text,/"Hypnothis" Kevin MacLeod \(incompetech\.com\)/)
+  assert.match(text,/"Water Prelude" Kevin MacLeod \(incompetech\.com\)/)
+  assert.match(text,/Creative Commons: By Attribution 4\.0 License/)
+  assert.match(text,/creativecommons\.org\/licenses\/by\/4\.0/)
+  assert.ok(m.root.querySelector('a[href="./THIRD_PARTY_NOTICES.md"]'))
+  assert.equal(m.root.querySelector('.odLicences')!==null,true)
+  m.key('Escape')
+  assert.equal(m.page,'')
+})

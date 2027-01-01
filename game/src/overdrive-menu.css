@@ -661,3 +661,17 @@
     animation:none;
   }
 }
+
+/* Credits and licences screen */
+#overlay .odLicences{
+  gap:10px;
+}
+#overlay .odLicences .detail{
+  max-width:62ch;
+  line-height:1.55;
+}
+#overlay .odLicences a{
+  color:var(--od-cream);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}

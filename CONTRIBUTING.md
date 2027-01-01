@@ -17,8 +17,9 @@ early work in progress.
 ## Ground rules
 
 - Keep the MIT licence and the credits intact. Read
-  [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) before you add any file that
-  came from another project.
+  [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) and
+  [game/README.md](game/README.md) before you add any file that came from
+  another project.
 - Do not add paid assets, brand names, logos or real car marks.
 - Do not add secrets, tokens, private e-mail addresses or local drive paths.
 - Do not claim that a feature works unless a test or a playtest shows it.
@@ -60,10 +61,7 @@ npm run build   # static site in game/dist/
 
 Limits of this public copy:
 
-- `game/tools/` is not published. Three test files import helpers from it and
-  fail to load here: `coach-lod.test.js`, `london-interiors.test.js` and
-  `private-room.test.js`. Other scripts that call `tools/`, such as
-  `npm run portable`, do not work here.
+- `game/tools/` is not published. The public test suite does not need it.
 - The untouched STRADA clone (`original/`) is not included. The
   `< Original STRADA` menu button needs it; see the README.
 - Character model files, the Unreal project, source Blender files and some
@@ -101,12 +99,12 @@ Before you commit a docs change, check these:
    root and fix what it finds:
 
    ```sh
-   git grep -n -I -E 'PROJECT_OVERDRIVE_|/Users/|/home/|C:\\|E:\\|overclockedcashing|Adhikari' -- '*.md' '*.js' '*.json' '*.html' ':!CONTRIBUTING.md'
+   git grep -n -I -E 'PROJECT_OVERDRIVE[_]|/Users[/]|/home[/]|[A-Za-z]:[\\/]|private[-]handle|[A-Za-z0-9._%+-]+[@][A-Za-z0-9.-]+[.][A-Za-z]{2,}' -- '*.md' '*.js' '*.json' '*.html'
    ```
 
-   No output is good. The scan looks for local drive paths, user-folder paths
-   and private handles. Also check that your change adds no e-mail address, token
-   or key.
+   No output is good. The scan checks `CONTRIBUTING.md` too and looks for local
+   drive paths, user-folder paths, private handles and e-mail addresses. Also
+   check that your change adds no token or key.
 5. **Stale notes.** Do not rewrite history in `docs/pipeline/`. If an old note
    says something is not done and the code now does it, add a short status line
    at the top of the note and name the file that proves it. Relative studio

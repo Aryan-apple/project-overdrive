@@ -235,15 +235,14 @@ on 2026-12-30) and cover the map switch, the campaign and core helpers:
 | `tests/campaign-save.test.js` | 3.7 s | 10 pass |
 | `tests/london-default.test.js` | 3.8 s | 1 pass |
 | `tests/london-buildings.test.js` | 4.8 s | 6 pass |
-| `tests/overdrive-menu.test.js` | 6.4 s | 3 pass |
+| `tests/overdrive-menu.test.js` | 6.4 s | 4 pass |
 
 Some files take longer: `tests/dynamics.test.js` took about 10 s and
 `tests/race.test.js` about 14 s.
 
-`npm test` runs all 82 test files one at a time. Three files
-(`coach-lod.test.js`, `london-interiors.test.js`, `private-room.test.js`)
-import helpers from `game/tools/`, which is not in this public copy. They fail
-to load here. That does not mean the code is broken.
+`npm test` runs all 83 test files one at a time. The suite passes on Node.js
+22.22 and newer. It does not need `game/tools/`, which is not in this public
+copy.
 
 ## Where to read more
 

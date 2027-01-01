@@ -82,7 +82,7 @@ reason.
 ## Does `npm test` work in this copy?
 
 Yes. From `game/`, run `npm test`. The suite passes on Node.js 22.22 and newer:
-82 test files, 539 tests. `game/tools/` is not published, and the public test
+83 test files, 540 tests. `game/tools/` is not published, and the public test
 suite does not need it.
 
 ## What is in the release zips?

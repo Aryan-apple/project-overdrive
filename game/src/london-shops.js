@@ -56,7 +56,7 @@ void main(){
 
 const shopFragment=`
 uniform sampler2D shopInteriors,shopSigns;
-uniform float lampsOn,shopGain,londonMode;
+uniform float lampsOn,shopGain;
 varying vec3 P,N,vCol;
 varying vec2 vUv;
 varying float vEmit,vPage;

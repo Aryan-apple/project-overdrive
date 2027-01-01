@@ -23,6 +23,7 @@ const common=/*glsl*/`
   uniform vec2 px,smallPixel,displayPixel;
   uniform vec4 jitter;
   uniform float dusk,elapsed,carry,shutter,aspect,woods,inside,sampleMix,airQuality;
+  uniform float londonMode;
   uniform vec3 lightUV;
   uniform vec4 aperture;
   float noise(vec2 p){return fract(52.982*.999*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -277,7 +278,9 @@ const final=/*glsl*/`
     c+=sunTint*volume*.221;
     c+=sunTint*beams*(.425+exp(-d*3.35)*1.11);
 #ifdef LONDON_NIGHT
-    c+=vec3(1.,.865,.718)*(.093*aura.rgb+.052*glow)*(1.-.581*backlight)*2.0;
+    // Bloom stays restrained: night keeps a little lamp aura, overcast day almost none.
+    float lbm=londonMode<.5?2.0:londonMode<1.5?1.15:.42;
+    c+=vec3(1.,.865,.718)*(.093*aura.rgb+.052*glow)*(1.-.581*backlight)*lbm;
 #else
     c+=vec3(1.,.968,.932)*(.093*aura.rgb+.052*glow)*(1.-.581*backlight);
 #endif
@@ -300,16 +303,30 @@ const final=/*glsl*/`
     c*=1.-(excess-compressed)*.854/max(.001,broad);
 #ifdef LONDON_NIGHT
     c+=.0073*(noise(gl_FragCoord.xy)-.5)*.6;
-    // London night: keep blacks deep and let the real sources carry the
-    // picture (no lifted black floor; gentle contrast and cool toe only).
-    c=(c-.175)*1.12+.175;
-    c=max(c,vec3(0.));
-    float gradedLuma=lum(c);
-    c=mix(vec3(gradedLuma),c,1.10);
-    float shadowToe=1.-smoothstep(.05,.40,gradedLuma);
-    float warmShoulder=smoothstep(.30,.85,gradedLuma);
-    c+=vec3(-.006,.001,.014)*shadowToe;
-    c+=vec3(.012,.005,-.003)*warmShoulder;
+    if(londonMode<.5){
+      // London night: keep blacks deep and let the real sources carry the
+      // picture (no lifted black floor; gentle contrast and cool toe only).
+      c=(c-.175)*1.12+.175;
+      c=max(c,vec3(0.));
+      float gradedLuma=lum(c);
+      c=mix(vec3(gradedLuma),c,1.10);
+      float shadowToe=1.-smoothstep(.05,.40,gradedLuma);
+      float warmShoulder=smoothstep(.30,.85,gradedLuma);
+      c+=vec3(-.006,.001,.014)*shadowToe;
+      c+=vec3(.012,.005,-.003)*warmShoulder;
+    }else{
+      // London dusk and overcast day: open shadows, lower contrast and a
+      // softer highlight shoulder than night.
+      c*=.985;
+      c=(c-.235)*1.05+.235;
+      c=max(c,vec3(0.));
+      float gradedLuma=lum(c);
+      c=mix(vec3(gradedLuma),c,.97);
+      float shadowToe=1.-smoothstep(.05,.40,gradedLuma);
+      c+=vec3(-.006,.001,.014)*shadowToe*.5;
+      float over=max(0.,max(c.r,max(c.g,c.b))-.86);
+      c-=over*.22;
+    }
 #else
     c+=.0073*(noise(gl_FragCoord.xy)-.5);
 #endif
@@ -344,7 +361,8 @@ export class Optics {
       shadeDepth:u.shadeDepth,shadeLast:u.shadeLast,shadeHistory:u.shadeHistory,viewToPreviousLight:unit(new M()),
       weatherRain:u.rainCloud,framePhase:unit(0),airQuality:unit(1),viewShift:unit(new V2()),canopySample:u.canopySample??unit(new V2()),
       bright:unit(this.light.texture),veil:unit(this.scatter.texture),dusk:u.dusk,elapsed:u.clock,inside:u.under,
-      aperture:unit(new T.Vector4()),sampleMix:unit(0),carry:unit(0),shutter:unit(0),woods:u.forest,aspect:unit(1),lightUV:unit(new V3())}
+      aperture:unit(new T.Vector4()),sampleMix:unit(0),carry:unit(0),shutter:unit(0),woods:u.forest,aspect:unit(1),lightUV:unit(new V3()),
+      londonMode:u.londonMode??unit(0)}
     this.sun=u.sun.value
     this.shadowVP=u.shadeVP.value
     this.lastShadowVP=u.shadeLastVP?.value??this.shadowVP

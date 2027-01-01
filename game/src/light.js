@@ -24,7 +24,12 @@ export async function fetchMaps(names,onLoad,images){
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),M=()=>new T.Matrix4(),U=value=>({value})
 export class LightRig {
   constructor(textures){
+    // Fallback pixel for the v012 London sky atlas (1x1 night blue) so the
+    // sky shader is valid before the atmosphere kit is loaded.
+    const skyFallback=new T.DataTexture(new Uint8Array([8,12,24,255]),1,1,T.RGBAFormat)
+    skyFallback.needsUpdate=true
     this.u={...textures,timedRun:U(0),sun:U(V()),keyLight:U(V()),bounce:U(V()),mist:U(V()),
+      londonMode:U(0),londonHaze:U(0),londonSkyOn:U(0),londonSkyMap:U(skyFallback),
       shadeVP:U(M()), shadeDepth:U(null), shadePixel:U(1/2048), passId:U(0),
       shadeLastVP:U(M()), shadeLast:U(null), shadeHistory:U(0),
       probe:U(null),mirrorMap:U(null), mirrorVP:U(M()),
@@ -51,11 +56,12 @@ export class LightRig {
     u.rain.value=rain
     u.damp.value=wetness
     u.rainCloud.value=cover
-    // London: a fixed rainy dusk across the loop. Rain climate (mode 2)
-    // supplies the wetness and overcast; only the sun direction and base
-    // colours differ from the valley styles. No shader change.
-    const london=this.style==='london'
-    const a=london?.96:this.style==='sunset'?1:this.style==='journey'?smooth(12500,23500,d):0
+    // London atmosphere styles: 'london' = rainy night (default),
+    // 'londonDusk' = overcast dusk after rain, 'londonDay' = overcast day after rain.
+    const londonMode=this.style==='london'?0:this.style==='londonDusk'?1:this.style==='londonDay'?2:-1
+    const london=londonMode>=0
+    u.londonMode.value=london?londonMode:0
+    const a=london?[.96,.58,.04][londonMode]:this.style==='sunset'?1:this.style==='journey'?smooth(12500,23500,d):0
     const az=-.536
     const h=mix(.206,.062,a)
     u.canopySample.value.set(0,0)
@@ -78,14 +84,34 @@ export class LightRig {
       m.set(mix(m.x,.566-a*.107,cover),mix(m.y,.625-a*.159,cover),mix(m.z,.675-a*.171,cover))
     }
     if(london){
-      // London is a rainy night: the sky and walls stay dark while the local
-      // lamp pools, shop glass and car lamps carry the readable highlights.
-      u.keyLight.value.set(.30,.34,.43)
-      u.bounce.value.set(.28,.31,.38)
-      u.mist.value.set(.052,.068,.105)
-      // Rain density and wetness remain full. A thinner optical haze keeps
-      // distant lamps and the wet-street reflections readable.
-      u.rainCloud.value=.42
+      if(londonMode===0){
+        // Rain night: the sky and walls stay dark while the local lamp pools,
+        // shop glass and car lamps carry the readable highlights.
+        u.keyLight.value.set(.30,.34,.43)
+        u.bounce.value.set(.28,.31,.38)
+        u.mist.value.set(.052,.068,.105)
+        u.rainCloud.value=.42
+        u.londonHaze.value=0
+      }else if(londonMode===1){
+        // Overcast dusk after rain: pale horizon, low cool sky key, lamps coming on.
+        u.keyLight.value.set(.58,.57,.62)
+        u.bounce.value.set(.42,.45,.54)
+        u.mist.value.set(.17,.18,.22)
+        u.rainCloud.value=.28
+        u.londonHaze.value=1.25
+      }else{
+        // Overcast London midday: strong neutral sky fill, soft low-contrast
+        // key, bright grey mist. Shaded terraces keep readable mid-tones.
+        u.keyLight.value.set(.52,.55,.60)
+        u.bounce.value.set(1.00,1.05,1.13)
+        u.mist.value.set(.58,.61,.66)
+        u.rainCloud.value=.06
+        u.londonHaze.value=.8
+        const hDay=.66
+        u.sun.value.set(Math.sin(az)*Math.cos(hDay),Math.sin(hDay),-Math.cos(az)*Math.cos(hDay))
+      }
+    }else{
+      u.londonHaze.value=0
     }
     u.under.value=tunnelShade(d)
     u.odometer.value=d
@@ -113,13 +139,14 @@ uniform float shadeHistory;
 uniform sampler2D fields;
 uniform mat4 shadeVP;
 uniform float shadePixel,passId,dusk,clock,rangeShift,under,sight,forest,rainCloud;
+uniform float londonMode,londonHaze;
 float sat(float x){return clamp(x,0.,1.);}
 float sq(float x){return x*x;}
 vec3 safeNorm(vec3 x){return x*inversesqrt(max(1.e-8,dot(x,x)));}
 float sunShaft(vec3 v){float k=max(0.,dot(v,sun));return k*k*k*k;}
 vec3 fogTint(vec3 v){
   float k=sunShaft(v);
-  return mist*(.78+.22*k)+vec3(.132,.082,.027)*k*(1.-rainCloud);
+  return mist*(.78+.22*k)+vec3(.132,.082,.027)*k*(1.-rainCloud)*(1.-min(1.,londonHaze*2.));
 }
 vec3 aerial(vec3 col,vec3 p){
   vec3 ray=p-cameraPosition;
@@ -127,7 +154,15 @@ vec3 aerial(vec3 col,vec3 p){
   float thick=.00082+forest*.00197+rainCloud*.00581;
   float haze=1.-exp(-dist*thick);
   float falloff=smoothstep(.64,1.,dist/sight);
-  return mix(col,fogTint(ray/max(.001,dist)),haze+falloff*(1.-haze)*.56);
+  vec3 fog=fogTint(ray/max(.001,dist));
+  col=mix(col,fog,haze+falloff*(1.-haze)*.56);
+  // London urban haze: a low, cool layer that builds distance depth. Zero in the valley.
+  if(londonHaze>0.){
+    float low=exp(-max(0.,p.y-cameraPosition.y)*.05);
+    float urb=1.-exp(-dist*londonHaze*(.00040+.00090*low));
+    col=mix(col,fog+vec3(.016,.019,.026)*low,urb*.78);
+  }
+  return col;
 }
 vec3 ambientLight(vec3 n,vec3 p){
   return bounce*(.847+.306*n.y+.055*n.x)*mix(1.,.452,under);
@@ -157,6 +192,8 @@ float staticShadow(vec3 p){
 }
 float surfaceLight(vec3 p,vec3 n){
   float sh=staticShadow(p+n*.036+sun*.034);
+  // Overcast midday: lift cast shadows so facades stay mostly skylit.
+  sh=mix(sh,1.,.62*smoothstep(1.5,1.9,londonMode));
   return sh*(1.-under*.993);
 }
 float hash21(vec2 p){
@@ -170,7 +207,46 @@ uniform sampler2D luce,tramonto,aretes,lagoMap;
 uniform mat4 lagoVP;
 uniform float seaGate;
 const float itau=.15915494309;
+#ifdef LONDON_NIGHT
+uniform sampler2D londonSkyMap;
+uniform float londonSkyOn;
+// London sky: HDRI-sampled cloud deck (night / dusk / overcast day cells) plus
+// horizon glow and mist. Each cell holds the top half of an equirect sky:
+// horizon at the bottom, zenith at the top.
+vec3 londonSky(vec3 d,float u){
+  float el=clamp(d.y,0.,1.);
+  float t=el/1.5707963;
+  float horizon=pow(1.-t,2.6);
+  vec3 sky=mix(vec3(.022,.032,.052),vec3(.005,.009,.022),t);
+  if(londonSkyOn>.5){
+    vec2 base=londonMode<.5?vec2(0.,.5):londonMode<1.5?vec2(.5,.5):vec2(0.,0.);
+    vec2 uv=base+vec2(fract(u+clock*.0000135)*.5,t*.5);
+    sky=texture2D(londonSkyMap,uv).rgb;
+  }
+  if(londonMode<.5){
+    sky*=vec3(.26,.33,.50);
+    sky=mix(sky,vec3(.075,.088,.115)+sky*.45,horizon*.8);
+    sky+=vec3(.050,.037,.020)*horizon*horizon;
+  }else if(londonMode<1.5){
+    // Dusk: deep blue-grey cloud deck over a pale, warm city horizon.
+    float band=pow(1.-t,4.0);
+    sky*=vec3(.82,.90,1.08);
+    sky=mix(sky,mist*.55+vec3(.34,.38,.46),horizon*.45);
+    sky=mix(sky,vec3(.62,.46,.32),band*.55);
+  }else{
+    // Overcast midday sky: bright neutral cloud deck when the HDRI atlas is
+    // absent, and a pale grey horizon in both paths.
+    vec3 daySky=londonSkyOn>.5?sky*vec3(1.04,1.05,1.06):mix(vec3(.66,.68,.71),vec3(.61,.64,.68),t);
+    sky=mix(daySky,mist*.55+vec3(.46,.48,.51),horizon*.55);
+  }
+  sky=mix(sky,fogTint(d),horizon*rainCloud*.62);
+  return sky;
+}
+#endif
 vec3 air(vec3 d,float u){
+#ifdef LONDON_NIGHT
+  if(londonMode>.5)return londonSky(d,u);
+#endif
   // Both lookup tables describe the same 3D cloud. Their channels contain
   // integrated opacity, skylight and visibility, then transmission towards
   // the two sun elevations and the high cirrus layer. The same calculation
@@ -268,6 +344,9 @@ vec3 mountain(vec3 d,float u,float angle,vec3 sky){
 }
 vec3 atmosphere(vec3 d){
   float u=atan(d.x,-d.z)*itau+.5;
+#ifdef LONDON_NIGHT
+  if(londonMode>.5)return air(d,u);
+#endif
   float angle=d.y*inversesqrt(max(.00001,1.-d.y*d.y));
   vec3 sky=air(d,u);
   vec3 c=sky;
@@ -362,8 +441,14 @@ export function makeSky(u,london=false){
       void main(){
         vec3 d=normalize(vDir);
         vec3 c;
+#ifdef LONDON_NIGHT
+        if(londonMode>.5)c=atmosphere(d);
+        else if(d.y<-.00001 && cameraPosition.y>0.)c=lake(d,cameraPosition);
+        else c=atmosphere(d);
+#else
         if(d.y<-.00001 && cameraPosition.y>0.)c=lake(d,cameraPosition);
         else c=atmosphere(d);
+#endif
         gl_FragColor=vec4(c,1.);
       }`,side:T.BackSide,depthWrite:false,depthTest:true,
   }))

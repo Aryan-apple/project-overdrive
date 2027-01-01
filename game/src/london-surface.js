@@ -85,7 +85,6 @@ vec3 lampSpecular(vec3 n,vec3 view,float rough){
 `
 
 const fragment=`
-uniform float londonMode;
 uniform sampler2D londonMasonry,londonData,londonTrim;
 uniform sampler2D londonV008Albedo,londonV008Normal,londonV008Rough;
 uniform vec4 londonV008Rect[6];
@@ -362,7 +361,7 @@ void main(){
 }`
 const heroDecl=`
 uniform sampler2D halfColor,halfNormal,halfRough;
-uniform float lampsOn,damp,londonMode;
+uniform float lampsOn,damp;
 varying vec3 P,N;
 varying vec2 vUv;
 `
@@ -420,7 +419,6 @@ void main(){
 }`
 const heroGlowFragment=`
 uniform float lampsOn;
-uniform float londonMode;
 varying vec3 P,tint;
 void main(){
   float strength=tint.b<.8?3.0:1.7;

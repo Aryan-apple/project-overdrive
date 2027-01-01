@@ -111,7 +111,7 @@ void main(){
 
 const landmarkDecl=`
 uniform sampler2D landmarkAlbedo,landmarkNormal,landmarkORM,landmarkEmissive;
-uniform float landmarkHasEmissive,landmarkEmissiveStrength,landmarkNightLift,lampsOn,damp,londonMode;
+uniform float landmarkHasEmissive,landmarkEmissiveStrength,landmarkNightLift,lampsOn,damp;
 varying vec3 P,N,T,B;
 varying vec2 vUv;
 `

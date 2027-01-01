@@ -50,7 +50,7 @@ void main(){
   gl_Position=projectionMatrix*vec4(eyeRelative,1.);
 }`
 const propDecl=`
-uniform float lampsOn,londonMode;
+uniform float lampsOn;
 varying vec3 P,N,vCol;
 varying float vGloss;
 `

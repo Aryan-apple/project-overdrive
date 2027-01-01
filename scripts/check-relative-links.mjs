@@ -1,6 +1,5 @@
 // Check relative Markdown links and images in the tracked tree.
-// Missing targets that belong to private studio docs are listed in the
-// allowlist below. Any other missing target fails the check.
+// Any missing target fails the check.
 import fs from 'node:fs'
 import path from 'node:path'
 import {execFileSync} from 'node:child_process'
@@ -8,29 +7,6 @@ import {fileURLToPath} from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist'])
-const ALLOWLIST = new Set([
-  // Known links to private studio docs that are not in the public tree.
-  // Keep this list exact: add an entry only for a documented exclusion in
-  // PUBLIC_REPO_LICENCES.md section 3.
-  'GAME_DESIGN_DOCUMENT.md -> ROADMAP.md',
-  'GAME_DESIGN_DOCUMENT.md -> AGENTS.md',
-  'TECHNICAL_ARCHITECTURE.md -> docs/blender/CHARACTER_SOURCING_PLAN.md',
-  'TECHNICAL_ARCHITECTURE.md -> AGENTS.md',
-  'TECHNICAL_ARCHITECTURE.md -> ROADMAP.md',
-  'docs/pipeline/BLENDER-PIPELINE.md -> ../knowledge/assets/asset-import-workflow.md',
-  'docs/pipeline/BLENDER-PIPELINE.md -> ../../ART_DIRECTION.md',
-  'docs/pipeline/BLENDER-PIPELINE.md -> ../../AGENTS.md',
-  'docs/pipeline/BLENDER-PIPELINE.md -> ../tasks/BLENDER-TEST-ASSET-REPORT.md',
-  'docs/pipeline/BLENDER-PIPELINE.md -> ../blender/IMPORT_GUIDE.md',
-  'docs/pipeline/BLENDER-PIPELINE.md -> ../decisions/ADR-007-one-asset-tree-one-register.md',
-  'docs/pipeline/BLENDER-PIPELINE.md -> ../blender/ASSET_REGISTER.md',
-  'docs/pipeline/BLENDER-PIPELINE.md -> ../../assets/manifests/README.md',
-  'docs/pipeline/BLENDER-PIPELINE.md -> ../knowledge/assets/licences.md',
-  'docs/pipeline/OVERDRIVE_ART_BIBLE.md -> ../../ART_DIRECTION.md',
-  'docs/pipeline/OVERDRIVE_ART_BIBLE.md -> ../../UI_DIRECTION.md',
-  'docs/pipeline/UNREAL-PIPELINE.md -> ../blender/STREET_PROPS_BUILD_REPORT.md',
-])
-
 function walk(dir, out) {
   for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
     if (entry.name.startsWith('.') && entry.name !== '.github') continue
@@ -97,12 +73,11 @@ for (const file of files) {
   }
 }
 
-const unknown = missing.filter(m => !ALLOWLIST.has(`${m.file} -> ${m.target}`))
 console.log(`Relative links checked: ${total} in ${files.length} Markdown files.`)
-console.log(`Missing targets: ${missing.length} (allowlisted private-doc links: ${missing.length - unknown.length}).`)
-if (unknown.length) {
-  console.error('Broken relative links not in the allowlist:')
-  for (const m of unknown) console.error(`  ${m.file} -> ${m.target}`)
+console.log(`Missing targets: ${missing.length}.`)
+if (missing.length) {
+  console.error('Broken relative links:')
+  for (const m of missing) console.error(`  ${m.file} -> ${m.target}`)
   process.exit(1)
 }
-console.log('OK: no unallowlisted broken relative links.')
+console.log('OK: every relative link target exists.')

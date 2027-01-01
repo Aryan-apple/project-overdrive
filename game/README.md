@@ -8,7 +8,7 @@ This folder holds the browser build of Project Overdrive.
 notice (Copyright (c) 2026 Leonxlnx and Strada contributors). It does not
 license the whole `game/` folder.
 
-The Overdrive London kits (v001 to v009, including v009b) and everything else
+The Overdrive London kits (v001 to v011, including v009b) and everything else
 under `game/public/` is MIT under the repository root [LICENCE](../LICENCE).
 The exceptions are:
 
@@ -20,7 +20,7 @@ The exceptions are:
   3DMR and ambientCG CC0 sources; see [london/v006/README.md](public/london/v006/README.md).
 - Any licensed file listed in [ASSETS_LICENCE.md](../ASSETS_LICENCE.md).
 
-The London kits v001 to v009 were made for this project by our own scripts.
+The London kits v001 to v011 were made for this project by our own scripts.
 They are original Project Overdrive work. The v006 landmarks are CC0. No paid
 asset is in the project.
 

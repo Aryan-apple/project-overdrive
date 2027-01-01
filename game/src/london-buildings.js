@@ -575,17 +575,26 @@ function composeInteriorGeo(parts){
     room0:concatIndices([partIdx.base,partIdx.room0]),
     room1:concatIndices([partIdx.base,partIdx.room1]),
   }
-  let maxLen=1
-  for(const a of Object.values(states))maxLen=Math.max(maxLen,a.length)
+  // Pack all four states into one index buffer and select them with
+  // drawRange. This keeps switching states between the mirror and main passes
+  // free of index buffer re-uploads.
+  const order=['base','restore','room0','room1']
+  let packed=0
+  for(const name of order)packed+=states[name].length
+  const idxArr=new Uint32Array(packed),ranges={}
+  let off=0
+  for(const name of order){
+    idxArr.set(states[name],off)
+    ranges[name]={start:off,count:states[name].length}
+    off+=states[name].length
+  }
   const geo=new T.BufferGeometry()
   for(const n of names)geo.setAttribute(n,new T.BufferAttribute(arr[n].data,arr[n].itemSize))
-  const idxArr=new Uint32Array(maxLen)
-  idxArr.set(states.base)
   const idxAttr=new T.BufferAttribute(idxArr,1)
   geo.setIndex(idxAttr)
-  geo.setDrawRange(0,states.base.length)
+  geo.setDrawRange(ranges.base.start,ranges.base.count)
   geo.computeBoundingBox();geo.computeBoundingSphere()
-  return {geo,idxArr,idxAttr,states,totalTris}
+  return {geo,idxArr,idxAttr,states,ranges,totalTris}
 }
 
 // Swap the grey-box chunk meshes of chunks 15-41 for the v007 kit. Returns a
@@ -639,10 +648,8 @@ export function applyKitCity(city){
         if(!map.size)return
         this.lastState[lod]=state
         for(const S of map.values()){
-          const idx=S.states[state]||S.states.base
-          S.idxArr.set(idx,0)
-          S.idxAttr.needsUpdate=true
-          S.mesh.geometry.setDrawRange(0,idx.length)
+          const r=S.ranges?.[state]||S.ranges?.base
+          if(r)S.mesh.geometry.setDrawRange(r.start,r.count)
         }
       }}:null
     for(let k=0;k<3;k++){
@@ -670,7 +677,7 @@ export function applyKitCity(city){
         city.triangles+=composed?composed.totalTris:(base?base.index.count/3:0)
         city.drawables++
         summary.draws++
-        if(composed)I.states[k].set(fam,{mesh,idxArr:composed.idxArr,idxAttr:composed.idxAttr,states:composed.states})
+        if(composed)I.states[k].set(fam,{mesh,idxArr:composed.idxArr,idxAttr:composed.idxAttr,states:composed.states,ranges:composed.ranges})
       }
     }
     if(I)rec.interior=I

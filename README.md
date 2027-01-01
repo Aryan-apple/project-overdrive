@@ -14,7 +14,7 @@ game. The browser build is a playable prototype, not the finished campaign.
 
 ![Passo Sera at sunset, the start of the free drive](game/public/plates/1.webp)
 
-**Status:** version `v0.2.2`, an open prototype. Last updated: 2027-01-01. See
+**Status:** version `v0.2.3`, an open prototype. Last updated: 2027-01-01. See
 [CHANGELOG.md](CHANGELOG.md).
 
 **Play in your browser:** [https://project-overdrivebeta.vercel.app/](https://project-overdrivebeta.vercel.app/).
@@ -24,11 +24,12 @@ the address to open the London loop:
 
 ## Download and play
 
-Take the newest release zip from the [v0.2.2 release](https://github.com/Aryan-apple/project-overdrive/releases/tag/v0.2.2):
-[project-overdrive-v0.2.2.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.2/project-overdrive-v0.2.2.zip).
-It holds the public tree at the `v0.2.2` tag (2027-01-01), including the
-London kits and the credits screen fix. There is no installer: you run the
-game from the unzipped folder with Node.js.
+Take the newest release zip from the [v0.2.3 release](https://github.com/Aryan-apple/project-overdrive/releases/tag/v0.2.3):
+[project-overdrive-v0.2.3.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.3/project-overdrive-v0.2.3.zip).
+It holds the public tree at the `v0.2.3` tag (2027-01-01), including the
+maintainer and governance records, the current build guide, the London loading
+text and the clean relative links. There is no installer: you run the game from
+the unzipped folder with Node.js.
 
 1. Unzip the file.
 2. Open a terminal in the unzipped folder.
@@ -47,15 +48,16 @@ addresses and commands.
 ## Releases
 
 The [releases page](https://github.com/Aryan-apple/project-overdrive/releases)
-holds seven zip files. Each zip is the public tree at its tag: the docs, the
+holds eight zip files. Each zip is the public tree at its tag: the docs, the
 changelog, the licence gate and the `game/` folder. The `v0.1.0` to `v0.1.3`
 zips were first published on 2026-12-22 and rebuilt from their tags on
-2027-01-01. The `v0.2.0`, `v0.2.1` and `v0.2.2` releases were published on
-2027-01-01.
+2027-01-01. The `v0.2.0`, `v0.2.1`, `v0.2.2` and `v0.2.3` releases were published
+on 2027-01-01.
 
 | Version | Zip | What it is |
 | --- | --- | --- |
-| `v0.2.2` | [project-overdrive-v0.2.2.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.2/project-overdrive-v0.2.2.zip) | Current release, on commit `bd5ac6f`. Fixes the Credits & licences screen layout so all credit lines and the third-party notices link fit on desktop. Also carries the README Releases table update. |
+| `v0.2.3` | [project-overdrive-v0.2.3.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.3/project-overdrive-v0.2.3.zip) | Current release, tag `v0.2.3`. Adds the open-source readiness record, maintainer and governance records, current build guide, London loading text, upstream Original STRADA link, package metadata fix and clean relative links. |
+| `v0.2.2` | [project-overdrive-v0.2.2.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.2/project-overdrive-v0.2.2.zip) | Release on commit `bd5ac6f`. Fixes the Credits & licences screen layout so all credit lines and the third-party notices link fit on desktop. Also carries the README Releases table update. |
 | `v0.2.1` | [project-overdrive-v0.2.1.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.1/project-overdrive-v0.2.1.zip) | Tag on commit `8d8a0fa`. Adds the CI workflow and relative-link check, self-contained tests, maintainer and licence records, folder notices, and the credits and licences screen. |
 | `v0.2.0` | [project-overdrive-v0.2.0.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.0/project-overdrive-v0.2.0.zip) | Tag on commit `6e2899e` (2026-12-22). Adds the London runtime kits v004 to v009b and the London modules in `game/src/`. |
 | `v0.1.3` | [project-overdrive-v0.1.3.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.3/project-overdrive-v0.1.3.zip) | Live address moved to `project-overdrivebeta.vercel.app`. No game code change. |
@@ -271,6 +273,7 @@ New to the project? Start with [FAQ.md](FAQ.md), then read
 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) | Technical design |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Repository map, browser build stack, frame loop and the London stage |
 | [docs/CURRENT_BUILD.md](docs/CURRENT_BUILD.md) | What works today, how to run and test, and which notes are archive |
+| [docs/OPEN_SOURCE_READINESS.md](docs/OPEN_SOURCE_READINESS.md) | Official Codex for Open Source criteria, current evidence, audit status and honest verdict |
 | [DEPLOYING.md](DEPLOYING.md) | Vercel project settings and the optional Cloudflare Worker steps |
 | [docs/README.md](docs/README.md) | Index of the 47 pipeline notes in `docs/pipeline/` and the gameplay audit, grouped by topic |
 | [CONTROLS.md](CONTROLS.md) | Keyboard, gamepad, touch, menu and photo mode controls for the browser build |

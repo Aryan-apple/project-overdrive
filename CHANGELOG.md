@@ -3,6 +3,35 @@
 This file lists the public releases and the internal milestones that led to
 them. Dates are in 2026 and 2027.
 
+## v0.2.3 — 2027-01-01
+
+Tag `v0.2.3` marks the 2027-01-01 readiness snapshot. The release note is:
+
+> Project Overdrive v0.2.3 collects the maintenance and readiness work on the
+> public branch.
+>
+> - Maintainer and governance records: `MAINTAINERS.md`, `GOVERNANCE.md` and
+>   `.github/CODEOWNERS` updates.
+> - Current build guide: `docs/CURRENT_BUILD.md` plus archive banners on the old
+>   Unreal and Blender notes.
+> - London loading text on `?map=london`, including the `Ready in London`
+>   message and London loop captions.
+> - The `Original STRADA` button now points at the upstream `Leonxlnx/Strada`
+>   repository on GitHub.
+> - Package metadata uses the project name `project-overdrive` and version
+>   `0.2.3`.
+> - All relative links resolve. The open-source readiness record is in
+>   `docs/OPEN_SOURCE_READINESS.md`.
+
+Changes in this snapshot:
+
+- Added `docs/OPEN_SOURCE_READINESS.md` with the official Codex for Open Source
+  criteria, current public evidence and the honest verdict.
+- Set the required CI status check `check` on `public`, with `enforce_admins`
+  true and no required pull requests or reviews.
+- Updated `game/package.json` and `game/package-lock.json` to version `0.2.3`.
+- Updated the README Releases table, download link and FAQ for `v0.2.3`.
+
 ## Maintenance and polish — 2027-01-01
 
 Small docs and UI text changes. No change to game look or gameplay. The STRADA

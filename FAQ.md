@@ -87,11 +87,12 @@ suite does not need it.
 
 ## What is in the release zips?
 
-The releases page has seven zips for `v0.1.0` to `v0.1.3`, `v0.2.0`, `v0.2.1`
-and `v0.2.2`. The newest zip is
-[project-overdrive-v0.2.2.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.2/project-overdrive-v0.2.2.zip).
-Each zip is the public tree at its tag. The `v0.2.2` zip (2027-01-01) includes
-the London kits and the credits screen fix.
+The releases page has eight zips for `v0.1.0` to `v0.1.3`, `v0.2.0`, `v0.2.1`,
+`v0.2.2` and `v0.2.3`. The newest zip is
+[project-overdrive-v0.2.3.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.3/project-overdrive-v0.2.3.zip).
+Each zip is the public tree at its tag. The `v0.2.3` zip (2027-01-01) includes
+the open-source readiness record, maintainer and governance records, the
+current build guide and the London loading text.
 
 ## Can I use the code and assets?
 

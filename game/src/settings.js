@@ -1,11 +1,24 @@
 import {icon} from './icons.js'
 import {clamp} from './route.js'
+import {CITY} from './maps/index.js'
 
 export const touchLabels={
   steering:['Slider','Buttons'],
   reach:['Short','Standard','Long'],
   controlSize:['Small','Medium','Large'],
   contrast:['Subtle','Standard','Strong']
+}
+const viewItems=[
+  ['camera','Camera','Choose where to sit. Cycle cameras while driving with C.'],
+  ['hands','Driver gloves','Show the driver’s hands in the cockpit.'],
+  ['sky','Lighting','Journey changes the sun as you drive the route.'],
+  ['weather','Weather','Rain changes visibility, track temperature and tyre grip.'],
+  ['layout','Instruments','Minimal removes the route map and tachometer.'],
+  ['imperial','Speed & distance','Use miles and mph or kilometres and km/h.']
+]
+if(CITY){
+  const i=viewItems.findIndex(([key])=>key==='sky')
+  viewItems.splice(i,2,['londonTime','Time of day','London light: day, dusk or night.'])
 }
 export const groups=[
   ['Video',[
@@ -24,14 +37,7 @@ export const groups=[
     ['cinematic','Crash camera','Briefly slow down the view after a major collision.'],
     ['vibration','Controller vibration','Feel steering load and impacts on supported controllers.']
   ]],
-  ['View',[
-    ['camera','Camera','Choose where to sit. Cycle cameras while driving with C.'],
-    ['hands','Driver gloves','Show the driver’s hands in the cockpit.'],
-    ['sky','Lighting','Journey changes the sun as you drive the route.'],
-    ['weather','Weather','Rain changes visibility, track temperature and tyre grip.'],
-    ['layout','Instruments','Minimal removes the route map and tachometer.'],
-    ['imperial','Speed & distance','Use miles and mph or kilometres and km/h.']
-  ]],
+  ['View',viewItems],
   ['Audio',[
     ['muted','Sound','Mute or restore the entire mix.'],
     ['sfx','Engine & road','Adjust the engine, traffic, weather and impact sounds.'],
@@ -48,7 +54,7 @@ export const groups=[
 ]
 export function lockReason(app,key){
   const s=app.state,event=s.racing||s.competing
-  if(s.pair&&['weather','sky'].includes(key))return 'Set by host'
+  if(s.pair&&['weather','sky','londonTime'].includes(key))return 'Set by host'
   if(s.pair&&['traffic','rival','cinematic'].includes(key))return 'Private drive'
   if(event&&['traffic','cinematic'].includes(key)||s.competing&&key==='rival')return s.racing?'Off in trial':'Off in race'
   if(key==='cinematic'&&app.reducedMotion.matches)return 'Reduced motion'

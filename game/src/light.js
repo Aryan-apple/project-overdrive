@@ -243,10 +243,7 @@ vec3 londonSky(vec3 d,float u){
   return sky;
 }
 #endif
-vec3 air(vec3 d,float u){
-#ifdef LONDON_NIGHT
-  if(londonMode>.5)return londonSky(d,u);
-#endif
+vec3 valleyAir(vec3 d,float u){
   // Both lookup tables describe the same 3D cloud. Their channels contain
   // integrated opacity, skylight and visibility, then transmission towards
   // the two sun elevations and the high cirrus layer. The same calculation
@@ -301,6 +298,13 @@ vec3 air(vec3 d,float u){
     (corona+disc*.652)*(1.-rainCloud)*(.801+.199*(1.-volume.r));
   return color;
 }
+vec3 air(vec3 d,float u){
+#ifdef LONDON_NIGHT
+  return londonMode>.5?londonSky(d,u):valleyAir(d,u);
+#else
+  return valleyAir(d,u);
+#endif
+}
 vec3 mountain(vec3 d,float u,float angle,vec3 sky){
   float ua=u+rangeShift*itau;
   float cosSun=sunShaft(d);
@@ -344,13 +348,13 @@ vec3 mountain(vec3 d,float u,float angle,vec3 sky){
 }
 vec3 atmosphere(vec3 d){
   float u=atan(d.x,-d.z)*itau+.5;
-#ifdef LONDON_NIGHT
-  if(londonMode>.5)return air(d,u);
-#endif
+  vec3 c=air(d,u);
   float angle=d.y*inversesqrt(max(.00001,1.-d.y*d.y));
-  vec3 sky=air(d,u);
-  vec3 c=sky;
-  if(angle<.423)c=mountain(d,u,angle+eyePos.y*.000065,sky);
+#ifdef LONDON_NIGHT
+  if(londonMode<=.5&&angle<.423)c=mountain(d,u,angle+eyePos.y*.000065,c);
+#else
+  if(angle<.423)c=mountain(d,u,angle+eyePos.y*.000065,c);
+#endif
   return c;
 }
 uniform sampler2D onda;
@@ -440,14 +444,10 @@ export function makeSky(u,london=false){
       varying vec3 vDir;
       void main(){
         vec3 d=normalize(vDir);
-        vec3 c;
 #ifdef LONDON_NIGHT
-        if(londonMode>.5)c=atmosphere(d);
-        else if(d.y<-.00001 && cameraPosition.y>0.)c=lake(d,cameraPosition);
-        else c=atmosphere(d);
+        vec3 c=londonMode>.5||d.y>=-.00001||cameraPosition.y<=0.?atmosphere(d):lake(d,cameraPosition);
 #else
-        if(d.y<-.00001 && cameraPosition.y>0.)c=lake(d,cameraPosition);
-        else c=atmosphere(d);
+        vec3 c=d.y<-.00001&&cameraPosition.y>0.?lake(d,cameraPosition):atmosphere(d);
 #endif
         gl_FragColor=vec4(c,1.);
       }`,side:T.BackSide,depthWrite:false,depthTest:true,

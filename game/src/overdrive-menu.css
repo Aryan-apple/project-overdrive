@@ -663,15 +663,51 @@
 }
 
 /* Credits and licences screen */
+#overlay.wide.licences{
+  --panel:clamp(520px,64vw,1180px);
+}
 #overlay .odLicences{
   gap:10px;
 }
+#overlay .odLicences .subhead{
+  margin:.32em 0 .1em;
+}
 #overlay .odLicences .detail{
   max-width:62ch;
-  line-height:1.55;
+  line-height:1.5;
 }
 #overlay .odLicences a{
   color:var(--od-cream);
   text-decoration:underline;
   text-underline-offset:3px;
+}
+@media(min-width:900px) and (min-height:600px){
+  #overlay .odLicences{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:
+      "kicker kicker"
+      "subhead subhead"
+      "about team"
+      "engine font"
+      "music places"
+      "links places";
+    column-gap:clamp(18px,2.2vw,36px);
+    row-gap:10px;
+    align-items:start;
+    max-height:none;
+    overflow:visible;
+  }
+  #overlay .odLicences > :nth-child(1){grid-area:kicker}
+  #overlay .odLicences > :nth-child(2){grid-area:subhead}
+  #overlay .odLicences > :nth-child(3){grid-area:about}
+  #overlay .odLicences > :nth-child(4){grid-area:team}
+  #overlay .odLicences > :nth-child(5){grid-area:engine}
+  #overlay .odLicences > :nth-child(6){grid-area:font}
+  #overlay .odLicences > :nth-child(7){grid-area:music}
+  #overlay .odLicences > :nth-child(8){grid-area:places}
+  #overlay .odLicences > :nth-child(9){grid-area:links}
+  #overlay .odLicences .detail{
+    max-width:none;
+  }
 }

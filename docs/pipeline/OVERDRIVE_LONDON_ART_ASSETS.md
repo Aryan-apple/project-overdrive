@@ -276,7 +276,7 @@ HEADMASTER rulings (this date):
    `plan-london-v009.mjs`: 25 chunks, 367 placed rows, 240 unplaced bays (wide 190, narrow
    34, entrance 16), added 230,440 LOD0 / 31,620 LOD1 tris, max addition 9,990 per chunk,
    max chunk after 48,994 (chunk 20, cap 80,000). Night preview in scratch worktree
-   `game_buffy` at `90d4fa5` with real `londonMaterial` + `LightRig` london + road-lamp
+   `game_buffy` in the private working tree with real `londonMaterial` + `LightRig` london + road-lamp
    pools: pass, 10 PNGs and log in `assets/london/v009/review/`, before/after chunk 16.
    `tests/london-details.test.js` 4 tests; full `npm test` 526 pass. No `src/` edit in this
    set; chat 13 still wires the 367 rows and skips v005 shop / door cards on placed bays.

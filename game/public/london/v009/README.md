@@ -158,10 +158,10 @@ Kept-clear zones:
   `node tools/strada/plan-london-v009.mjs`.
 - Kit tests in this public tree (2026-12-30): `node --test tests/london-details.test.js
   tests/london-buildings.test.js tests/london-nightlife.test.js` -> 19 pass, 0 fail.
-- Full suite on main `90d4fa5` (private working tree): `npm test` -> 526 tests,
+- Full suite in the private working tree: `npm test` -> 526 tests,
   526 pass, 0 fail, 99.5 s.
-- Night preview (`assets/london/v009/tools/night_preview.mjs`, main `90d4fa5` in scratch
-  worktree `game_buffy`): pass, 0 page errors; 10 PNGs and log in
+- Night preview (`assets/london/v009/tools/night_preview.mjs` in a scratch
+  worktree in the private tree): pass, 0 page errors; 10 PNGs and log in
   `assets/london/v009/review/`. The preview does not load `london-shops.js`; the real
   street will also have the v005 glow pieces that are not covered by v009 rows.
 

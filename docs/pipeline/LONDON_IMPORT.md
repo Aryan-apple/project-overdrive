@@ -1,7 +1,8 @@
 # London kit importer and LDN1 packet (Chat 7 exporter)
 
 Design: `OVERDRIVE_LONDON_RENDERING.md` section 6.2. Slice assets: `assets/london/slice/` (v001–v003).
-Date: 2026-12-21. Branch: `overdrive`, commit `74e91e2` (the grey-box London loop). No push.
+Date: 2026-12-21. Private working branch `overdrive` (the grey-box London loop).
+The public snapshot is tag `v0.2.0` (commit `6e2899e`). No push.
 Lighting, shaders, HUD, driving and the London map pack code are unchanged.
 
 ## 1. What was built

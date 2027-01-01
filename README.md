@@ -14,7 +14,7 @@ game. The browser build is a playable prototype, not the finished campaign.
 
 ![Passo Sera at sunset, the start of the free drive](game/public/plates/1.webp)
 
-**Status:** version `v0.2.0`, an open prototype. Last updated: 2026-12-31. See
+**Status:** version `v0.2.2`, an open prototype. Last updated: 2027-01-01. See
 [CHANGELOG.md](CHANGELOG.md).
 
 **Play in your browser:** [https://project-overdrivebeta.vercel.app/](https://project-overdrivebeta.vercel.app/).
@@ -24,16 +24,14 @@ the address to open the London loop:
 
 ## Download and play
 
-Take the newest release zip from the [v0.1.3 release](https://github.com/Aryan-apple/project-overdrive/releases/tag/v0.1.3):
-[project-overdrive-v0.1.3.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.3/project-overdrive-v0.1.3.zip).
-It holds the `game/` folder and the root files a player needs at the `v0.1.3`
-tag (2026-12-22). It does not include the London kits added in `v0.2.0`. The
-`v0.2.0` snapshot has no zip asset yet: use the `public` branch or the live
-site for that version. There is no installer: you run the game from the
-unzipped folder with Node.js.
+Take the newest release zip from the [v0.2.2 release](https://github.com/Aryan-apple/project-overdrive/releases/tag/v0.2.2):
+[project-overdrive-v0.2.2.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.2/project-overdrive-v0.2.2.zip).
+It holds the public tree at the `v0.2.2` tag (2027-01-01), including the
+London kits and the credits screen fix. There is no installer: you run the
+game from the unzipped folder with Node.js.
 
 1. Unzip the file.
-2. Open a terminal in the `game` folder.
+2. Open a terminal in the unzipped folder.
 3. Run the two commands below.
 4. Open the address printed by Vite (normally `http://127.0.0.1:5173/`).
 
@@ -49,14 +47,16 @@ addresses and commands.
 ## Releases
 
 The [releases page](https://github.com/Aryan-apple/project-overdrive/releases)
-holds six zip files. Each zip is the public tree at its tag: the docs, the
+holds seven zip files. Each zip is the public tree at its tag: the docs, the
 changelog, the licence gate and the `game/` folder. The `v0.1.0` to `v0.1.3`
 zips were first published on 2026-12-22 and rebuilt from their tags on
-2027-01-01. The `v0.2.0` and `v0.2.1` releases were published on 2027-01-01.
+2027-01-01. The `v0.2.0`, `v0.2.1` and `v0.2.2` releases were published on
+2027-01-01.
 
 | Version | Zip | What it is |
 | --- | --- | --- |
-| `v0.2.1` | [project-overdrive-v0.2.1.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.1/project-overdrive-v0.2.1.zip) | Current release, on commit `8d8a0fa`. Adds the CI workflow and relative-link check, self-contained tests, maintainer and licence records, folder notices, and the credits and licences screen. |
+| `v0.2.2` | [project-overdrive-v0.2.2.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.2/project-overdrive-v0.2.2.zip) | Current release, on commit `bd5ac6f`. Fixes the Credits & licences screen layout so all credit lines and the third-party notices link fit on desktop. Also carries the README Releases table update. |
+| `v0.2.1` | [project-overdrive-v0.2.1.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.1/project-overdrive-v0.2.1.zip) | Tag on commit `8d8a0fa`. Adds the CI workflow and relative-link check, self-contained tests, maintainer and licence records, folder notices, and the credits and licences screen. |
 | `v0.2.0` | [project-overdrive-v0.2.0.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.0/project-overdrive-v0.2.0.zip) | Tag on commit `6e2899e` (2026-12-22). Adds the London runtime kits v004 to v009b and the London modules in `game/src/`. |
 | `v0.1.3` | [project-overdrive-v0.1.3.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.3/project-overdrive-v0.1.3.zip) | Live address moved to `project-overdrivebeta.vercel.app`. No game code change. |
 | `v0.1.2` | [project-overdrive-v0.1.2.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.2/project-overdrive-v0.1.2.zip) | First live deployment on Vercel, at the old address `project-overdrive-sigma.vercel.app`. No game code change. |
@@ -213,9 +213,11 @@ asset kits exist in the project:
 | Shop interior rooms v009b | 7 shallow interior rooms for the v009 shopfronts, each as LOD0 and LOD1 (1,456 / 70 triangles), 152 rooms in the placement plan. In the public tree with tests. Not loaded by the game code in this snapshot. |
 | Street-life kit v011 | Phone booths, post boxes, cafe sets, planters, bollards and bus stops. In progress in the private working tree; not in this snapshot. |
 
-The public tree is a subset of the working tree. Some bought or licensed assets
-cannot be shared. [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) lists what
-is left out and why.
+The public tree is a subset of the working tree. Some licensed assets cannot be
+shared. No paid asset is in the project. The AccuCities sample and Mixamo
+rigs are free to use, but their licences forbid sharing the files.
+[PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) lists what is left out and
+why.
 
 ## How the work is organised
 
@@ -252,13 +254,9 @@ Notes:
   STRADA clone is not included in this repository. To use that button, clone
   [Leonxlnx/Strada](https://github.com/Leonxlnx/Strada) at commit `49c6e86`
   into a folder named `original` next to `game/`.
-- `game/tools/` is not included, so npm scripts that call it (such as
-  `npm run portable`) do not work in this copy. Three test files
-  (`coach-lod.test.js`, `london-interiors.test.js`, `private-room.test.js`)
-  cannot run here because they import helpers from `game/tools/`, which is not
-  published. The other test files do not use `game/tools/`.
-- This snapshot is the committed game repository at `overdrive` commit
-  `2c777b8`. Uncommitted work-in-progress changes are not included.
+- `game/tools/` is not published. The public test suite does not need it.
+- This snapshot is the public tree at tag `v0.2.0` (commit `6e2899e`).
+  Uncommitted work-in-progress changes are not included.
 
 ## Docs
 
@@ -273,6 +271,7 @@ New to the project? Start with [FAQ.md](FAQ.md), then read
 | [MISSION_DESIGN.md](MISSION_DESIGN.md) | Mission list, rules and fail states |
 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) | Technical design |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Repository map, browser build stack, frame loop and the London stage |
+| [DEPLOYING.md](DEPLOYING.md) | Vercel project settings and the optional Cloudflare Worker steps |
 | [docs/README.md](docs/README.md) | Index of the 47 pipeline notes in `docs/pipeline/` and the gameplay audit, grouped by topic |
 | [CONTROLS.md](CONTROLS.md) | Keyboard, gamepad, touch, menu and photo mode controls for the browser build |
 | [FAQ.md](FAQ.md) | Common questions about the game, the docs, releases and licences |
@@ -282,6 +281,8 @@ New to the project? Start with [FAQ.md](FAQ.md), then read
 | [docs/pipeline/](docs/pipeline/) | Build pipeline and production notes |
 | [CHANGELOG.md](CHANGELOG.md) | Releases and internal milestones |
 | [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) | Licence gate: every item, credit line and exclusion |
+| [ASSETS_LICENCE.md](ASSETS_LICENCE.md) | Asset licence map for the public tree |
+| [game/README.md](game/README.md) | Licence boundary for the `game/` folder |
 
 The design documents are targets, not a report of working code. They were
 written when Roblox was the first planned platform; the playable build here is
@@ -301,11 +302,13 @@ owner's approval. Open an issue to propose it.
 
 ## Credits and licence
 
-- **Project Overdrive code and docs:** MIT. See [LICENCE](LICENCE).
+- **Project Overdrive code, docs and original assets:** MIT. See [LICENCE](LICENCE).
+  This covers the London kits v001 to v009b except the CC0 v006 landmarks.
 - **STRADA engine, vehicles and world assets:** MIT, © 2026 Leonxlnx and Strada
-  contributors. See [game/LICENSE](game/LICENSE). Vehicle models, cockpits,
-  props and world assets come from
-  [Strada](https://github.com/Leonxlnx/Strada) at commit `49c6e86`.
+  contributors. [game/LICENSE](game/LICENSE) covers STRADA-derived files only;
+  see [game/README.md](game/README.md). Vehicle models, cockpits, props and
+  world assets come from [Strada](https://github.com/Leonxlnx/Strada) at commit
+  `49c6e86`.
 - **Three.js** (MIT) and **qrcode-generator** (MIT): runtime dependencies.
   Notices are in [game/THREE-LICENSE.txt](game/THREE-LICENSE.txt) and
   [game/QR-LICENSE.txt](game/QR-LICENSE.txt).
@@ -322,13 +325,15 @@ owner's approval. Open an issue to propose it.
 
   The files keep the legacy STRADA names `Afterglow.mp3` and `Highline.mp3`.
 - **London pack v001, runtime kits v004 to v009b and loading plates:** original
-  Project Overdrive work. The v006 landmark LOD chains (Elizabeth Tower and
-  Tower Bridge) derive from 3DMR models 117 and 122 by ysimonx (CC0 1.0) and
-  ambientCG textures (CC0 1.0). Courtesy note: footprint data © OpenStreetMap
-  contributors (ODbL).
+  Project Overdrive work made for this project by our own scripts; MIT under
+  the root [LICENCE](LICENCE). The v006 landmark LOD chains (Elizabeth Tower
+  and Tower Bridge) are CC0 1.0: they derive from 3DMR models 117 and 122 by
+  ysimonx (CC0 1.0) and ambientCG textures (CC0 1.0). Courtesy note: footprint
+  data © OpenStreetMap contributors (ODbL).
 - Items that are not cleared for publication (such as the AccuCities sample
-  and Mixamo-sourced character files) are not included. See
-  [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md).
+  and Mixamo-sourced character files) are not included. They are free to use,
+  but their licences forbid sharing the files. No paid asset is in the project.
+  See [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md).
 
 [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) lists every third-party
 item, its credit line, its licence notice and every item left out on purpose.

@@ -49,14 +49,16 @@ addresses and commands.
 ## Releases
 
 The [releases page](https://github.com/Aryan-apple/project-overdrive/releases)
-holds four zip files. Each zip is the public tree at its tag: the docs, the
-changelog, the licence gate and the `game/` folder. All four were published on
-2026-12-22.
+holds six zip files. Each zip is the public tree at its tag: the docs, the
+changelog, the licence gate and the `game/` folder. The `v0.1.0` to `v0.1.3`
+zips were first published on 2026-12-22 and rebuilt from their tags on
+2027-01-01. The `v0.2.0` and `v0.2.1` releases were published on 2027-01-01.
 
 | Version | Zip | What it is |
 | --- | --- | --- |
-| `v0.2.0` | None yet | Tag only, on commit `6e2899e` (2026-12-22). Adds the London runtime kits v004 to v009b and the London modules in `game/src/`. The live site and the `public` branch hold this version. |
-| `v0.1.3` | [project-overdrive-v0.1.3.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.3/project-overdrive-v0.1.3.zip) | Live address moved to `project-overdrivebeta.vercel.app`. No game code change. This is the newest zip. |
+| `v0.2.1` | [project-overdrive-v0.2.1.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.1/project-overdrive-v0.2.1.zip) | Current release, on commit `8d8a0fa`. Adds the CI workflow and relative-link check, self-contained tests, maintainer and licence records, folder notices, and the credits and licences screen. |
+| `v0.2.0` | [project-overdrive-v0.2.0.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.0/project-overdrive-v0.2.0.zip) | Tag on commit `6e2899e` (2026-12-22). Adds the London runtime kits v004 to v009b and the London modules in `game/src/`. |
+| `v0.1.3` | [project-overdrive-v0.1.3.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.3/project-overdrive-v0.1.3.zip) | Live address moved to `project-overdrivebeta.vercel.app`. No game code change. |
 | `v0.1.2` | [project-overdrive-v0.1.2.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.2/project-overdrive-v0.1.2.zip) | First live deployment on Vercel, at the old address `project-overdrive-sigma.vercel.app`. No game code change. |
 | `v0.1.1` | [project-overdrive-v0.1.1.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.1/project-overdrive-v0.1.1.zip) | README and project history pass. Added `CHANGELOG.md`. No game code change. |
 | `v0.1.0` | [project-overdrive-v0.1.0.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.0/project-overdrive-v0.1.0.zip) | First public release: the design documents, the licence gate and the browser prototype (Passo Sera, the start of the London loop and the campaign framework). |

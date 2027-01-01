@@ -29,7 +29,7 @@ const labels={
   ...touchLabels,
   layout:['Full','Minimal'],difficulty:difficultyNames,
   quality:qualityNames,frameLimit:['60 FPS','30 FPS','Display'],
-  sky:['Journey','Afternoon','Sunset'],weather:weatherNames,
+  sky:['Journey','Afternoon','Sunset'],weather:weatherNames,londonTime:['Day','Dusk','Night'],
   camera:['Chase','Wide','Hood','Bumper','Cockpit'],
   track:tracks,assist:['Tour','Sport'],gearbox:['Automatic','Paddles'],rival:['Auto','Pace car','Off']
 }

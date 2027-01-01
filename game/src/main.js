@@ -34,7 +34,7 @@ const loader=document.getElementById('load')
 const saveKey='strada-passo-sera-1'
 function settings(){
   const p={
-    sky:0,weather:0,layout:0,difficulty:0,camera:0,car:0,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:true,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
+    sky:0,weather:0,londonTime:0,layout:0,difficulty:0,camera:0,car:0,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:true,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
     steering:0,reach:1,controlSize:1,contrast:1,leftPedals:false,
     muted:false,track:0,rival:0,sfx:.8,music:.38,fps:false,best:0,paints:lineup.map(c=>c.tint),designs:lineup.map(()=>designFor())
   }
@@ -42,7 +42,7 @@ function settings(){
   let data
   try{data=JSON.parse(localStorage.getItem(saveKey))}catch{}
   if(!data)return p
-  const caps={steering:1,reach:2,controlSize:2,contrast:2,layout:1,difficulty:1,sky:2,weather:3,car:lineup.length-1,assist:1,gearbox:1,camera:4,quality:profiles.length-1,frameLimit:2,rival:2,track:tracks.length-1}
+  const caps={steering:1,reach:2,controlSize:2,contrast:2,layout:1,difficulty:1,sky:2,weather:3,londonTime:2,car:lineup.length-1,assist:1,gearbox:1,camera:4,quality:profiles.length-1,frameLimit:2,rival:2,track:tracks.length-1}
   for(const key in p){
     const value=data[key]
     if(typeof value==='boolean'&&typeof p[key]==='boolean')p[key]=value
@@ -248,9 +248,10 @@ export class Strada {
   applyPrefs(){
     const p=this.prefs,g=this.game,s=this.state
     const light=s.pair&&this.duo.setup||p
-    // London grey-box: fixed rainy dusk (style 'london', weather mode 2 Rain).
-    const style=CITY?'london':['journey','afternoon','sunset'][light.sky]
-    const weather=CITY?2:light.weather
+    // London opens on overcast day. Dusk is one step right, night wraps one step left.
+    const londonTime=CITY?clamp(Math.round(p.londonTime??0),0,2):0
+    const style=CITY?['londonDay','londonDusk','london'][londonTime]:['journey','afternoon','sunset'][light.sky]
+    const weather=CITY?(londonTime===2?2:1):light.weather
     if(g.rig.style!==style||g.rig.weather!==weather)g.force=true
     s.weather=g.rig.weather=weather
     climate(s,weather,s.d)

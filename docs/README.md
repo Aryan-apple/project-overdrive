@@ -5,6 +5,8 @@ audit in `docs/pipeline/audit/`. They are the working record of the project,
 written by the studio during the Unreal phase and the browser phase.
 
 - For the current build state, read [CURRENT_BUILD.md](CURRENT_BUILD.md).
+- For the open-source readiness record, read
+  [OPEN_SOURCE_READINESS.md](OPEN_SOURCE_READINESS.md).
 - For a short map of the repository and the browser build, read
   [ARCHITECTURE.md](../ARCHITECTURE.md) first.
 - Old Unreal and Blender notes carry an **Archive** banner at the top. They

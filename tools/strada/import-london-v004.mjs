@@ -73,7 +73,7 @@ const IDENT = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
 const KEY = {
   street_tree_plane_a: 'tree_a', street_tree_plane_b: 'tree_b', railing_3m: 'railing', fence_3m: 'fence',
   bench_18m: 'bench', shop_sign_awning: 'sign_awning', chimney_stack: 'chimney', window_sill: 'sill',
-  cornice_3m: 'cornice', parked_city_car_tone_a: 'car_a', parked_city_car_tone_b: 'car_b', parked_city_car_tone_c: 'car_c',
+  cornice_3m: 'cornice',
 }
 
 const kit = {version: 1, source: 'assets/london/v004/exports', licence: 'Original PROJECT OVERDRIVE work', materials: {}, pieces: {}}

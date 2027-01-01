@@ -50,7 +50,7 @@ void main(){
   gl_Position=projectionMatrix*vec4(eyeRelative,1.);
 }`
 const propDecl=`
-uniform float lampsOn;
+uniform float lampsOn,londonMode;
 varying vec3 P,N,vCol;
 varying float vGloss;
 `
@@ -74,7 +74,7 @@ export function propMaterials(u){
   const m=new T.ShaderMaterial({
     vertexShader:common+propVertex,
     fragmentShader:common+propDecl+lampCode+propFragment,
-    uniforms:{...u},
+    uniforms:{...u,londonMode:u.londonMode??{value:0}},
     side:T.DoubleSide,
   })
   m.name='London v004 street props'

@@ -72,9 +72,25 @@ const M={
   gold:       {fam:'trim',cell:35,tileCell:-1,spec:0.50,col:[0.690,0.573,0.345]},
   glow:       {fam:'glow', cell:8,tileCell:-1,spec:0.00,col:[1.000,0.839,0.667]},
 }
-const SHOP_PAINTS=[M.green,M.oxblood,M.slate,M.redDark,M.green,M.oxblood]
-const AWNING_COLS=[[M.redDark,M.cream],[M.green,M.cream],[M.slate,M.cream],[M.yellow,M.oxblood],[M.redDark,M.cream]]
-const BOARD_COLS=[M.board,M.cream,M.dark,M.board]
+const SHOP_PAINTS=[M.green,M.oxblood,M.slate,M.redDark,M.white,M.wood,M.green,M.oxblood,M.slate,M.redDark]
+const AWNING_COLS=[[M.redDark,M.cream],[M.green,M.cream],[M.slate,M.cream],[M.yellow,M.oxblood],[M.oxblood,M.cream],[M.green,M.cream],[M.slate,M.cream],[M.redDark,M.cream]]
+const AWNING_SOLIDS=[M.green,M.oxblood,M.slate,M.wood,M.redDark,M.terracotta]
+// Sign-face kit: blank pale boards, pale boards with painted lettering,
+// dark gold-lettered boards and coloured or patterned boards. All reuse the
+// existing trim atlas cells; nothing new is generated.
+const BOARD_SPECS=[
+  {bg:M.board,ink:M.dark,kind:0},
+  {bg:M.cream,ink:M.oxblood,kind:1},
+  {bg:M.dark,ink:M.gold,kind:1},
+  {bg:M.green,ink:M.cream,kind:2},
+  {bg:M.oxblood,ink:M.gold,kind:2},
+  {bg:M.board,ink:M.green,kind:3},
+  {bg:M.slate,ink:M.cream,kind:1},
+  {bg:M.cream,ink:M.dark,kind:0},
+  {bg:M.board,ink:M.oxblood,kind:2},
+  {bg:M.white,ink:M.dark,kind:3},
+]
+const BOARD_COLS=[M.board,M.cream,M.dark,M.slate,M.green,M.oxblood]
 
 class Bucket{
   constructor(){this.pos=[];this.nor=[];this.uv=[];this.tone=[];this.cell=[];this.data=[];this.fUV=[];this.tile=[];this.idx=[];this.count=0}
@@ -431,7 +447,7 @@ function addResidential(acc,kit,asset,b,F,ctx,lod){
   // Per-building architectural style 0..3 (pedimented, bracketed, arcaded,
   // plain banded). Surround profiles vary per bay and row below.
   const style=Math.floor(rngFor(b.id+'|archstyle')()*4)%4
-  const trimStone=(isStucco&&style===2)?M.cream:stone
+  const trimStone=(isStucco&&style===2)?M.cream:style===1?M.trimStone:style===3?M.stone:style===0?M.cream:M.trimCream
   const centers=[...new Set(rects.filter(r=>r.y0===rects[0].y0).map(r=>Math.round((r.x0+r.x1)/2*100)/100))].sort((a,c)=>a-c)
 
   // Stone string courses at ground/first-floor line and between upper storeys.
@@ -464,6 +480,22 @@ function addResidential(acc,kit,asset,b,F,ctx,lod){
     const row=Math.max(0,rows.indexOf(Math.round(r.y0*100)/100))
     const variant=style===3?(col%2===0?3:1):style===2?((col+row)%2===0?2:1):(col%2===0?0:2)
     if(lod===0&&row===0)windowSurround(acc,trimStone,r.x0,r.x1,r.y0,r.y1,r.z1,lod,{variant})
+    if(lod===0&&r.x1-r.x0>=0.85&&r.y1-r.y0>=1.3&&r.z1<0.95){
+      const dr=rngFor(b.id+'|dress|'+row+'|'+ckey)
+      const state=dr()
+      if(state<0.54){
+        const bm=state<0.27?(dr()<0.5?M.cream:M.trimStone):(dr()<0.5?M.trimStone:M.wood)
+        const z=r.z1+0.018,ix0=r.x0+0.05,ix1=r.x1-0.05
+        if(state<0.27){
+          const bh=(r.y1-r.y0)*(0.26+0.24*dr())
+          acc.quad(bm,[[ix0,r.y1-bh,z],[ix1,r.y1-bh,z],[ix1,r.y1,z],[ix0,r.y1,z]],[0,0,1])
+        }else{
+          const cw=(ix1-ix0)*(0.18+0.10*dr())
+          acc.quad(bm,[[ix0,r.y0,z],[ix0+cw,r.y0,z],[ix0+cw,r.y1,z],[ix0,r.y1,z]],[0,0,1])
+          acc.quad(bm,[[ix1-cw,r.y0,z],[ix1,r.y0,z],[ix1,r.y1,z],[ix1-cw,r.y1,z]],[0,0,1])
+        }
+      }
+    }
     if(isFirst&&lod===0){
       const zBack=Math.max(0,r.z1-0.14),zOut=r.z1+0.25
       const xa=r.x0-0.28,xb=r.x1+0.28,cx=(r.x0+r.x1)/2
@@ -913,55 +945,150 @@ export function buildV007Architecture({chunk,blocks,kit,v009,useV008=true}){
 
 // ------------------------------------------------------------------ v001 terrace details
 const V1_HOUSES=[[3.6,3],[3.4,3],[3.6,2],[3.2,3],[3.6,2],[3.4,3],[3.6,3]]
-const V1_STYLES=[0,1,2,3,1,2,0]
 
 // Ground-floor shopfront row for the v001 terraces. Real geometry: stone
 // piers, stall riser with raised panels, recessed display window with deep
 // reveal and glazing bars, recessed panelled door with fanlight, fascia with
 // sign board and cornice, some awnings. Layout and profile vary per bay.
+// Painted sash details per house: pale frames dominate with muted wood,
+// dark green and slate accents. Blinds and curtains reuse trim atlas cells.
+const V1_FRAME_MATS=[M.white,M.cream,M.wood,M.green,M.slate,M.white,M.cream,M.dark]
+const V1_STONE_MATS=[M.trimCream,M.trimCream,M.cream,M.trimStone]
+const V1_BLIND_MATS=[M.cream,M.trimStone,M.board,M.wood]
+const V1_STYLE_SETS=[[0,1,2,3,1,2,0],[2,3,0,1,2,3,1],[1,0,3,2,0,3,2]]
+
+function upperWindowDressing(acc,o){
+  const {x0,x1,y0,y1,z,frame,blind,lit,data,curtain,r1,r2,style}=o
+  const ix0=x0+0.065,ix1=x1-0.065,iy0=y0+0.065,iy1=y1-0.06
+  if(ix1-ix0<0.25||iy1-iy0<0.35)return
+  if(lit)acc.glowPane(ix0,ix1,iy0,iy1,z,data)
+  else acc.quad(M.glass,[[ix0,iy0,z],[ix1,iy0,z],[ix1,iy1,z],[ix0,iy1,z]],[0,0,1])
+  // curtain / blind layer just in front of the glass
+  const zc=z+0.005,cw=ix1-ix0,ch=iy1-iy0
+  if(curtain===1){
+    const bh=ch*(0.28+0.26*r1)
+    acc.quad(blind,[[ix0,iy1-bh,zc],[ix1,iy1-bh,zc],[ix1,iy1,zc],[ix0,iy1,zc]],[0,0,1])
+  }else if(curtain===2){
+    const side=cw*(0.18+0.11*r1)
+    acc.quad(blind,[[ix0,iy0,zc],[ix0+side,iy0,zc],[ix0+side,iy1,zc],[ix0,iy1,zc]],[0,0,1])
+    acc.quad(blind,[[ix1-side,iy0,zc],[ix1,iy0,zc],[ix1,iy1,zc],[ix1-side,iy1,zc]],[0,0,1])
+  }else if(curtain===3){
+    const gap=cw*0.07
+    acc.quad(blind,[[ix0+gap,iy0,zc],[ix1-gap,iy0,zc],[ix1-gap,iy1,zc],[ix0+gap,iy1,zc]],[0,0,1])
+  }
+  // sash frame and glazing bars in front of glass and fabric
+  const zf=z+0.015,cx=(ix0+ix1)/2,my=iy0+ch*(style===2?0.50:0.52)
+  const bar=(xa,ya,xb,yb)=>acc.quad(frame,[[xa,ya,zf],[xb,ya,zf],[xb,yb,zf],[xa,yb,zf]],[0,0,1])
+  bar(ix0,iy0,ix0+0.045,iy1);bar(ix1-0.045,iy0,ix1,iy1)
+  bar(ix0,iy1-0.045,ix1,iy1);bar(ix0,iy0,ix1,iy0+0.045)
+  bar(cx-0.026,iy0+0.045,cx+0.026,iy1-0.045)
+  bar(ix0+0.045,my-0.026,ix1-0.045,my+0.026)
+  if(style===1||style===3){
+    const dx=(ix1-ix0)/3
+    for(const x of [ix0+dx,ix1-dx])bar(x-0.018,iy0+0.045,x+0.018,my-0.026)
+  }
+}
+
+// Per-bay shop plan shared by LOD0 and LOD1 so both agree on style, paint,
+// board, door side and pane count.
+function v001BayPlan(seedKey,j,W,bays,bayW,pierHalf){
+  const rng=rngFor(seedKey+'|v1shop|'+j)
+  const xb=-W/2+(j+0.5)*bayW
+  const x0=-W/2+j*bayW+pierHalf,x1=-W/2+(j+1)*bayW-pierHalf
+  const w=x1-x0
+  const style=Math.floor(rng()*4)
+  const paint=SHOP_PAINTS[Math.floor(rng()*SHOP_PAINTS.length)]
+  const board=BOARD_SPECS[Math.floor(rng()*BOARD_SPECS.length)]
+  const lit=rng()<(style===2||style===3?0.52:0.68)
+  const frameMat=style===3?M.cream:paint
+  const doorMat=[M.oxblood,M.green,M.wood,M.dark][style]
+  const doorLeft=rngFor(seedKey+'|door|'+j)()<0.5
+  const doorW=0.82+rngFor(seedKey+'|doorw|'+j)()*0.10
+  const doorX0=doorLeft?x0+0.05:x1-0.05-doorW,doorX1=doorX0+doorW
+  const winX0=doorLeft?doorX1+0.10:x0+0.06,winX1=doorLeft?x1-0.06:doorX0-0.10
+  const gw=winX1-winX0
+  const prng=rngFor(seedKey+'|panes|'+j)
+  const panes=gw>1.6?(style===1||style===3||prng()<0.55?3:2):gw>1.25?2:1
+  return {style,paint,board,lit,frameMat,doorMat,doorLeft,doorW,doorX0,doorX1,winX0,winX1,gw,panes,x0,x1,w,xb}
+}
+
+function shopSignBoard(acc,board,x0,x1,xb,w,style,seedKey){
+  const rng=rngFor(seedKey)
+  const sw=Math.min(Math.max(0.9,w-0.42),1.56+style*0.08+rng()*0.34)
+  const room=Math.max(0,(w-sw)/2-0.05)
+  const sx0=xb-sw/2+(rng()*2-1)*Math.min(0.14,room)
+  const sx1=sx0+sw
+  const sy0=2.85+rng()*0.025,sy1=3.19+rng()*0.02
+  acc.box(board.bg,sx0,sx1,sy0,sy1,0.58,0.62,{skip:'b'})
+  const z=0.626,ink=board.ink
+  if(board.kind===0){
+    // Blank board with a thin painted edge beading.
+    for(const yy of [sy0+0.055,sy1-0.08]){
+      acc.quad(ink,[[sx0+0.07,yy,z],[sx1-0.07,yy,z],[sx1-0.07,yy+0.025,z],[sx0+0.07,yy+0.025,z]],[0,0,1])
+    }
+    return
+  }
+  if(board.kind===3){
+    // Patterned board: border, square emblem and two rows of small letter blocks.
+    for(const yy of [sy0+0.04,sy1-0.075]){
+      acc.quad(ink,[[sx0+0.05,yy,z],[sx1-0.05,yy,z],[sx1-0.05,yy+0.035,z],[sx0+0.05,yy+0.035,z]],[0,0,1])
+    }
+    const eh=(sy1-sy0)-0.18,ey=(sy0+sy1)/2-eh/2,ex=sx0+0.15
+    acc.quad(ink,[[ex,ey,z],[ex+eh,ey,z],[ex+eh,ey+eh,z],[ex,ey+eh,z]],[0,0,1])
+    const tx0=ex+eh+0.12,tx1=sx1-0.13
+    if(tx1-tx0>0.28){
+      for(let row=0;row<2;row++){
+        const yy=ey+(row===0?eh*0.58:0),bh=eh*0.28
+        let xx=tx0
+        const blocks=2+Math.floor(rng()*3)
+        for(let bi=0;bi<blocks&&xx<tx1-0.06;bi++){
+          const bw=Math.min(tx1-xx,(tx1-tx0)/(blocks+0.7))
+          acc.quad(ink,[[xx,yy,z],[xx+bw,yy,z],[xx+bw,yy+bh,z],[xx,yy+bh,z]],[0,0,1])
+          xx+=bw*1.42
+        }
+      }
+    }
+    return
+  }
+  const n=board.kind===2?3+Math.floor(rng()*3):2+Math.floor(rng()*4)
+  const lw=Math.min(0.16,Math.max(0.085,(sw-0.46)/(n*1.62)))
+  const lh=0.072+rng()*0.032
+  const ly=(sy0+sy1)/2-lh/2+(rng()*2-1)*0.012
+  const gap=0.06+rng()*0.03
+  const wordGap=board.kind===2?0.10+rng()*0.10:0
+  const gapAt=board.kind===2?Math.floor(n/2):-1
+  const total=n*lw+(n-1)*gap+wordGap
+  let x=Math.max(sx0+0.14,Math.min(sx1-0.14-total,sx0+(sw-total)/2+(rng()*2-1)*0.08))
+  for(let i=0;i<n;i++){
+    if(i===gapAt)x+=wordGap
+    acc.quad(ink,[[x,ly,z],[x+lw,ly,z],[x+lw,ly+lh,z],[x,ly+lh,z]],[0,0,1])
+    x+=lw+gap
+  }
+}
+
 function v001ShopRow(acc,W,lod,seedKey,matStone){
   const bays=Math.max(3,Math.round(W/3.486)),bayW=W/bays
   const pierHalf=0.155
   if(lod===1){
-    // Far LOD: piers, flat stall riser, one/two glass panes, door, fascia,
-    // sign board and cornice only.
     for(let j=0;j<=bays;j++){
       const xb=-W/2+j*bayW
       const x0=Math.max(-W/2,xb-pierHalf),x1=Math.min(W/2,xb+pierHalf)
       acc.box(matStone,x0,x1,0.12,3.34,0,0.56,{skip:'btd'})
     }
     for(let j=0;j<bays;j++){
-      const rng=rngFor(seedKey+'|v1shop|'+j)
-      const xb=-W/2+(j+0.5)*bayW
-      const x0=-W/2+j*bayW+pierHalf,x1=-W/2+(j+1)*bayW-pierHalf
-      const w=x1-x0
-      const style=Math.floor(rng()*4)
-      const paint=SHOP_PAINTS[Math.floor(rng()*SHOP_PAINTS.length)]
-      const boardCol=BOARD_COLS[Math.floor(rng()*BOARD_COLS.length)]
-      rng()
-      const frameMat=style===3?M.cream:paint
-      const doorMat=style===0?M.oxblood:style===1?M.green:style===2?M.wood:M.dark
-      const doorLeft=(j+style)%2===0
-      const doorW=0.84+(style===1?0.04:0)
-      const doorX0=doorLeft?x0+0.05:x1-0.05-doorW
-      const doorX1=doorX0+doorW
-      const winX0=doorLeft?doorX1+0.10:x0+0.06
-      const winX1=doorLeft?x1-0.06:doorX0-0.10
-      const gw=winX1-winX0
-      const panes=gw>1.3?2:1
-      const lit=rng()<(style===3?0.55:0.76)
-      acc.quad(frameMat,[[winX0,0.10,0.50],[winX1,0.10,0.50],[winX1,0.62,0.50],[winX0,0.62,0.50]],[0,0,1])
-      const px0=winX0+0.03,px1=winX1-0.03,gapM=0.06,pw=(px1-px0-gapM*(panes-1))/panes
-      for(let i=0;i<panes;i++){
+      const p=v001BayPlan(seedKey,j,W,bays,bayW,pierHalf)
+      acc.quad(p.frameMat,[[p.winX0,0.10,0.50],[p.winX1,0.10,0.50],[p.winX1,0.62,0.50],[p.winX0,0.62,0.50]],[0,0,1])
+      const px0=p.winX0+0.03,px1=p.winX1-0.03,gapM=0.06,pw=(px1-px0-gapM*(p.panes-1))/p.panes
+      for(let i=0;i<p.panes;i++){
         const a=px0+i*(pw+gapM),b=a+pw
-        if(lit&&acc.glowPane(a,b,0.72,2.46,0.40,(j*3+i)&7)){/* lit */}
+        if(p.lit&&acc.glowPane(a,b,0.72,2.46,0.40,(j*3+i)&7)){/* lit */}
         else acc.quad(M.glass,[[a,0.72,0.40],[b,0.72,0.40],[b,2.46,0.40],[a,2.46,0.40]],[0,0,1])
       }
-      acc.quad(doorMat,[[doorX0,0.10,0.32],[doorX1,0.10,0.32],[doorX1,2.50,0.32],[doorX0,2.50,0.32]],[0,0,1])
-      acc.quad(frameMat,[[x0,2.56,0.60],[x1,2.56,0.60],[x1,3.34,0.60],[x0,3.34,0.60]],[0,0,1])
-      const sw=Math.min(w-0.5,2.1+style*0.07),sx0=xb-sw/2
-      acc.quad(boardCol,[[sx0,2.86,0.62],[sx0+sw,2.86,0.62],[sx0+sw,3.20,0.62],[sx0,3.20,0.62]],[0,0,1])
-      acc.box(matStone,x0-0.06,x1+0.06,3.34,3.46,0,0.66,{skip:'bt'})
+      acc.quad(p.doorMat,[[p.doorX0,0.10,0.32],[p.doorX1,0.10,0.32],[p.doorX1,2.50,0.32],[p.doorX0,2.50,0.32]],[0,0,1])
+      acc.quad(p.frameMat,[[p.x0,2.56,0.60],[p.x1,2.56,0.60],[p.x1,3.34,0.60],[p.x0,3.34,0.60]],[0,0,1])
+      const sw=Math.min(p.w-0.5,2.1+p.style*0.07),sx0=p.xb-sw/2
+      acc.quad(p.board.bg,[[sx0,2.86,0.62],[sx0+sw,2.86,0.62],[sx0+sw,3.20,0.62],[sx0,3.20,0.62]],[0,0,1])
+      acc.box(matStone,p.x0-0.06,p.x1+0.06,3.34,3.46,0,0.66,{skip:'bt'})
     }
     return
   }
@@ -970,38 +1097,21 @@ function v001ShopRow(acc,W,lod,seedKey,matStone){
     const x0=Math.max(-W/2,xb-pierHalf),x1=Math.min(W/2,xb+pierHalf)
     acc.box(matStone,x0,x1,0.12,3.16,0,0.58,{skip:'btd'})
     acc.box(matStone,x0-0.025,x1+0.025,0.02,0.58,0,0.64,{skip:'bt'})
-    if(lod===0)acc.box(matStone,x0-0.035,x1+0.035,3.16,3.36,0,0.65,{skip:'bt'})
+    acc.box(matStone,x0-0.035,x1+0.035,3.16,3.36,0,0.65,{skip:'bt'})
   }
   for(let j=0;j<bays;j++){
-    const rng=rngFor(seedKey+'|v1shop|'+j)
-    const xb=-W/2+(j+0.5)*bayW
-    const x0=-W/2+j*bayW+pierHalf,x1=-W/2+(j+1)*bayW-pierHalf
-    const w=x1-x0
-    const style=Math.floor(rng()*4)
-    const paint=SHOP_PAINTS[Math.floor(rng()*SHOP_PAINTS.length)]
-    const boardCol=BOARD_COLS[Math.floor(rng()*BOARD_COLS.length)]
-    const awnCols=AWNING_COLS[Math.floor(rng()*AWNING_COLS.length)]
-    const frameMat=style===3?M.cream:paint
-    const doorMat=style===0?M.oxblood:style===1?M.green:style===2?M.wood:M.dark
-    const doorLeft=(j+style)%2===0
-    const doorW=0.84+(style===1?0.04:0)
-    const doorX0=doorLeft?x0+0.05:x1-0.05-doorW
-    const doorX1=doorX0+doorW
-    const winX0=doorLeft?doorX1+0.10:x0+0.06
-    const winX1=doorLeft?x1-0.06:doorX0-0.10
-    const gw=winX1-winX0
-    const panes=style===1||style===3?3:(gw>1.45?2:1)
-    const lit=rng()<(style===3?0.55:0.76)
+    const p=v001BayPlan(seedKey,j,W,bays,bayW,pierHalf)
+    const {style,paint,board,lit,frameMat,doorMat,doorX0,doorX1,winX0,winX1,gw,panes,x0,x1,xb}=p
     // threshold step
     acc.box(M.trimCream,x0-0.02,x1+0.02,0.0,0.10,0,0.68,{skip:'b'})
     // stall riser with raised fielded panels
     acc.box(frameMat,winX0,winX1,0.10,0.62,0,0.50,{skip:'bt'})
-    if(lod===0){
+    {
       const nPan=style%2===0?2:1
       const pxa=winX0+0.13,pxb=winX1-0.13,pgap=0.08
       const pw=(pxb-pxa-pgap*(nPan-1))/nPan
-      for(let p=0;p<nPan;p++){
-        const a=pxa+p*(pw+pgap)
+      if(pw>0.12)for(let pi=0;pi<nPan;pi++){
+        const a=pxa+pi*(pw+pgap)
         acc.box(frameMat,a,a+pw,0.17,0.55,0.50,0.53,{skip:'btd'})
       }
     }
@@ -1010,9 +1120,11 @@ function v001ShopRow(acc,W,lod,seedKey,matStone){
     const gy0=0.72,gy1=2.46,gz=0.34,fz0=0.34,fz1=0.58
     const px0=winX0+0.07,px1=winX1-0.07,gapM=0.06
     const paneW=Math.max(0.1,(px1-px0-gapM*(panes-1))/panes)
+    const lrng=rngFor(seedKey+'|v1lit|'+j)
     for(let i=0;i<panes;i++){
       const a=px0+i*(paneW+gapM),b=a+paneW
-      if(lit&&acc.glowPane(a,b,gy0+0.05,gy1-0.05,gz,Math.floor(rng()*8))){/* lit */}
+      const paneLit=lit&&(i===0||lrng()<0.62)
+      if(paneLit&&acc.glowPane(a,b,gy0+0.05,gy1-0.05,gz,Math.floor(rngFor(seedKey+'|v1litd|'+j+'|'+i)()*8))){/* lit */}
       else acc.quad(M.glass,[[a,gy0+0.05,gz],[b,gy0+0.05,gz],[b,gy1-0.05,gz],[a,gy1-0.05,gz]],[0,0,1])
     }
     // glazing frame: jambs, head, bottom rail, mullions, transom
@@ -1026,7 +1138,7 @@ function v001ShopRow(acc,W,lod,seedKey,matStone){
     }
     const ty=style===2?1.78:1.98
     acc.box(frameMat,winX0+0.07,winX1-0.07,ty,ty+0.065,fz0,fz1-0.015,{skip:'bt'})
-    if(lod===0&&(style===1||style===2)){
+    if(style===1||style===2){
       const mid=(px0+px1)/2
       acc.box(frameMat,mid-0.022,mid+0.022,ty+0.065,gy1,fz0,fz1-0.03,{skip:'btd'})
     }
@@ -1036,43 +1148,40 @@ function v001ShopRow(acc,W,lod,seedKey,matStone){
     const dz0=0.22,dz1=0.30
     acc.box(doorMat,doorX0,doorX1,0.10,2.46,dz0,dz1,{skip:'bt'})
     acc.box(frameMat,doorX0,doorX1,2.46,2.49,dz0,0.58,{skip:'bt'})
-    if(lod===0){
+    {
       if(style===2){acc.box(doorMat,doorX0+0.11,doorX1-0.11,0.30,0.68,dz1,dz1+0.03,{skip:'btd'});acc.box(doorMat,doorX0+0.11,doorX1-0.11,0.76,1.30,dz1,dz1+0.03,{skip:'btd'})}
       else{acc.box(doorMat,doorX0+0.11,doorX1-0.11,0.30,1.02,dz1,dz1+0.03,{skip:'btd'});if(style===3)acc.box(doorMat,doorX0+0.11,doorX1-0.11,1.16,1.62,dz1,dz1+0.03,{skip:'btd'})}
       acc.box(M.gold,doorX1-0.20,doorX1-0.14,1.05,1.30,dz1,dz1+0.05,{skip:'btd'})
       acc.box(M.gold,doorX0+0.20,doorX1-0.20,0.66,0.73,dz1,dz1+0.035,{skip:'btd'})
     }
-    // glazed upper leaf on some styles, plus lit fanlight
+    // glazed upper leaf on some styles, plus fanlight
     if(style===0||style===1||(style===3&&lit)){
       const ux0=doorX0+0.12,ux1=doorX1-0.12,uy0=1.22,uy1=2.32,uz=dz1+0.015
-      if(lit&&acc.glowPane(ux0,ux1,uy0,uy1,uz,Math.floor(rng()*8))){/* lit */}
+      if(lit&&acc.glowPane(ux0,ux1,uy0,uy1,uz,Math.floor(rngFor(seedKey+'|v1dx|'+j)()*8))){/* lit */}
       else acc.quad(M.glass,[[ux0,uy0,uz],[ux1,uy0,uz],[ux1,uy1,uz],[ux0,uy1,uz]],[0,0,1])
-      if(lod===0){
-        acc.box(doorMat,(ux0+ux1)/2-0.02,(ux0+ux1)/2+0.02,uy0,uy1,uz,uz+0.035,{skip:'btd'})
-        acc.box(doorMat,ux0,ux1,1.74,1.79,uz,uz+0.035,{skip:'bt'})
-      }
+      acc.box(doorMat,(ux0+ux1)/2-0.02,(ux0+ux1)/2+0.02,uy0,uy1,uz,uz+0.035,{skip:'btd'})
+      acc.box(doorMat,ux0,ux1,1.74,1.79,uz,uz+0.035,{skip:'bt'})
     }
-    if(lit&&acc.glowPane(doorX0+0.07,doorX1-0.07,2.49,2.56,0.36,Math.floor(rng()*8))){/* lit */}
+    if(lit&&acc.glowPane(doorX0+0.07,doorX1-0.07,2.49,2.56,0.36,Math.floor(rngFor(seedKey+'|v1fan|'+j)()*8))){/* lit */}
     else acc.quad(M.glass,[[doorX0+0.07,2.49,0.36],[doorX1-0.07,2.49,0.36],[doorX1-0.07,2.56,0.36],[doorX0+0.07,2.56,0.36]],[0,0,1])
-    // fascia, sign board, lettering and cornice
+    // fascia, sign board and cornice
     acc.box(frameMat,x0,x1,2.56,3.34,0,0.60,{skip:'bt'})
-    const sw=Math.min(w-0.5,2.1+style*0.07),sx0=xb-sw/2
-    acc.box(boardCol,sx0,sx0+sw,2.86,3.20,0.58,0.62,{skip:'b'})
-    if(lod===0){
-      const n=3+Math.floor(rng()*3),lw=0.17,lz=0.626
-      const letterMat=boardCol===M.dark?M.gold:M.dark
-      for(let i=0;i<n;i++){
-        const lx=sx0+0.16+i*((sw-0.32-lw)/(n-1||1))
-        acc.quad(letterMat,[[lx,2.97,lz],[lx+lw,2.97,lz],[lx+lw,3.10,lz],[lx,3.10,lz]],[0,0,1])
-      }
-    }
+    shopSignBoard(acc,board,x0,x1,xb,p.w,style,seedKey+'|sign|'+j)
     acc.box(matStone,x0-0.06,x1+0.06,3.34,3.46,0,0.68,{skip:'bt'})
-    if(lod===0){
-      acc.box(matStone,x0-0.02,x1+0.02,3.46,3.51,0,0.62,{skip:'btd'})
-      if(style<2)for(const bx of [x0+0.16,x1-0.16])acc.box(matStone,bx-0.07,bx+0.07,3.20,3.34,0.48,0.66,{skip:'btd'})
-    }
-    if(style!==3&&rng()<0.48){
-      awning(acc,awnCols,winX0-0.03,winX1+0.03,2.66,0.58,2.34,1.14,0.16,lod===0?0:2)
+    acc.box(matStone,x0-0.02,x1+0.02,3.46,3.51,0,0.62,{skip:'btd'})
+    if(style<2)for(const bx of [x0+0.16,x1-0.16])acc.box(matStone,bx-0.07,bx+0.07,3.20,3.34,0.48,0.66,{skip:'btd'})
+    // Awnings: irregular on/off, striped or muted solid, varied drop and reach.
+    const arng=rngFor(seedKey+'|awn|'+j)
+    if(style!==3&&arng()<0.58){
+      const solid=arng()<0.36
+      const pal=AWNING_COLS[Math.floor(arng()*AWNING_COLS.length)]
+      const single=AWNING_SOLIDS[Math.floor(arng()*AWNING_SOLIDS.length)]
+      const cols=solid?[single,single]:pal
+      const val=0.13+arng()*0.06
+      const zF=1.03+arng()*0.13,yF=2.27+arng()*0.10
+      const ax0=Math.max(x0+0.10,winX0-0.04)
+      const ax1=Math.min(x1-0.10,winX1+(style===1?0.18:0.05))
+      awning(acc,cols,ax0,ax1,2.66,0.58,yF,zF,val,0)
     }
   }
 }
@@ -1091,10 +1200,17 @@ export function buildV001Architecture({chunk,blocks,useV008=true}){
       // House grid of the v001 terrace GLB: front-left origin, 7 houses.
       let x=-W/2
       const houses=[]
+      const styleSet=V1_STYLE_SETS[Math.floor(rngFor(seedKey+'|upper-variant')()*V1_STYLE_SETS.length)%V1_STYLE_SETS.length]
+      const styleRot=Math.floor(rngFor(seedKey+'|upper-rot')()*V1_STYLE_SETS[0].length)
       for(let i=0;i<V1_HOUSES.length;i++){
         const [hw,ns]=V1_HOUSES[i]
         const h=3.5+3.0*(ns-1)+0.85
-        houses.push({i,x0:x,x1:x+hw,w:hw,ns,h,style:V1_STYLES[i]})
+        const hr=rngFor(seedKey+'|house|'+i)
+        const trim=V1_STONE_MATS[Math.floor(hr()*V1_STONE_MATS.length)]
+        const frameMat=V1_FRAME_MATS[Math.floor(hr()*V1_FRAME_MATS.length)]
+        const blindMat=V1_BLIND_MATS[Math.floor(hr()*V1_BLIND_MATS.length)]
+        const litRate=0.16+hr()*0.20
+        houses.push({i,x0:x,x1:x+hw,w:hw,ns,h,style:styleSet[(i+styleRot)%V1_STYLE_SETS[0].length],trim,frameMat,blindMat,litRate})
         x+=hw
       }
       const matStone=M.trimCream
@@ -1104,7 +1220,7 @@ export function buildV001Architecture({chunk,blocks,useV008=true}){
       if(lod===1)continue
       // Per-house upper storeys with varied profiles.
       for(const hs of houses){
-        const x0=hs.x0,x1=hs.x1,w=hs.w,hstyle=hs.style
+        const x0=hs.x0,x1=hs.x1,w=hs.w,hstyle=hs.style,matHouse=hs.trim
         if(hs.i<6){
           const xp=x1
           accBox(arch,matStone,xp-0.11,xp+0.11,3.52,hs.h-0.36,0,0.12,lod,{})
@@ -1117,37 +1233,44 @@ export function buildV001Architecture({chunk,blocks,useV008=true}){
             const xc=x0+w*fx
             const wx0=xc-ww/2,wx1=xc+ww/2
             const variant=(hstyle+s+k)%4
-            windowSurround(arch,matStone,wx0,wx1,zb,zb+wh,0.03,lod,{margin:0.12,jamb:0.13,head:0.16,sill:0.11,proj:0.22,variant})
+            windowSurround(arch,matHouse,wx0,wx1,zb,zb+wh,0.03,lod,{margin:0.12,jamb:0.13,head:0.16,sill:0.11,proj:0.22,variant})
+            if(lod===0){
+              const wr=rngFor(seedKey+'|upwin|'+hs.i+'|'+s+'|'+k)
+              const wr1=wr(),wr2=wr()
+              const lit=wr1<hs.litRate*(s===1?1.12:0.86)
+              const curtain=wr2<0.34?0:wr2<0.62?1:wr2<0.84?2:3
+              upperWindowDressing(arch,{x0:wx0,x1:wx1,y0:zb,y1:zb+wh,z:0.062,frame:hs.frameMat,blind:hs.blindMat,lit,data:(hs.i*2+k+s)&7,curtain,r1:wr(),r2:wr(),style:hstyle})
+            }
             if(s===1){
               if(lod===0){
                 const zOut=0.26,zBack=0
                 if(hs.ns>2&&hstyle===0){
-                  accBox(arch,matStone,wx0-0.36,wx1+0.36,zb+wh+0.29,zb+wh+0.37,zBack,zOut+0.07,lod,{})
-                  pediment(arch,matStone,xc,zb+wh+0.36,ww+0.74,0.24,zOut+0.04,zBack-0.02)
+                  accBox(arch,matHouse,wx0-0.36,wx1+0.36,zb+wh+0.29,zb+wh+0.37,zBack,zOut+0.07,lod,{})
+                  pediment(arch,matHouse,xc,zb+wh+0.36,ww+0.74,0.24,zOut+0.04,zBack-0.02)
                 }else if(hs.ns>2&&hstyle===2){
-                  accBox(arch,matStone,wx0-0.32,wx1+0.32,zb+wh+0.28,zb+wh+0.36,zBack,zOut+0.06,lod,{})
-                  accBox(arch,matStone,xc-0.36,xc+0.36,zb+wh+0.35,zb+wh+0.47,zBack,zOut+0.10,lod,{})
-                  accBox(arch,matStone,wx0-0.22,wx0+0.10,zb+wh+0.34,zb+wh+0.42,zBack,zOut+0.08,lod,{})
-                  accBox(arch,matStone,wx1-0.10,wx1+0.22,zb+wh+0.34,zb+wh+0.42,zBack,zOut+0.08,lod,{})
+                  accBox(arch,matHouse,wx0-0.32,wx1+0.32,zb+wh+0.28,zb+wh+0.36,zBack,zOut+0.06,lod,{})
+                  accBox(arch,matHouse,xc-0.36,xc+0.36,zb+wh+0.35,zb+wh+0.47,zBack,zOut+0.10,lod,{})
+                  accBox(arch,matHouse,wx0-0.22,wx0+0.10,zb+wh+0.34,zb+wh+0.42,zBack,zOut+0.08,lod,{})
+                  accBox(arch,matHouse,wx1-0.10,wx1+0.22,zb+wh+0.34,zb+wh+0.42,zBack,zOut+0.08,lod,{})
                 }else if(hs.ns>2&&hstyle===1){
-                  accBox(arch,matStone,wx0-0.30,wx1+0.30,zb+wh+0.20,zb+wh+0.32,zBack,zOut+0.06,lod,{})
-                  accBox(arch,matStone,wx0-0.27,wx0-0.13,zb+wh+0.04,zb+wh+0.21,zBack,zOut-0.03,lod,{})
-                  accBox(arch,matStone,wx1+0.13,wx1+0.27,zb+wh+0.04,zb+wh+0.21,zBack,zOut-0.03,lod,{})
+                  accBox(arch,matHouse,wx0-0.30,wx1+0.30,zb+wh+0.20,zb+wh+0.32,zBack,zOut+0.06,lod,{})
+                  accBox(arch,matHouse,wx0-0.27,wx0-0.13,zb+wh+0.04,zb+wh+0.21,zBack,zOut-0.03,lod,{})
+                  accBox(arch,matHouse,wx1+0.13,wx1+0.27,zb+wh+0.04,zb+wh+0.21,zBack,zOut-0.03,lod,{})
                 }else if(hs.ns>2){
-                  accBox(arch,matStone,wx0-0.32,wx1+0.32,zb+wh+0.21,zb+wh+0.31,zBack,zOut+0.04,lod,{})
+                  accBox(arch,matHouse,wx0-0.32,wx1+0.32,zb+wh+0.21,zb+wh+0.31,zBack,zOut+0.04,lod,{})
                 }else{
-                  accBox(arch,matStone,wx0-0.28,wx1+0.28,zb+wh+0.17,zb+wh+0.28,0,zOut+0.06,lod,{})
-                  accBox(arch,matStone,wx0-0.25,wx0-0.13,zb+wh+0.04,zb+wh+0.17,0,zOut-0.04,lod,{})
-                  accBox(arch,matStone,wx1+0.13,wx1+0.25,zb+wh+0.04,zb+wh+0.17,0,zOut-0.04,lod,{})
+                  accBox(arch,matHouse,wx0-0.28,wx1+0.28,zb+wh+0.17,zb+wh+0.28,0,zOut+0.06,lod,{})
+                  accBox(arch,matHouse,wx0-0.25,wx0-0.13,zb+wh+0.04,zb+wh+0.17,0,zOut-0.04,lod,{})
+                  accBox(arch,matHouse,wx1+0.13,wx1+0.25,zb+wh+0.04,zb+wh+0.17,0,zOut-0.04,lod,{})
                 }
               }
               const wantBalc=hstyle===1||(hstyle===2&&k===1)||(hstyle===0&&k===0)||(hstyle===3&&k===1&&hs.i%2===0)
-              if(wantBalc)balconette(arch,matStone,M.iron,wx0,wx1,zb-0.12,0.03,lod,hs.i*2+k)
+              if(wantBalc)balconette(arch,matHouse,M.iron,wx0,wx1,zb-0.12,0.03,lod,hs.i*2+k)
             }
           }
         }
         // Storey band only where the hood style leaves headroom.
-        if(hs.ns>2&&(hstyle===1||hstyle===3))accBox(arch,matStone,x0+0.06,x1-0.06,6.32,6.47,0,0.17,lod,{})
+        if(hs.ns>2&&(hstyle===1||hstyle===3))accBox(arch,matHouse,x0+0.06,x1-0.06,6.32,6.47,0,0.17,lod,{})
         const cproj=hstyle===1?0.38:hstyle===3?0.30:0.34
         accBox(arch,matStone,x0+0.02,x1-0.02,hs.h-0.42,hs.h-0.18,0,cproj,lod,{})
         if(lod===0){
@@ -1172,18 +1295,23 @@ export function buildV001Architecture({chunk,blocks,useV008=true}){
             }
           }
         }
-        // Dormer on 3-storey houses (every house, alternating side).
+        // Dormers: not every house has one, and side/size/lighting vary.
         if(hs.ns>2&&lod===0){
-          const dx=x0+w*(hs.i%2===0?0.68:0.32)
-          const dy=hs.h+0.16,dw=0.92,dh=0.78,dz=-0.72
-          const wallM=/dark_brick|stock_brick/.test(String(b.tone))?M.brickStock:matStone
-          accBox(arch,wallM,dx-dw/2,dx+dw/2,dy,dy+dh,dz,dz+0.18,lod,{back:false})
-          accBox(arch,M.slate,dx-dw/2-0.08,dx+dw/2+0.08,dy+dh,dy+dh+0.07,dz-0.55,dz+0.28,lod,{})
-          pediment(arch,M.slate,dx,dy+dh+0.07,dw+0.16,0.36,dz+0.25,dz-0.50)
-          const fw=0.48,fh=0.55
-          accBox(arch,M.cream,dx-fw/2-0.06,dx+fw/2+0.06,dy+0.08,dy+0.08+fh+0.10,dz+0.18,dz+0.26,lod,{back:false})
-          if(rng()<0.55&&arch.glowPane(dx-fw/2,dx+fw/2,dy+0.15,dy+0.15+fh,dz+0.21,Math.floor(rng()*8))){/* lit */}
-          else arch.quad(M.glass,[[dx-fw/2,dy+0.15,dz+0.21],[dx+fw/2,dy+0.15,dz+0.21],[dx+fw/2,dy+0.15+fh,dz+0.21],[dx-fw/2,dy+0.15+fh,dz+0.21]],[0,0,1])
+          const dr=rngFor(seedKey+'|dormer|'+hs.i)
+          if(dr()<0.80){
+            const fx=[0.30,0.50,0.70][Math.floor(dr()*3)]
+            const dx=x0+w*fx,dy=hs.h+0.14+dr()*0.06,dw=0.84+dr()*0.20,dh=0.68+dr()*0.18,dz=-0.72
+            const wallM=dr()<0.45?M.slate:matHouse
+            accBox(arch,wallM,dx-dw/2,dx+dw/2,dy,dy+dh,dz,dz+0.18,lod,{back:false})
+            accBox(arch,M.slate,dx-dw/2-0.08,dx+dw/2+0.08,dy+dh,dy+dh+0.07,dz-0.55,dz+0.28,lod,{})
+            if(dr()<0.62)pediment(arch,M.slate,dx,dy+dh+0.07,dw+0.16,0.34,dz+0.25,dz-0.50)
+            else accBox(arch,M.slate,dx-dw/2-0.10,dx+dw/2+0.10,dy+dh+0.07,dy+dh+0.17,dz-0.55,dz+0.26,lod,{back:false})
+            const fw=0.44,fh=0.52
+            accBox(arch,hs.frameMat,dx-fw/2-0.06,dx+fw/2+0.06,dy+0.08,dy+0.08+fh+0.10,dz+0.18,dz+0.26,lod,{back:false})
+            const dl=dr()<0.42
+            if(dl&&arch.glowPane(dx-fw/2,dx+fw/2,dy+0.15,dy+0.15+fh,dz+0.21,Math.floor(dr()*8))){/* lit */}
+            else arch.quad(M.glass,[[dx-fw/2,dy+0.15,dz+0.21],[dx+fw/2,dy+0.15,dz+0.21],[dx+fw/2,dy+0.15+fh,dz+0.21],[dx-fw/2,dy+0.15+fh,dz+0.21]],[0,0,1])
+          }
         }
       }
       downpipe(arch,M.iron,-5.2,3.55,9.95,0.04,lod)

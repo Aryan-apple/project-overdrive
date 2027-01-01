@@ -52,7 +52,8 @@ vec3 pools(vec3 n){
     }
     outLight+=lampColourPower[i].rgb*fall*floorFacing*sh;
   }
-  return outLight*(.5+.5*dusk)*(.55+.45*lampsOn);
+  float dayCut=1.-.97*smoothstep(1.5,1.9,londonMode);
+  return outLight*(.5+.5*dusk)*(.55+.45*lampsOn)*dayCut;
 }
 `
 // Warm lamp highlights on wet masonry and glass. Roughness sets the lobe size
@@ -78,7 +79,8 @@ vec3 lampSpecular(vec3 n,vec3 view,float rough){
       total+=lampColourPower[i].rgb*(fall*nl*pow(nh,power)*sh);
     }
   }
-  return total*k*(.5+.5*dusk)*(.55+.45*lampsOn);
+  float dayCut=1.-.97*smoothstep(1.5,1.9,londonMode);
+  return total*k*(.5+.5*dusk)*(.55+.45*lampsOn)*dayCut;
 }
 `
 
@@ -171,6 +173,8 @@ void main(){
   vec3 localLamp=pools(n);
   // London mode: 0 rainy night, 1 overcast dusk, 2 overcast day.
   float night=1.-smoothstep(.45,1.25,londonMode);
+  float dayK=smoothstep(1.5,1.9,londonMode);
+  float dayEm=1.-dayK;
   float rWet=.78,facadeAO=1.,lampSpecGain=0.,fresGain=0.;
   float bay=fUV.x/1.45,storey=(fUV.y+.05)/3.0;
   float cellHash=hash21(vec2(floor(bay+dataTone*.37),floor(storey))+dataTone*7.3);
@@ -221,12 +225,12 @@ void main(){
     c*=.92+.16*tVar;
     c=mix(c,c*vec3(.64,.60,.54),clamp(tGrime*(.35+.65*damp),0.,.55));
     float encoded=floor(trim.a*255./16.+.5);
-    emission=emissionStrength(encoded)*mix(.06,1.,night);
+    emission=emissionStrength(encoded)*mix(.06,1.,night)*dayEm;
     poolGain=.30;
     spec=.15;
   }else if(londonFamily<2.5){
     vec3 room=warmRoom(cellHash,bay,fract(storey));
-    float lit=step(cellHash,mix(.005,storey<1.05?.13:.10,night));
+    float lit=step(cellHash,mix(.005,storey<1.05?.13:.10,night))*dayEm;
     if(v008Cell>-.5){
       vec3 nTS;float rough,ao;
       vec3 albedo=v008Alb(v008Cell,fUV,nTS,rough,ao);
@@ -253,20 +257,23 @@ void main(){
     if(facadeCell<-1.5&&windowGlass>.5){
       // Cool accent strip from the placeholder generator (no longer used on
       // real chunks; kept so the fallback city still reads).
-      c=vec3(.05,.62,.80);
-      emission=1.5*(.6+.4*cellHash)*max(.05,night);
+      vec3 darkGlass=texture2D(londonTrim,tileUV(7.,fUV*.85+vec2(0.,.07),vec2(8.,8.))).rgb;
+      c=mix(vec3(.05,.62,.80),darkGlass*.82,dayK);
+      emission=1.5*(.6+.4*cellHash)*max(.05,night)*dayEm;
     }else if(windowGlass>.5){
       // Lit panes from the pack get a warm procedural interior; a share stay
       // dark so the facade mixes warm rooms with dark glass (~30% lit).
       vec3 room=warmRoom(cellHash,bay,fract(storey));
-      float lit=step(cellHash,mix(.015,storey<1.05?.58:.37,night));
+      float lit=step(cellHash,mix(.015,storey<1.05?.58:.37,night))*dayEm;
       vec3 darkGlass=texture2D(londonTrim,tileUV(7.,fUV*.85+vec2(0.,.07),vec2(8.,8.))).rgb;
       c=mix(darkGlass*.78,room,lit);
       emission=mix(0.,1.20,lit);
       spec=.62;
     }else{
-      c=trim.rgb;
-      emission=strength*mix(.08,1.,night);
+      // Lamp glass and sign faces: at midday dark glass, not a colour light.
+      vec3 darkGlass=texture2D(londonTrim,tileUV(7.,fUV*.85+vec2(0.,.07),vec2(8.,8.))).rgb;
+      c=mix(trim.rgb,darkGlass*.82,dayK);
+      emission=strength*mix(.08,1.,night)*dayEm;
     }
     poolGain=.14;
   }else{
@@ -295,7 +302,7 @@ void main(){
   c*=ambientLight(n,P)+(nl+.12)*sh*keyLight;
   c+=localLamp*poolGain;
   c+=spec*(sh*shine*keyLight+.19*shine*bounce);
-  if(emission>.0)c+=emissionColor*emission*(.9+.1*lampsOn);
+  if(emission>.0)c+=emissionColor*emission*(.9+.1*lampsOn)*dayEm;
   gl_FragColor=vec4(aerial(c,P),1.);
 }`
 
@@ -355,7 +362,7 @@ void main(){
 }`
 const heroDecl=`
 uniform sampler2D halfColor,halfNormal,halfRough;
-uniform float lampsOn,damp;
+uniform float lampsOn,damp,londonMode;
 varying vec3 P,N;
 varying vec2 vUv;
 `
@@ -392,7 +399,7 @@ export function londonHeroMaterial(uniforms,textures){
   const m=new T.ShaderMaterial({
     vertexShader:heroVertex,
     fragmentShader:common+heroDecl+lampCode+lampSpecularCode+heroFragment,
-    uniforms:{...uniforms,halfColor:{value:textures.half_light_color},halfNormal:{value:textures.half_light_normal},halfRough:{value:textures.half_light_rough}},
+    uniforms:{...uniforms,londonMode:uniforms.londonMode??{value:0},halfColor:{value:textures.half_light_color},halfNormal:{value:textures.half_light_normal},halfRough:{value:textures.half_light_rough}},
     side:T.DoubleSide,
     polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,
   })
@@ -417,7 +424,7 @@ uniform float londonMode;
 varying vec3 P,tint;
 void main(){
   float strength=tint.b<.8?3.0:1.7;
-  float dayDim=mix(1.,.08,smoothstep(.5,1.3,londonMode));
+  float dayDim=mix(1.,.08,smoothstep(.5,1.3,londonMode))*(1.-.96*smoothstep(1.5,1.9,londonMode));
   vec3 c=tint*strength*(.80+.20*lampsOn)*dayDim;
   gl_FragColor=vec4(aerial(c,P),1.);
 }`

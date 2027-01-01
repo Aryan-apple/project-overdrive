@@ -63,7 +63,8 @@ Limits of this public copy:
 
 - `game/tools/` is not published. The public test suite does not need it.
 - The untouched STRADA clone (`original/`) is not included. The
-  `< Original STRADA` menu button needs it; see the README.
+  `< Original STRADA` menu button opens the upstream
+  [Leonxlnx/Strada](https://github.com/Leonxlnx/Strada) repository on GitHub.
 - Character model files, the Unreal project, source Blender files and some
   third-party items are left out on purpose. See
   [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md).
@@ -81,7 +82,8 @@ Controls are listed in [CONTROLS.md](CONTROLS.md).
    [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) in the same pull request.
 
 Pull requests are reviewed by the project owner. Only the owner merges to
-`public`.
+`public`. Read [GOVERNANCE.md](GOVERNANCE.md) for triage labels and release
+policy and [MAINTAINERS.md](MAINTAINERS.md) for the maintainer record.
 
 ## Docs upkeep checks
 

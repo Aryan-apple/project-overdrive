@@ -137,7 +137,7 @@ Every mission is described in [MISSION_DESIGN.md](MISSION_DESIGN.md).
 - **Passo Sera** (the STRADA mountain route, 24 km / 14.9 mi): free drive, time
   trial, road race, garage, cockpit views and photo mode.
 - **Project Overdrive main menu:** a `Passo Sera` / `London` switch, keyboard
-  and mouse support, and a link to the original STRADA game.
+  and mouse support, and a link to the upstream STRADA repository.
 - **London loop (in progress):** open `?map=london` or pick `London` in the
   menu. The loop is about 2.1 miles (3.3 km). It uses the London pack v001
   (Half Light bar front, terraces, street furniture, road paint, Parliament
@@ -222,7 +222,7 @@ why.
 ## How the work is organised
 
 - The studio works in parallel lanes: game code, Blender assets, asset integration and checks, audio and licences, and research.
-- Every change is checked against the tests and a performance gate before it counts as done.
+- Game code changes are checked by CI: relative-link check, tests and build.
 - Only checked work goes into this public tree.
 
 ## Run it
@@ -250,13 +250,12 @@ npm run build   # static site in game/dist/
 
 Notes:
 
-- The `< Original STRADA` button in the menu opens `./original/`. The untouched
-  STRADA clone is not included in this repository. To use that button, clone
-  [Leonxlnx/Strada](https://github.com/Leonxlnx/Strada) at commit `49c6e86`
-  into a folder named `original` next to `game/`.
+- The `< Original STRADA` button in the menu opens the upstream
+  [Leonxlnx/Strada](https://github.com/Leonxlnx/Strada) repository on GitHub.
+  The untouched STRADA clone is not included in this repository.
 - `game/tools/` is not published. The public test suite does not need it.
-- This snapshot is the public tree at tag `v0.2.0` (commit `6e2899e`).
-  Uncommitted work-in-progress changes are not included.
+- This file describes the `public` branch. Release snapshots are the tags in
+  the table above.
 
 ## Docs
 
@@ -271,11 +270,14 @@ New to the project? Start with [FAQ.md](FAQ.md), then read
 | [MISSION_DESIGN.md](MISSION_DESIGN.md) | Mission list, rules and fail states |
 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) | Technical design |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Repository map, browser build stack, frame loop and the London stage |
+| [docs/CURRENT_BUILD.md](docs/CURRENT_BUILD.md) | What works today, how to run and test, and which notes are archive |
 | [DEPLOYING.md](DEPLOYING.md) | Vercel project settings and the optional Cloudflare Worker steps |
 | [docs/README.md](docs/README.md) | Index of the 47 pipeline notes in `docs/pipeline/` and the gameplay audit, grouped by topic |
 | [CONTROLS.md](CONTROLS.md) | Keyboard, gamepad, touch, menu and photo mode controls for the browser build |
 | [FAQ.md](FAQ.md) | Common questions about the game, the docs, releases and licences |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to report a bug, run the game and send a pull request |
+| [MAINTAINERS.md](MAINTAINERS.md) | Maintainer, role and how to become one |
+| [GOVERNANCE.md](GOVERNANCE.md) | Triage labels and release policy |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Contributor Covenant 2.1 |
 | [SECURITY.md](SECURITY.md) | How to report a security problem |
 | [docs/pipeline/](docs/pipeline/) | Build pipeline and production notes |
@@ -286,9 +288,9 @@ New to the project? Start with [FAQ.md](FAQ.md), then read
 
 The design documents are targets, not a report of working code. They were
 written when Roblox was the first planned platform; the playable build here is
-browser-based. A few links inside the documents point to internal studio files
-(for example `ROADMAP.md` and `AGENTS.md`) that are not part of this public
-copy.
+browser-based. For the current build state, read
+[docs/CURRENT_BUILD.md](docs/CURRENT_BUILD.md). Old Unreal and Blender notes in
+`docs/pipeline/` carry an archive banner and describe past work.
 
 ## Contributing
 

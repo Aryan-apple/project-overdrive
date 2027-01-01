@@ -1,5 +1,5 @@
 import {profiles,pixelBudget} from './fidelity.js'
-import {showPlates} from './plates.js'
+import {showPlates,readyText} from './plates.js'
 import {warmDevice,loaderProgress} from './warmup.js'
 import {Journey} from './journey.js'
 import {FramePacer,frameRates} from './pacing.js'
@@ -114,11 +114,11 @@ export class Strada {
     this.journey.begin(this.state)
     report(.55,'Preparing the light')
     await Promise.all([sample,warmDevice(game,(v,stage)=>report(.55+.4*v,stage),this.prefs.camera===4)])
-    report(.97,'Ready at Lago di Sera')
+    report(.97,readyText)
     game.draw(this.state,0,null,true)
     this.samples=1;this.dirty=false
     this.hud.update(this.state,performance.now(),0)
-    report(1,'Ready at Lago di Sera')
+    report(1,readyText)
     this.hud.root.hidden=staging&&!params.has('hud')
     if(staging)loader.hidden=true
     else{

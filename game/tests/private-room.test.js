@@ -1,8 +1,27 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createHash,randomBytes} from 'node:crypto'
+import {DatabaseSync} from 'node:sqlite'
 import {exchange} from '../server/index.js'
 import {PrivateLink} from '../src/private-link.js'
-import {previewDatabase,randomKey,sha} from '../tools/drive-preview.mjs'
+// Local stand-in for the private preview database helper: same SQLite schema
+// and env contract, in memory.
+const sha=s=>createHash('sha256').update(s).digest('hex')
+const randomKey=()=>randomBytes(32).toString('base64url')
+function previewDatabase(){
+  const db=new DatabaseSync(':memory:')
+  db.exec(readFileSync(new URL('../server/drizzle/0000_private_drive.sql',import.meta.url),'utf8'))
+  const prepare=sql=>{
+    const statement=db.prepare(sql)
+    return {
+      get:(...args)=>statement.get(...args),
+      bind:(...args)=>({first:()=>statement.get(...args)}),
+    }
+  }
+  const host=randomKey()
+  return {db,host,env:{DB:{prepare},STRADA_HOST_SHA256:sha('host/'+host)}}
+}
 function scene(t){
   const {db,host,env}=previewDatabase()
   t.after(()=>db.close())

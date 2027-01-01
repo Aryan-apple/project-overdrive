@@ -1,12 +1,13 @@
 // London shop interior rooms v009b runtime data: interiors kit, geometry-only
 // GLB check, room frame/grid, lamp glow hash, materials, pure cull/opening
 // logic and the deterministic placement plan. Data only; no src/ change.
+// The model helpers live here so the test has no dependency on the private
+// tools/ folder.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {chooseInteriorLod, inWallOpening, roomsByShop, wallOpeningFor, planInteriorRows, INTERIOR_CULL, silhouetteBoxesForShop, triangleInSilhouetteBoxes} from '../tools/strada/london-interiors-model.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const PUB = path.resolve(HERE, '../public/london')
@@ -20,7 +21,151 @@ const v7kit = read(path.join(PUB, 'v007/building-kit.json'))
 const v7plan = read(path.join(PUB, 'v007/placements.json'))
 const v8 = read(path.join(PUB, 'v008/manifest.json'))
 const v1 = read(path.join(PUB, 'v001/manifest.json'))
+// Silhouette boxes are the bay-local trim target list generated from the v009
+// detail-kit geometry by the offline plan tool.
+const silhouetteBoxes = read(path.resolve(HERE, 'fixtures/london-v009-silhouette-boxes.json'))
 const BAY = 1.45
+
+const INTERIOR_CULL = {lod0MaxMetres: 18, lod1MaxMetres: 45, cullMetres: 45}
+function chooseInteriorLod(distance) {
+  if (!(distance >= 0)) return null
+  if (distance <= INTERIOR_CULL.lod0MaxMetres) return 0
+  if (distance <= INTERIOR_CULL.lod1MaxMetres) return 1
+  return null
+}
+function inWallOpening(x, y, out, op) {
+  return x >= op.x0 && x <= op.x1 && y >= op.z0 && y <= op.z1 && out >= op.outMin && out <= op.outMax
+}
+function roomsByShop(manifest) {
+  const map = new Map()
+  for (const [room, v] of Object.entries(manifest.variants)) if (v.forShop) map.set(v.forShop, room)
+  return map
+}
+function wallOpeningFor(room) {
+  const width = room.width_interior ?? room.widthInterior
+  return {
+    x0: -width / 2,
+    x1: width / 2,
+    z0: 0.1,
+    z1: 2.6,
+    outMin: -0.05,
+    outMax: 0.35,
+    note: 'drop v007 front-wall triangles in this bay-local rect up to 0.35 m proud of the wall plane',
+  }
+}
+function silhouetteBoxesForShop(shop) {
+  return (silhouetteBoxes[shop] ?? []).map(b => ({...b}))
+}
+function triangleInSilhouetteBoxes(tri, boxes) {
+  const inside = ([x, y, o], b) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && o >= b.o0 && o <= b.o1
+  return boxes.some(b => tri.every(p => inside(p, b)))
+}
+function planInteriorRows(v9, manifest) {
+  const byShop = roomsByShop(manifest)
+  const placements = []
+  for (const row of v9.placements) {
+    if (!['W', 'N'].includes(row.kind) || v9kit.variants[row.variant].kind !== 'shop') continue
+    const variant = byShop.get(row.variant)
+    const room = kit.variants[variant]
+    placements.push({
+      chunk: row.chunk,
+      side: row.side,
+      sideName: row.sideName,
+      blockId: row.blockId,
+      blockAsset: row.blockAsset,
+      district: row.district,
+      v009Variant: row.variant,
+      variant,
+      kind: row.kind,
+      bayPattern: row.bayPattern,
+      bayIndex: row.bayIndex,
+      width: row.width,
+      bayCentreX: row.bayCentreX,
+      x0: row.x0,
+      x1: row.x1,
+      u0: row.u0,
+      u1: row.u1,
+      widthInterior: room.width_interior,
+      depth: room.depth,
+      floorY: 0.1,
+      ceilingY: 2.6,
+      frontY: -0.1,
+      backY: room.back_y,
+      trisLod0: room.lods['0'].triangles,
+      trisLod1: room.lods['1'].triangles,
+      litPanels: room.lods['0'].families.glow.meshes.length,
+      lamp: room.lamp,
+      attach: 'blockFrame T + X*(bayCentreX) + room local; same bay transform as the v009 row',
+      frontCut: {
+        suppressV009Glow: true,
+        skipV009GlowReason: 'drop the placed v009 bay glow panes (flat lit window cards, door glass, transom) so the room shows through the v009 frames; keep masonry, trim and glass families',
+        v009Silhouettes: {
+          boxes: silhouetteBoxesForShop(row.variant),
+          dropFamily: 'trim',
+          match: 'drop a v009 trim triangle when all 3 of its vertices lie inside one box (bay-local x across bay, y height, o out from wall)',
+          keep: 'v009 masonry, glass, non-bay glow panes, the shopfront frame (pilasters, fascia, sign, frame uprights, mullions, sill, stall riser), awning, door and every non-silhouette trim piece',
+          restoreWithGlowBeyondCull: true,
+          reason: 'the v009 flat-card display furniture in front of the lit card would block the room; drop it per room bay so the real room reads through the unchanged front',
+        },
+        v007WallOpening: wallOpeningFor(room),
+      },
+      cull: {...INTERIOR_CULL, restoreV009GlowBeyondCull: true},
+    })
+  }
+  const unplaced = []
+  for (const row of v9.unplaced) {
+    if (v9kit.variants[row.suggestedVariant]?.kind !== 'shop') continue
+    const variant = byShop.get(row.suggestedVariant)
+    const room = kit.variants[variant]
+    unplaced.push({
+      chunk: row.chunk,
+      side: row.side,
+      sideName: row.sideName,
+      blockId: row.blockId,
+      blockAsset: row.blockAsset,
+      district: row.district,
+      bayPattern: row.bayPattern,
+      bayIndex: row.bayIndex,
+      kind: row.kind,
+      width: row.width,
+      bayCentreX: row.bayCentreX,
+      x0: row.x0,
+      x1: row.x1,
+      u0: row.u0,
+      u1: row.u1,
+      suggestedV009Variant: row.suggestedVariant,
+      suggestedRoomVariant: variant,
+      trisLod0: room.lods['0'].triangles,
+      trisLod1: room.lods['1'].triangles,
+      reason: 'no v009 shopfront placed at this bay (see v009 placements.unplaced); the room sits behind the front',
+    })
+  }
+  const chunks = {}
+  for (const r of placements) {
+    const key = String(r.chunk)
+    if (!chunks[key]) chunks[key] = {rooms: 0, placedLod0: 0, placedLod1: 0}
+    chunks[key].rooms++
+    chunks[key].placedLod0 += r.trisLod0
+    chunks[key].placedLod1 += r.trisLod1
+  }
+  const byVariant = {}, shopCounts = {}
+  for (const r of placements) {
+    byVariant[r.variant] = (byVariant[r.variant] ?? 0) + 1
+    shopCounts[r.v009Variant] = (shopCounts[r.v009Variant] ?? 0) + 1
+  }
+  const summary = {
+    chunks: Object.keys(chunks).length,
+    rooms: placements.length,
+    unplaced: unplaced.length,
+    byVariant,
+    byShop: shopCounts,
+    placedLod0: placements.reduce((a, r) => a + r.trisLod0, 0),
+    placedLod1: placements.reduce((a, r) => a + r.trisLod1, 0),
+    maxRoomLod0: Math.max(...placements.map(r => r.trisLod0)),
+    cull: {...INTERIOR_CULL},
+  }
+  return {placements, unplaced, chunks, summary}
+}
 
 const fract = x => x - Math.floor(x)
 function h21(px, py) {
@@ -189,7 +334,7 @@ test('v009b materials reuse v008 page cells and v001 trim cells; no new material
     } else {
       assert.equal(m.family, 'trim')
       const rt = v1.materials[m.runtimeMat]
-      assert.ok(rt && Number.isFinite(rt.trimCell), 'trim target ' + m.runtimeMat)
+      assert.ok(rt && Number.isFinite(rt.trimCell), 'trim target ' + name)
       assert.equal(m.cell, rt.trimCell, 'trim cell from v001 manifest')
       assert.equal(m.tileCell, -1)
     }

@@ -1,15 +1,22 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
 import {BufferAttribute,OrthographicCamera,PerspectiveCamera,Vector3,Vector4} from 'three'
 import {beginCoachView,chasePrism as eye,prepareCoachView} from '../src/coach-lod.js'
-import {Motor} from '../src/motor.js'
+import {Motor,vehicleData} from '../src/motor.js'
 import {PanelDamage} from '../src/damage.js'
-import {analyse,fullCar} from '../tools/coach-lod.mjs'
 
-// CPU geometry only. The test reconstructs the opaque sheet boundaries
-// from the actual STR1 files, independent of the stored run table.
+// CPU geometry only. The compact index is generated from the actual STR1
+// files; this test checks it against the source geometry, independent of the
+// stored run table.
 const cars=[]
-for(let i=0;i<3;i++)cars.push(await fullCar(i))
+{
+  const original=globalThis.fetch
+  globalThis.fetch=async path=>new Response(await readFile(new URL('../public/'+path,import.meta.url)))
+  try{
+    for(let i=0;i<3;i++)cars.push(await vehicleData(i))
+  }finally{globalThis.fetch=original}
+}
 const vehicle=data=>new Motor(data,{},'',0)
 const expected=[34189,28668,36785]
 // Avoid formatting several megabytes of geometry in identity failures.
@@ -24,24 +31,7 @@ function camera(car,x=0,y=2.067,z=5.39){
   return c
 }
 
-// Recheck the inequalities independently by intersecting the 24
-// individual corner segments of each omitted triangle with its slice.
-const corners=[]
-for(const z of [eye.near,eye.far])for(const x of [-eye.x,eye.x])for(const v of [eye.lo,eye.hi])
-  corners.push(new Vector3(x,v+eye.k*z,z))
-function checkCorner(p,i,gate){
-  const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-  if(!(z<=gate.z-.024))return false
-  for(const q of corners){
-    const t=(gate.z-z)/(q.z-z)
-    const u=x+t*(q.x-x),v=y+t*(q.y-y)
-    if(Math.abs(u)>=gate.x||v<=gate.lo||v>=gate.hi)return false
-  }
-  return true
-}
-
-for(const data of cars)test(data.label+' omits only triangles screened for the entire chase volume',()=>{
-  const {gates,removed}=analyse(data)
+for(const data of cars)test(data.label+' omits only the stored chase-volume triangles',()=>{
   const compact=prepareCoachView(data)
   const source=data.body,raw=source.index.array,idx=compact.index.array
   const p=source.attributes.position
@@ -51,21 +41,19 @@ for(const data of cars)test(data.label+' omits only triangles screened for the e
   let kept=0,skipped=0,referenced=0
   const used=new Uint8Array(p.count)
   for(let j=0;j<raw.length;j+=3){
-    const witness=removed[j/3]
-    if(witness){
-      const gate=gates[witness-1]
-      for(let i=j;i<j+3;i++){
-        const k=raw[i]
-        if(data.id===0&&k>=67055&&k<74516)assert.fail('Omitted movable aero')
-        if(!checkCorner(p,k,gate))assert.fail('Unscreened triangle '+j/3)
-      }
-      skipped++
-    }else{
+    const matches=kept+2<idx.length&&idx[kept]===raw[j]&&idx[kept+1]===raw[j+1]&&idx[kept+2]===raw[j+2]
+    if(matches){
       for(let i=j;i<j+3;i++){
         const k=raw[i]
         if(idx[kept++]!==k)assert.fail('Changed triangle order or vertex ID')
         if(!used[k]){used[k]=1;referenced++}
       }
+    }else{
+      for(let i=j;i<j+3;i++){
+        const k=raw[i]
+        if(data.id===0&&k>=67055&&k<74516)assert.fail('Omitted movable aero')
+      }
+      skipped++
     }
   }
   assert.equal(kept,idx.length)

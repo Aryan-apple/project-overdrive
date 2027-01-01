@@ -3,6 +3,18 @@
 This file lists the public releases and the internal milestones that led to
 them. All dates are in 2026.
 
+## Docs upkeep — 2027-01-01
+
+Documentation only. No game code changed.
+
+- `CONTROLS.md`: checked the page against `game/src/input.js` and
+  `game/src/menu.js`. Removed `B` from the gamepad pause row: in the code, `B`
+  does not open the pause menu, it goes back in an open menu. The photo mode
+  table now matches the code: `Up` / `Down` change pitch and `Left` / `Right`
+  orbit the camera, `C` changes the view, the gamepad bumpers change aperture
+  and focus, and `Enter` / `Space` save a PNG. Added the close keys.
+  Corrected the aperture names to the labels in `game/src/lens.js`.
+
 ## Docs upkeep — 2026-12-31
 
 Documentation only. No game code changed.

@@ -47,7 +47,8 @@ Use a gamepad in standard mapping. The stick dead zone is 0.098.
 | Gear down, gear up (manual gearbox only) | Left bumper, right bumper |
 | Cruise | Left stick press |
 | Photo mode | Back / View |
-| Pause menu | `Start` / `Menu`, or `B` |
+| Pause menu | `Start` / `Menu` |
+| Back in a menu | `B` |
 
 ## Touch
 
@@ -66,19 +67,23 @@ Press `P` to open photo mode. It freezes the simulation.
 
 | Action | Control |
 | --- | --- |
-| Orbit the camera | Drag with the pointer |
+| Orbit the camera | Drag with the pointer, or `Left` / `Right` |
 | Zoom | Mouse wheel, or `+` / `-` |
-| Change camera pitch | Arrow keys |
-| Aperture (Deep, f/2.8, f/1.4) | `F` |
-| Focus target | `G` |
-| Save a PNG | Use the save button in photo mode |
+| Change camera pitch | `Up` / `Down` |
+| Change the view (3 exterior, 4 cabin) | `C` |
+| Aperture (Deep focus, ƒ/2.8, ƒ/1.4) | `F`, or left bumper |
+| Focus distance | `G`, or right bumper. The button shows only when an aperture is set. |
+| Save a PNG | `Enter`, `Space`, or the save button |
+| Close photo mode | `P` or `Esc` |
 
 Photo mode saves a PNG to your device. It does not upload the image.
 
 ## Source notes
 
 - Keyboard and gamepad maps: `game/src/input.js`.
-- Photo mode keys: `game/src/menu.js` and `docs/pipeline/STRADA_WEB_VEHICLES.md`,
+- Photo mode keys: `game/src/menu.js` (the photo page and `key()`), the
+  aperture and focus lists in `game/src/lens.js` and
+  `game/src/photo-views.js`, and `docs/pipeline/STRADA_WEB_VEHICLES.md`,
   section 4.3.
 - Camera, look and cruise details: `docs/pipeline/STRADA_WEB_ARCHITECTURE.md`
   (Input and feedback) and `docs/pipeline/STRADA_WEB_VEHICLES.md`.

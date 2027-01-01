@@ -56,7 +56,7 @@ void main(){
 
 const shopFragment=`
 uniform sampler2D shopInteriors,shopSigns;
-uniform float lampsOn,shopGain;
+uniform float lampsOn,shopGain,londonMode;
 varying vec3 P,N,vCol;
 varying vec2 vUv;
 varying float vEmit,vPage;
@@ -67,8 +67,12 @@ void main(){
   vec3 base=vCol;
   if(vPage<.5)base=texture2D(shopInteriors,vUv).rgb*vCol;
   else if(vPage<1.5)base=texture2D(shopSigns,vUv).rgb*vCol;
+  float dayK=smoothstep(1.5,1.9,londonMode);
+  // Midday: interior art becomes an unlit room behind glass, not a glowing shop.
+  if(vPage<.5)base*=mix(1.,.26,dayK);
   vec3 c=base*(ambientLight(n,P)*1.15+.15+.10*max(0.,dot(n,sun))*surfaceLight(P,n));
-  c+=base*vEmit*shopGain*(.86+.14*lampsOn);
+  float dayEm=1.-.985*dayK;
+  c+=base*vEmit*shopGain*(.86+.14*lampsOn)*dayEm;
   gl_FragColor=vec4(aerial(c,P),1.);
 }`
 
@@ -81,7 +85,7 @@ void main(){
 }`
 const spillFragment=`
 uniform sampler2D shopMap;
-uniform float lampsOn,shopGain;
+uniform float lampsOn,shopGain,londonMode;
 varying vec2 vUv;
 void main(){
   vec4 t=texture2D(shopMap,vUv);
@@ -90,7 +94,8 @@ void main(){
   float reach=1.-smoothstep(.15,1.,vUv.y);
   float d=length((vUv-.5)*vec2(1.7,1.2));
   float pool=exp(-d*d*3.1);
-  vec3 c=t.rgb*vec3(1.25,1.,.82)*l*side*pool*reach*.8*shopGain*(.55+.45*lampsOn);
+  float dayCut=1.-.985*smoothstep(1.5,1.9,londonMode);
+  vec3 c=t.rgb*vec3(1.25,1.,.82)*l*side*pool*reach*.8*shopGain*(.55+.45*lampsOn)*dayCut;
   gl_FragColor=vec4(c,1.);
 }`
 
@@ -112,6 +117,7 @@ void main(){
   gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
 }`
 const haloFragment=`
+uniform float londonMode;
 varying vec2 vC;
 varying vec3 vT;
 varying float vFade;
@@ -121,25 +127,26 @@ void main(){
   float edge=smoothstep(1.,.5,d);
   float core=exp(-d*d*22.);
   float halo=(exp(-d*d*4.2)*.42+.10*exp(-d*d*1.3))*edge;
-  gl_FragColor=vec4(vT*(core*1.45+halo)*vFade,1.);
+  float dayCut=1.-.985*smoothstep(1.5,1.9,londonMode);
+  gl_FragColor=vec4(vT*(core*1.45+halo)*vFade*dayCut,1.);
 }`
 
 export function shopMaterials(u){
   const opaque=new T.ShaderMaterial({
     vertexShader:common+shopVertex,fragmentShader:common+shopFragment,
-    uniforms:{...u,shopInteriors:{value:active.textures.interiors},shopSigns:{value:active.textures.signs},shopGain:{value:1}},
+    uniforms:{...u,londonMode:u.londonMode??{value:0},shopInteriors:{value:active.textures.interiors},shopSigns:{value:active.textures.signs},shopGain:{value:1}},
     side:T.DoubleSide,
   })
   opaque.userData.own=false
   const spill=new T.ShaderMaterial({
     vertexShader:spillVertex,fragmentShader:spillFragment,
-    uniforms:{...u,shopMap:{value:active.textures.spill},shopGain:{value:1}},
+    uniforms:{...u,londonMode:u.londonMode??{value:0},shopMap:{value:active.textures.spill},shopGain:{value:1}},
     transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
   })
   spill.userData.own=false
   const halo=new T.ShaderMaterial({
     vertexShader:haloVertex,fragmentShader:haloFragment,
-    uniforms:{...u},
+    uniforms:{...u,londonMode:u.londonMode??{value:0}},
     transparent:true,blending:T.AdditiveBlending,depthWrite:false,
   })
   halo.userData.own=false

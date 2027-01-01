@@ -111,7 +111,7 @@ void main(){
 
 const landmarkDecl=`
 uniform sampler2D landmarkAlbedo,landmarkNormal,landmarkORM,landmarkEmissive;
-uniform float landmarkHasEmissive,landmarkEmissiveStrength,landmarkNightLift,lampsOn,damp;
+uniform float landmarkHasEmissive,landmarkEmissiveStrength,landmarkNightLift,lampsOn,damp,londonMode;
 varying vec3 P,N,T,B;
 varying vec2 vUv;
 `
@@ -156,6 +156,7 @@ export function landmarkMaterial(u,tex={},opts={}){
     fragmentShader:common+landmarkDecl+lampCode+landmarkFragment,
     uniforms:{
       ...u,
+      londonMode:u.londonMode??{value:0},
       lampShadowAtlas:u.lampShadowAtlas,
       lampShadowVP:u.lampShadowVP,
       lampPositionRadius:u.lampPositionRadius,

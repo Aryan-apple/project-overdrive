@@ -111,7 +111,7 @@ void main(){
 }`
 const fragment=`
 uniform vec3 eyePos;
-uniform float lampsOn,rainCloud;
+uniform float lampsOn,rainCloud,londonMode;
 varying vec2 vUv;
 varying vec3 vTint,vP;
 varying float vMode;
@@ -147,14 +147,14 @@ void main(){
     float r=1.-smoothstep(.15,.95,max(q.x,q.y));
     c=vTint*r*1.6;
   }
-  c*=(.8+.2*lampsOn)*fade;
+  c*=(.8+.2*lampsOn)*fade*(1.-.985*smoothstep(1.5,1.9,londonMode));
   gl_FragColor=vec4(c,1.);
 }`
 
 export function districtLightMaterial(u){
   const m=new T.ShaderMaterial({
     vertexShader:vertex,fragmentShader:fragment,
-    uniforms:{eyePos:u.eyePos,lampsOn:u.lampsOn,rainCloud:u.rainCloud},
+    uniforms:{eyePos:u.eyePos,lampsOn:u.lampsOn,rainCloud:u.rainCloud,londonMode:u.londonMode??{value:0}},
     transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
   })

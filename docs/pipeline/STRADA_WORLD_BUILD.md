@@ -1,5 +1,7 @@
 # STRADA world build in Unreal 4.27.2 (hill town, terrain and race route)
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Date: 2026-12-19. Status: first pass built and checked. London work is paused.
 Owner: World / environment. London content was not touched. The STRADA source
 clone was not edited.

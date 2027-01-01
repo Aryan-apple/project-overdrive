@@ -1,5 +1,7 @@
 # London street placement plan (Unreal 4.27.2)
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Planning document only. No asset, Story Bible or Unreal project is changed.
 
 ## 1. Sources used

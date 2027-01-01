@@ -1,5 +1,7 @@
 # London rooftop and wall detail placement
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Building-side life detail for the 9 London blocks. Each entry is in block-local metres (origin at block base centre, z=0). This file goes with `london_rooftop_detail_placement.json`.
 
 ## Files and inputs

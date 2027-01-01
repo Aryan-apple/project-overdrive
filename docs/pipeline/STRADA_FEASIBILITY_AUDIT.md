@@ -1,5 +1,7 @@
 # STRADA (Passo Sera) feasibility audit for Project Overdrive
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Status: **investigation only, for Aryan's decision**. Date 2026-12-19.
 Scope: can the open-source WebGL racing game STRADA be a technical and visual
 foundation for Project Overdrive (Unreal Engine 4.27.2, Blueprint, £0 budget)?

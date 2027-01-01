@@ -1,18 +1,19 @@
 # Blender asset pipeline
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Status: **proposal for approval**. Version 1.0, 2026-12-14. Owner: HEADMASTER.
 
-This document adds the Blender source stage to
-[asset-import-workflow.md](../knowledge/assets/asset-import-workflow.md). That file
-stays the rule for external assets, licences and upload. This file adds the source
-tree, naming, export presets, vehicle and environment workflows, and GitHub
-versioning.
+This document adds the Blender source stage to `asset-import-workflow.md`
+(private studio record, not in this public copy). That file stays the rule for
+external assets, licences and upload. This file adds the source tree, naming,
+export presets, vehicle and environment workflows, and GitHub versioning.
 
-Read with [ART_DIRECTION.md](../../ART_DIRECTION.md) (sections 4, 8 and 10),
-[TECHNICAL_ARCHITECTURE.md](../../TECHNICAL_ARCHITECTURE.md) (sections 3 and 14),
-[GAME_DESIGN_DOCUMENT.md](../../GAME_DESIGN_DOCUMENT.md) (content rules),
-[SECURITY.md](../../SECURITY.md) (approval gates) and [AGENTS.md](../../AGENTS.md)
-(role ownership).
+Read with `ART_DIRECTION.md` (sections 4, 8 and 10; private studio record, not in
+this public copy), [TECHNICAL_ARCHITECTURE.md](../../TECHNICAL_ARCHITECTURE.md)
+(sections 3 and 14), [GAME_DESIGN_DOCUMENT.md](../../GAME_DESIGN_DOCUMENT.md)
+(content rules), [SECURITY.md](../../SECURITY.md) (approval gates) and `AGENTS.md`
+(role ownership; private studio record, not in this public copy).
 
 Production modelling starts only after the owner approves this pipeline. The one
 test asset in section 13 is the only Blender asset made so far.
@@ -40,7 +41,8 @@ Gates:
 No production asset enters the place without gates B and C. No vehicle body enters
 a car without gate D. The test asset in section 13 is built and its source checks
 pass; its Studio check (gate C) is not done yet. Record:
-[docs/tasks/BLENDER-TEST-ASSET-REPORT.md](../tasks/BLENDER-TEST-ASSET-REPORT.md).
+`docs/tasks/BLENDER-TEST-ASSET-REPORT.md` (private studio record, not in this
+public copy).
 
 ## 2. Roles
 
@@ -59,10 +61,11 @@ before modelling starts. A spoken or chat-only requirement does not count.
 
 ## 3. Folder structure
 
-**The tree is not written here.** One tree, in
-[docs/blender/IMPORT_GUIDE.md](../blender/IMPORT_GUIDE.md), section 1, and it is the
-class tree: `assets/blender/{source, exports/roblox, textures, references, library}/<class>/`.
-[ADR-007](../decisions/ADR-007-one-asset-tree-one-register.md) records the decision.
+**The tree is not written here.** One tree, in `docs/blender/IMPORT_GUIDE.md`,
+section 1, and it is the class tree:
+`assets/blender/{source, exports/roblox, textures, references, library}/<class>/`.
+`ADR-007-one-asset-tree-one-register.md` records the decision. These are private
+studio records, not in this public copy.
 
 Rules:
 - `assets/blender/source/<class>/` is the source of truth. An export is generated and
@@ -137,8 +140,9 @@ result; do not trust the source numbers. The scale fix is `Model:ScaleTo` with t
 measured factor, never a non-uniform resize of a `MeshPart`.
 
 The measured GLB mapping for this pipeline is recorded in the test report:
-[docs/tasks/BLENDER-TEST-ASSET-REPORT.md](../tasks/BLENDER-TEST-ASSET-REPORT.md).
-Use that mapping for placement until a new test proves a different one.
+`docs/tasks/BLENDER-TEST-ASSET-REPORT.md` (private studio record, not in this
+public copy). Use that mapping for placement until a new test proves a different
+one.
 
 ## 6. Geometry, materials and textures
 
@@ -229,9 +233,8 @@ Rules:
 
 ## 8. Import and validation
 
-The full upload sequence is in
-[asset-import-workflow.md](../knowledge/assets/asset-import-workflow.md), sections 5
-and 6. The short form:
+The full upload sequence is in `asset-import-workflow.md` (private studio
+record, not in this public copy), sections 5 and 6. The short form:
 
 1. Export the GLB from the approved source.
 2. Upload with Open Cloud, `assetType: "Model"`, `asset:write` and `asset:read`, from
@@ -286,8 +289,9 @@ Before modelling, Vehicles + Gameplay supplies:
 - The handling test plan.
 
 Rules:
-- The car contract names and their relationships do not change. Read the contract in
-  [asset-import-workflow.md](../knowledge/assets/asset-import-workflow.md), section 6.
+- The car contract names and their relationships do not change. Read the contract
+  in `asset-import-workflow.md` (private studio record, not in this public copy),
+  section 6.
 - The body is a separate visible mesh. The wheels are separate. Glass, lights and
   trim are separate meshes by material.
 - No script, no `VehicleSeat`, no physics part and no `Chassis` in the mesh. The
@@ -385,12 +389,14 @@ Per asset version:
 5. After gates B and C, the HEADMASTER merges and tags:
    `asset-<asset_id_lower>-v###`.
 6. Write the version, the Roblox asset ID and the status in the one register,
-   [docs/blender/ASSET_REGISTER.md](../blender/ASSET_REGISTER.md).
+   `docs/blender/ASSET_REGISTER.md` (private studio record, not in this public
+   copy).
 
-Manifest fields: see [assets/manifests/README.md](../../assets/manifests/README.md).
-The manifest is the machine-readable record. The register is the one-line index.
+Manifest fields: see `assets/manifests/README.md`. The manifest is the
+machine-readable record. The register is the one-line index.
 `assets/ASSET-REGISTRY.md` is a pointer to it
-([ADR-007](../decisions/ADR-007-one-asset-tree-one-register.md)).
+(`ADR-007-one-asset-tree-one-register.md`). These are private studio records,
+not in this public copy.
 
 Rules:
 - An approved version is immutable. Never replace its files. A fix is a new version.
@@ -402,8 +408,8 @@ Rules:
   version to a release archive, or ask the owner for a data pack before the limit.
 - A rejected Roblox upload is never re-uploaded. Record it and make a new version if
   the source changes.
-- External assets keep their licence row in
-  [licences.md](../knowledge/assets/licences.md). An original asset records
+- External assets keep their licence row in `licences.md` (private studio
+  record, not in this public copy). An original asset records
   "Original work, PROJECT OVERDRIVE" in its manifest.
 
 ## 13. Test asset: Docklands bollard
@@ -423,8 +429,8 @@ production asset.
 | Front feature | White reflector on -Y |
 | Second feature | Amber reflector on +X |
 
-The result is recorded in
-[docs/tasks/BLENDER-TEST-ASSET-REPORT.md](../tasks/BLENDER-TEST-ASSET-REPORT.md).
+The result is recorded in `docs/tasks/BLENDER-TEST-ASSET-REPORT.md` (private
+studio record, not in this public copy).
 This section is updated with the measured scale, orientation and material result
 after the import.
 

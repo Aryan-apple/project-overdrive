@@ -1,5 +1,7 @@
 # Unreal asset pipeline
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Status: **accepted export rule**. Version 1.0, 2026-12-16.
 
 This document adds the Unreal Engine 4.27.2 stage to the asset pipeline. Chat 6
@@ -43,9 +45,9 @@ wrong size in Unreal 4.27.2. With **All Local / `FBX_SCALE_NONE`** plus Apply Un
 Scale and bake transform, the reference cube measured 100 cm at actor scale 1.0,
 and the 11 London test FBXs imported at the expected centimetre sizes.
 
-The Roblox FBX rule (`apply_unit_scale=False` in
-[STREET_PROPS_BUILD_REPORT.md](../blender/STREET_PROPS_BUILD_REPORT.md)) belongs
-to the Roblox upload path and does not apply to `assets/blender/exports/unreal/`.
+The Roblox FBX rule (`apply_unit_scale=False` in `STREET_PROPS_BUILD_REPORT.md`,
+private studio record, not in this public copy) belongs to the Roblox upload
+path and does not apply to `assets/blender/exports/unreal/`.
 
 ## 2. Unreal import settings
 

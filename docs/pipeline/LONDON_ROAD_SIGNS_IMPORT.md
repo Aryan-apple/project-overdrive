@@ -1,5 +1,7 @@
 # London UK road signs - Unreal import (Chat 10, 2026-12-19)
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Status: import done, map saved as London_Map_v12. Source handover: `LONDON_ROAD_SIGNS.md`.
 Placement list: `london_road_signs_placement.json` (124 signs, unchanged).
 

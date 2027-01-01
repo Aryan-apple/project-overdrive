@@ -8,8 +8,8 @@ task report shows a test.
 
 Owner: HEADMASTER. Read with [STORY_BIBLE.md](STORY_BIBLE.md),
 [CHARACTER_BIBLE.md](CHARACTER_BIBLE.md), [MISSION_DESIGN.md](MISSION_DESIGN.md),
-[TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) and
-[ROADMAP.md](ROADMAP.md).
+[TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) and the studio roadmap
+`ROADMAP.md` (private studio record, not in this public copy).
 
 ## 1. The game in one line
 
@@ -429,5 +429,5 @@ A failed test is a task, not an opinion.
 - [CHARACTER_BIBLE.md](CHARACTER_BIBLE.md): the cast and their voices.
 - [MISSION_DESIGN.md](MISSION_DESIGN.md): every mission and its fail states.
 - [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md): how it is built.
-- [ROADMAP.md](ROADMAP.md): the order of work.
-- [AGENTS.md](AGENTS.md): who owns which part.
+- `ROADMAP.md`: the order of work (private studio record, not in this public copy).
+- `AGENTS.md`: who owns which part (private studio record, not in this public copy).

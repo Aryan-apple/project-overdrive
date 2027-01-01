@@ -1,5 +1,7 @@
 # London facade placement plan (Unreal 4.27.2)
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Planning document only. No mesh, block, Story Bible, character or prop is changed. No Unreal import.
 
 ## 1. Source data

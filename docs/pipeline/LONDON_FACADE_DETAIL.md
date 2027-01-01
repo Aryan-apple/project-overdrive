@@ -1,5 +1,7 @@
 # London facade detail kit and blocks v3 (handover for Chat 10)
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Status: built and checked in Blender only. Nothing is imported into Unreal.
 
 ## What this pass made

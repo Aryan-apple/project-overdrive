@@ -1,5 +1,7 @@
 # London vehicle placement
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 17 vehicles placed. Total tri budget 428,364 (LOD1 for near traffic, low-poly/LOD2 for distance).
 
 ## Groups

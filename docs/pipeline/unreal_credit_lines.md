@@ -1,5 +1,7 @@
 # Unreal import credit lines
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Collected for the game credits.
 
 ## Landmarks (Vinish.dev and BigBen)

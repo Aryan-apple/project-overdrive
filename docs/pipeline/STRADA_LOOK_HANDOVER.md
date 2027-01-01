@@ -1,5 +1,7 @@
 # STRADA look v2 - handover for Chat 6 (track) and Chat 7 (cars/props)
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Look v2 is the wet forest-bend evening look. Target picture: `assets/reviews/strada/` reference `Strada.png`
 (attached by Aryan, stored in `.cloud-attachments/`). All look v2 assets sit under `/Game/Strada/`.
 `Content/Maps/London/London.umap`, all London assets and `Content/Maps/Strada/StradaTrack.umap` were not changed.

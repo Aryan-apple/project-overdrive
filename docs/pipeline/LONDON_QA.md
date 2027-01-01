@@ -1,5 +1,7 @@
 # London QA walkthrough
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Date: 2026-12-16
 Scope: street-level walkthrough at 1.7 m eye height. All shots are 1280x720.
 

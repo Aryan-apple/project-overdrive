@@ -1,5 +1,7 @@
 # STRADA → Unreal C++ port report
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Date: 2026-12-19, updated 2026-12-20. Main porting chat. Source read-only clone:
 `scratch/strada/repo` (MIT, github.com/Leonxlnx/Strada, commit 49c6e86). Credit line:
 "Leonxlnx and Strada contributors".

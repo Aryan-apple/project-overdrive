@@ -1,5 +1,7 @@
 # London landmark placement
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 24 of 26 landmark pieces placed. 2 full scenes left unplaced.
 
 ## River

@@ -1,5 +1,7 @@
 # London shopfront card kit v2 — handover (Chat 13 → Chat 10)
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Status: built and checked in Blender. **Not imported into Unreal.**
 Version 2.0, updated 2026-12-19. v1 backup is in
 `assets/blender/source/shopfronts/backup_v1_20261219/`.

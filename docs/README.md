@@ -4,8 +4,12 @@ This folder holds the 47 production notes in `docs/pipeline/` and the gameplay
 audit in `docs/pipeline/audit/`. They are the working record of the project,
 written by the studio during the Unreal phase and the browser phase.
 
+- For the current build state, read [CURRENT_BUILD.md](CURRENT_BUILD.md).
 - For a short map of the repository and the browser build, read
   [ARCHITECTURE.md](../ARCHITECTURE.md) first.
+- Old Unreal and Blender notes carry an **Archive** banner at the top. They
+describe past work and are not current build instructions. The files stay in
+place so existing links do not break.
 - For the design target of the game, read the five documents at the repository
   root: [GAME_DESIGN_DOCUMENT.md](../GAME_DESIGN_DOCUMENT.md),
   [STORY_BIBLE.md](../STORY_BIBLE.md),

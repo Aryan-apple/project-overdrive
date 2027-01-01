@@ -1,5 +1,7 @@
 # London road junctions v2 (Unreal 4.27.2)
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Handover for Chat 10. No Unreal import was done. Street placement, facades,
 landmarks, vehicles, story buildings, Story Bible, characters, bank props and
 Roblox files are untouched.

@@ -1,5 +1,7 @@
 # London street-life placement (Unreal 4.27.2)
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 About 87 detail pieces placed on the map grid. Positions in world metres (x, y, z), yaw in degrees. Clear of junctions where cars turn, zebra crossings, yellow lines, tube bay, the 3 doors, signs, building gaps, river (0,-150,0), dock warehouse (0,93,0), rail yard (89,0,0), impound (84,84,0), Adrian's yard (-84,-84,0).
 
 ## Groups

@@ -1,5 +1,7 @@
 # STRADA Shader Port - GLSL to Unreal Engine 4.27.2
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Date: 2026-12-19
 Source: STRADA clone `scratch/strada/repo` (MIT, github.com/Leonxlnx/Strada, commit 49c6e86), `src/*.js`.
 UE 4.27.2 C++ modules cannot compile GLSL, so every shader is rebuilt as a UE Material, a Material Instance, a Post Process Material, or (where noted) left for a C++ render step. Math is ported inside `MaterialExpressionCustom` HLSL nodes; textures are `TextureSample` nodes outside, passed as pins.

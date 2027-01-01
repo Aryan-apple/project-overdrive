@@ -1,5 +1,7 @@
 # STRADA to Unreal Engine 4.27.2 - full port plan
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Date: 2026-12-19. Owner of this plan and main porting chat: Chat 10 (code and Unreal build).
 Source: `scratch/strada/repo` (github.com/Leonxlnx/Strada, commit 49c6e86, MIT).
 Playable reference: strada-passo-sera.lexn8.chatgpt.site.

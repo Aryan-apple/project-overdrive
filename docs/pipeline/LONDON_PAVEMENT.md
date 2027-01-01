@@ -1,5 +1,7 @@
 # London pavement infill v2 (Unreal 4.27.2)
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Handover for Chat 10. Blender only. No Unreal import was done. Road kit, markings,
 signs, wear, facades, landmarks and street life are untouched.
 

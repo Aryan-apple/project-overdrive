@@ -402,12 +402,12 @@ avatar body into parts with caps of 4,000 triangles for the head, 1,750 for the
 torso and 1,248 per arm and per leg, **10,742 in total**. A body above 10,742
 triangles cannot go up as a Roblox avatar. So a hero body at 12,000 must be a
 **mesh body**: one imported rigged mesh, not an avatar body. The cast today is
-parts, not meshes. The build routes are in
-[docs/blender/CHARACTER_SOURCING_PLAN.md](docs/blender/CHARACTER_SOURCING_PLAN.md),
-section 5.3.
+parts, not meshes. The build routes are in `docs/blender/CHARACTER_SOURCING_PLAN.md`,
+section 5.3 (private studio record, not in this public copy).
 
 Added 2026-12-14 by the Headmaster from that plan, section 11. **GAMEPLAY review is
-still needed** before this line stands, per [AGENTS.md](AGENTS.md).
+still needed** before this line stands, per `AGENTS.md` (private studio record,
+not in this public copy).
 
 Rules:
 - `Lighting.Technology = ShadowMap` for the slice. Test `Future` on desktop only.
@@ -415,7 +415,8 @@ Rules:
 - No `while true do task.wait()` in a service. Use `Heartbeat` or a timed loop with
   a stated rate.
 - Profile with `MicroProfiler` before and after a change. A speed claim needs a
-  number. See [AGENTS.md](AGENTS.md), OPTIMISATION.
+  number. See `AGENTS.md`, OPTIMISATION (private studio record, not in this public
+  copy).
 
 ## 15. Audio
 
@@ -492,4 +493,4 @@ A task that changes any of these updates this file only after the change is test
 - [STORY_BIBLE.md](STORY_BIBLE.md), [CHARACTER_BIBLE.md](CHARACTER_BIBLE.md):
   the story and the cast.
 - [MISSION_DESIGN.md](MISSION_DESIGN.md): the missions and their tests.
-- [ROADMAP.md](ROADMAP.md): the order of work.
+- `ROADMAP.md`: the order of work (private studio record, not in this public copy).

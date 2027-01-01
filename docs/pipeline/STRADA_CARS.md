@@ -1,5 +1,7 @@
 # STRADA cars and props in Unreal — handover (Chat 7 → Chat 10)
 
+> **Archive:** This note describes past Unreal or Blender work. It is not a current build instruction. See [docs/CURRENT_BUILD.md](../CURRENT_BUILD.md).
+
 Status: converted, verified in Blender. **Not imported into Unreal.** Date 2026-12-19.
 Job: recreate STRADA in Unreal 4.27.2. This pass covers the vehicles (hero cars,
 traffic, cockpits, lamp glass) and the separate road and town props. Buildings,

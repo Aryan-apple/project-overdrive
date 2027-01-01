@@ -3,6 +3,12 @@
 This file lists the public releases and the internal milestones that led to
 them. Dates are in 2026 and 2027.
 
+## London buildings and AccuCities pass — 2027-01-01
+
+- Added procedural street architecture for the v001 terraces and v007 blocks in `game/src/london-architecture.js` and `game/src/london-buildings.js`: stone window surrounds, cornices, parapets, balconettes, dormers, roof stacks, drainpipes, signs and merged v001 ground-floor shopfronts. Replaces the old v005 shop cards while keeping the spill and halo.
+- Added the AccuCities TQ3280 NE district blocks in `game/public/london/accucities/` as mid-range and background skyline blocks, 120-180 m outside the road loop. The GLBs are CC BY-SA 4.0 with the credit line in `game/CREDITS.md` and `PUBLIC_REPO_LICENCES.md`; raw Unreal source files are not published.
+- Updated `game/src/london-surface.js`: analytic wet masonry streaks and grime, one fields sample on pavement, and v008 roughness derived from albedo and normal to drop a texture sample.
+
 ## v0.2.3 — 2027-01-01
 
 Tag `v0.2.3` marks the 2027-01-01 readiness snapshot. The release note is:

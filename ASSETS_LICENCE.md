@@ -15,6 +15,7 @@ the built game are in [game/public/THIRD_PARTY_NOTICES.md](game/public/THIRD_PAR
 | Music track 2 | `game/public/sound/Highline.mp3` | CC BY 4.0 | "Water Prelude" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/. The file keeps the legacy STRADA name. |
 | Inter font | `game/public/fonts/Inter-Regular.woff2`, `Inter-SemiBold.woff2` | SIL Open Font License 1.1, © 2016 The Inter Project Authors | https://github.com/rsms/inter. Licence text in [game/public/fonts/INTER-LICENSE.txt](game/public/fonts/INTER-LICENSE.txt). |
 | London v006 landmarks | `game/public/london/v006/` | CC0 1.0 | Derived from 3DMR models 117 (Elizabeth Tower) and 122 (Tower Bridge) by ysimonx, https://3dmr.eu/model/117 and https://3dmr.eu/model/122; ambientCG textures, https://ambientcg.com. Courtesy note: footprint data © OpenStreetMap contributors (ODbL). |
+| AccuCities London district blocks | `game/public/london/accucities/` | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ | Free AccuCities Textured Sample (TQ3280), https://accucities.com/product/tq3280-free-textured-3d-london-sample. Credit: "3D London sample model by 3D London | AccuCities (TQ3280, NE tile), modified: decimated, diffuse atlas downscaled, recentred and exported to GLB in Blender." Adaptations shared under CC BY-SA 4.0. These GLBs are not MIT. |
 | Three.js runtime dependency | Installed from npm by `game/package.json` | MIT, © 2010-2025 three.js authors | https://threejs.org/. Notice in [game/THREE-LICENSE.txt](game/THREE-LICENSE.txt). |
 | qrcode-generator runtime dependency | Installed from npm by `game/package.json` | MIT, © 2009 Kazuhiko Arase | https://github.com/kazuhikoarase/qrcode-generator. Notice in [game/QR-LICENSE.txt](game/QR-LICENSE.txt). |
 
@@ -22,7 +23,8 @@ The repository root [LICENCE](LICENCE) covers Project Overdrive original work.
 [game/LICENSE](game/LICENSE) covers STRADA-derived files only; it keeps the
 STRADA MIT notice. Everything under `game/public/` is MIT under the root
 LICENCE, except the music (CC BY 4.0), the Inter font (SIL OFL 1.1), the
-London v006 landmarks (CC0 1.0) and any licensed file listed in this file. See
+London v006 landmarks (CC0 1.0), the AccuCities district blocks (CC BY-SA 4.0)
+and any licensed file listed in this file. See
 [game/README.md](game/README.md).
 
 ## Per-folder notices
@@ -38,7 +40,8 @@ London v006 landmarks (CC0 1.0) and any licensed file listed in this file. See
 ## Not in the public tree
 
 Items that are not licence-cleared for publication are listed in
-[PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md), section 3. They include the
-AccuCities sample and Mixamo-sourced character files, which are free to use but
-whose licences forbid sharing the files, STRADA brand marks and the private
-studio tools and source folders. No paid asset is in the project.
+[PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md), section 3. They include the raw
+AccuCities Unreal source files and Mixamo-sourced character files, STRADA brand
+marks and the private studio tools and source folders. The converted AccuCities
+district GLBs are published under CC BY-SA 4.0 (row above and
+[PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md)). No paid asset is in the project.

@@ -94,3 +94,7 @@ required. Courtesy note: footprint data © OpenStreetMap contributors (ODbL).
 - [plates/NOTICE.md](plates/NOTICE.md)
 - [sound/NOTICE.md](sound/NOTICE.md)
 - [fonts/NOTICE.md](fonts/NOTICE.md)
+
+## AccuCities TQ3280 NE district blocks (CC BY-SA 4.0)
+
+3D London sample model by 3D London | AccuCities (TQ3280, NE tile), modified: decimated, diffuse atlas downscaled, recentred and exported to GLB in Blender. Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Source: https://accucities.com/product/tq3280-free-textured-3d-london-sample

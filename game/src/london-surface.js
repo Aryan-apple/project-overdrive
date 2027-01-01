@@ -55,12 +55,40 @@ vec3 pools(vec3 n){
   return outLight*(.5+.5*dusk)*(.55+.45*lampsOn);
 }
 `
+// Warm lamp highlights on wet masonry and glass. Roughness sets the lobe size
+// and Lambert term, the normal map bends each brick face, lamp shadows cut it.
+export const lampSpecularCode=`
+vec3 lampSpecular(vec3 n,vec3 view,float rough){
+  vec3 total=vec3(0.);
+  float gloss=1.-rough;
+  float power=mix(8.,150.,gloss);
+  float k=mix(.12,2.4,gloss*gloss);
+  for(int i=0;i<8;i++){
+    vec3 delta=lampPositionRadius[i].xyz-P;
+    float radius=max(1.,lampPositionRadius[i].w)*.64;
+    float dist=length(vec3(delta.x,delta.y*.28,delta.z));
+    if(dist<radius){
+      float fall=pow(1.-dist/radius,2.6);
+      vec3 L=delta/max(.001,length(delta));
+      float nl=max(0.,dot(n,L));
+      float nh=max(0.,dot(n,normalize(L+view)));
+      float sh=1.;
+      float slot=lampColourPower[i].w;
+      if(slot>.5)sh=lampShadow(int(slot-.5));
+      total+=lampColourPower[i].rgb*(fall*nl*pow(nh,power)*sh);
+    }
+  }
+  return total*k*(.5+.5*dusk)*(.55+.45*lampsOn);
+}
+`
 
 const fragment=`
+uniform float londonMode;
 uniform sampler2D londonMasonry,londonData,londonTrim;
 uniform sampler2D londonV008Albedo,londonV008Normal,londonV008Rough;
 uniform vec4 londonV008Rect[6];
 uniform float londonV008Scale[6];
+uniform float londonV008HasAO;
 uniform float londonFamily,lampsOn,damp;
 varying vec3 P,N,paint;
 varying vec2 coord,fUV;
@@ -71,7 +99,7 @@ vec2 tileUV(float id,vec2 local,vec2 grid){
   vec2 inner=mix(vec2(.035),vec2(.965),fract(local));
   return (tile+inner)/grid;
 }
-vec3 v008Alb(float k,vec2 uvM,out vec3 nTS,out float rough){
+vec3 v008Alb(float k,vec2 uvM,out vec3 nTS,out float rough,out float ao){
   int ti=int(clamp(floor(k+.5),0.,5.));
   vec4 r=londonV008Rect[ti];
   vec2 suv=r.zw-r.xy;
@@ -80,7 +108,11 @@ vec3 v008Alb(float k,vec2 uvM,out vec3 nTS,out float rough){
   vec2 auv=mix(r.xy,r.zw,fract(uvT));
   vec3 albedo=textureGrad(londonV008Albedo,auv,gx*suv,gy*suv).rgb;
   nTS=textureGrad(londonV008Normal,auv,gx*suv,gy*suv).xyz*2.-1.;
-  rough=clamp(textureGrad(londonV008Rough,auv,gx*suv,gy*suv).r,0.,1.);
+  // Roughness from albedo tone and normal tilt: drops one texture sample per
+  // masonry/glass fragment while keeping painted stone vs brick response.
+  float luma=dot(albedo,vec3(.299,.587,.114));
+  rough=clamp(.80-.34*luma+.10*nTS.z,.32,1.);
+  ao=1.;
   return albedo;
 }
 vec3 v008WorldNormal(vec3 n,vec3 view,float k,vec2 uvM,vec3 nTS){
@@ -95,16 +127,33 @@ vec3 v008WorldNormal(vec3 n,vec3 view,float k,vec2 uvM,vec3 nTS){
   return normalize(Tt*nTS.x+Bt*nTS.y+n*max(nTS.z,.25));
 }
 ${lampCode}
+${lampSpecularCode}
 // Procedural warm room behind a lit window: lamp near the ceiling, darker
 // furniture band at the sill, occasional curtain. Reads as an interior, not a
 // flat panel, at street distance and in close-ups.
 vec3 warmRoom(float h,float bay,float sy){
-  vec3 warm=mix(vec3(1.,.58,.25),vec3(1.,.80,.50),fract(h*5.73));
-  float lamp=exp(-pow((sy-.70)*3.1,2.));
-  float glow=.58+.34*lamp;
-  float shelf=.84+.16*smoothstep(.30,.46,fract(bay*1.7+h*2.3+.18));
-  float curtain=step(.80,fract(bay+h*3.7));
-  return warm*glow*mix(1.,.68,curtain)*shelf;
+  // Ceiling lamp + falloff, warm colour temperature per room, soft curtain
+  // folds on one side, a blind on some windows, furniture/sill shadow and a
+  // per-pane brightness spread so lit panes read as rooms, not flat cards.
+  vec3 warm=mix(vec3(1.,.55,.23),vec3(1.,.80,.49),fract(h*5.73));
+  warm=mix(warm,vec3(1.,.89,.70),smoothstep(.68,.96,fract(h*3.17))*.45);
+  float lamp=exp(-pow((sy-.70)*3.0,2.));
+  float glow=.54+.34*lamp;
+  float shade=.76+.24*smoothstep(.30,.46,fract(bay*1.7+h*2.3+.18));
+  float px=fract(bay);
+  float side=step(.5,fract(h*9.1));
+  float cx=side>.5?1.-px:px;
+  float cw=.17+.15*fract(h*4.3);
+  float fold=.5+.5*sin(px*41.+h*17.);
+  float curtain=smoothstep(cw,cw-.045,cx)*(.58+.22*fold);
+  float bh=step(.62,fract(h*6.7))*(.07+.13*fract(h*7.9));
+  float blind=smoothstep(bh+.035,bh-.015,sy);
+  float bright=.74+.52*fract(h*11.3);
+  float vig=1.-.16*pow(abs(px-.5)*2.,3.);
+  vec3 col=warm*(glow*shade*bright*vig);
+  col*=mix(1.,.60,clamp(curtain,0.,1.));
+  col=mix(col,col*vec3(.74,.72,.68),blind);
+  return col;
 }
 float emissionStrength(float encoded){
   return encoded<.5?0.:encoded<1.5?1.8:encoded<2.5?3.6:encoded<3.5?2.4:encoded<4.5?3.2:4.2;
@@ -120,20 +169,37 @@ void main(){
   float emission=0.;
   float poolGain=0.;
   vec3 localLamp=pools(n);
+  // London mode: 0 rainy night, 1 overcast dusk, 2 overcast day.
+  float night=1.-smoothstep(.45,1.25,londonMode);
+  float rWet=.78,facadeAO=1.,lampSpecGain=0.,fresGain=0.;
   float bay=fUV.x/1.45,storey=(fUV.y+.05)/3.0;
   float cellHash=hash21(vec2(floor(bay+dataTone*.37),floor(storey))+dataTone*7.3);
-  vec3 room=warmRoom(cellHash,bay,fract(storey));
   if(londonFamily<.5){
     if(v008Cell>-.5){
-      vec3 nTS;float rough;
-      vec3 albedo=v008Alb(v008Cell,fUV,nTS,rough);
+      vec3 nTS;float rough,ao;
+      vec3 albedo=v008Alb(v008Cell,fUV,nTS,rough,ao);
       n=v008WorldNormal(n,view,v008Cell,fUV,nTS);
       float gloss=1.-rough;
-      c=albedo*(1.-.16*gloss*(.4+.6*damp));
+      // Damp brickwork: darker wet base, vertical soak and rain streaks, strongest
+      // on the lower storeys and under ledges. Glossy bricks take more wetness.
+      float soak=exp(-max(0.,fUV.y)*.55);
+      // Rain streaks, weathering patches and ground grime from cheap analytic
+      // bands: no fields sample in the masonry fragment loop.
+      float streak=smoothstep(.45,.86,.5+.5*sin(fUV.x*.71+dataTone*.57+sin(fUV.x*.19+dataTone)*1.4));
+      float wetAmt=damp*(.20+.48*soak+.36*streak);
+      float patchA=.5+.5*sin(fUV.x*.31+fUV.y*.17+dataTone*.9);
+      float grime=exp(-max(0.,fUV.y)*1.25)*(.55+.45*(.5+.5*sin(fUV.x*.43+dataTone*.31)));
+      float splash=exp(-max(0.,fUV.y)*4.5);
+      c=albedo*(.80+.20*ao)*(1.-.24*gloss*(.35+.65*damp));
+      c*=.90+.16*patchA;
+      c=mix(c,c*vec3(.63,.59,.52),clamp(grime*(.35+.65*damp)+.20*splash,0.,.62));
+      c*=1.-.12*streak*damp;
       spec=mix(.06,.55,gloss);
-      vec3 wet=c*(1.-.2*damp)+bounce*.035*damp;
-      c=mix(c,wet,.32);
-      poolGain=.52;
+      rWet=clamp(rough-wetAmt*.46-.08*grime*damp,.05,1.);
+      facadeAO=ao;
+      lampSpecGain=.45+.55*gloss;
+      fresGain=.24+.38*(1.-rough);
+      poolGain=.56;
     }else{
       float tone=clamp(floor(id+.5),0.,7.);
       vec2 local=fUV*.52+vec2(dataTone*.37,dataTone*.11);
@@ -150,17 +216,27 @@ void main(){
   }else if(londonFamily<1.5){
     vec4 trim=texture2D(londonTrim,tileUV(id,fUV*.85+vec2(0.,.07),vec2(8.,8.)));
     c=trim.rgb*(.84+.16*paint);
+    float tVar=fract(fUV.x*.37+dataTone*.19);
+    float tGrime=exp(-max(0.,fUV.y)*1.45)*(.55+.45*smoothstep(.30,.70,tVar));
+    c*=.92+.16*tVar;
+    c=mix(c,c*vec3(.64,.60,.54),clamp(tGrime*(.35+.65*damp),0.,.55));
     float encoded=floor(trim.a*255./16.+.5);
-    emission=emissionStrength(encoded);
-    poolGain=.28;
+    emission=emissionStrength(encoded)*mix(.06,1.,night);
+    poolGain=.30;
     spec=.15;
   }else if(londonFamily<2.5){
-    float lit=step(cellHash,storey<1.05?.13:.10);
+    vec3 room=warmRoom(cellHash,bay,fract(storey));
+    float lit=step(cellHash,mix(.005,storey<1.05?.13:.10,night));
     if(v008Cell>-.5){
-      vec3 nTS;float rough;
-      vec3 albedo=v008Alb(v008Cell,fUV,nTS,rough);
+      vec3 nTS;float rough,ao;
+      vec3 albedo=v008Alb(v008Cell,fUV,nTS,rough,ao);
       n=v008WorldNormal(n,view,v008Cell,fUV,nTS);
-      c=mix(albedo*.72,room,lit);
+      float fres=pow(1.-sat(dot(n,view)),4.);
+      c=mix(albedo*(.72+.5*fres),room,lit);
+      rWet=mix(rough,clamp(rough-damp*.12,.08,1.),damp);
+      facadeAO=ao;
+      lampSpecGain=.55;
+      fresGain=.5;
     }else{
       vec3 darkGlass=texture2D(londonTrim,tileUV(7.,fUV*.85+vec2(0.,.07),vec2(8.,8.))).rgb;
       c=mix(darkGlass*.72,room,lit);
@@ -178,25 +254,26 @@ void main(){
       // Cool accent strip from the placeholder generator (no longer used on
       // real chunks; kept so the fallback city still reads).
       c=vec3(.05,.62,.80);
-      emission=1.5*(.6+.4*cellHash);
+      emission=1.5*(.6+.4*cellHash)*max(.05,night);
     }else if(windowGlass>.5){
       // Lit panes from the pack get a warm procedural interior; a share stay
       // dark so the facade mixes warm rooms with dark glass (~30% lit).
-      float lit=step(cellHash,storey<1.05?.58:.37);
+      vec3 room=warmRoom(cellHash,bay,fract(storey));
+      float lit=step(cellHash,mix(.015,storey<1.05?.58:.37,night));
       vec3 darkGlass=texture2D(londonTrim,tileUV(7.,fUV*.85+vec2(0.,.07),vec2(8.,8.))).rgb;
       c=mix(darkGlass*.78,room,lit);
-      emission=mix(0.,1.15,lit);
+      emission=mix(0.,1.20,lit);
       spec=.62;
     }else{
       c=trim.rgb;
-      emission=strength;
+      emission=strength*mix(.08,1.,night);
     }
     poolGain=.14;
   }else{
     // Damp London paving: slab joints, fine grain and darker wet patches.
     c=paint*(.80-.12*damp);
     float g=texture2D(fields,P.xz*.07+.013).g;
-    float fine=texture2D(fields,P.xz*.9+.21).b;
+    float fine=.5+.5*sin(P.x*.93+P.z*.71+sin(P.x*.37+P.z*.53)*1.3);
     float dampPatch=smoothstep(.38,.7,g);
     c*=.78+.26*g+.16*fine;
     c*=1.-.20*dampPatch*damp;
@@ -207,6 +284,11 @@ void main(){
     spec=.3+.4*damp;
   }
   vec3 emissionColor=c;
+  if(lampSpecGain>0.)c+=lampSpecular(n,view,rWet)*lampSpecGain*facadeAO;
+  if(fresGain>0.){
+    float fres=pow(1.-sat(dot(n,view)),5.);
+    c+=bounce*fres*fresGain*mix(.25,1.,damp);
+  }
   float sh=surfaceLight(P,n);
   float nl=max(0.,dot(n,sun));
   float shine=pow(max(0.,dot(normalize(view+sun),n)),mix(36.,112.,spec));
@@ -218,27 +300,44 @@ void main(){
 }`
 
 let v008=null
+const v008Materials=new Set()
+function applyV008(m){
+  const u=m.uniforms
+  u.londonV008Albedo.value=v008?v008.albedo:null
+  u.londonV008Normal.value=v008?v008.normal:null
+  u.londonV008Rough.value=v008?v008.rough:null
+  u.londonV008Rect.value=v008?v008.rects:Array.from({length:6},()=>new T.Vector4(0,0,1,1))
+  u.londonV008Scale.value=v008?v008.scales:new Array(6).fill(.5)
+  u.londonV008HasAO.value=v008&&v008.hasAO?1:0
+}
 export function setLondonV008(v){
+  const prev=v008
   v008=v&&v.albedo&&v.normal&&v.roughness&&v.tiles?{
     albedo:v.albedo,normal:v.normal,rough:v.roughness,
     rects:v.tiles.map(t=>new T.Vector4(...t.contentRectUV)),
     scales:v.tiles.map(t=>1/t.tileMetres),
+    hasAO:!!v.hasAO,
   }:null
+  for(const m of v008Materials)applyV008(m)
+  return prev
 }
+export function londonV008State(){return v008}
 
 export function londonMaterial(uniforms,family,atlases){
   const m=new T.ShaderMaterial({
     vertexShader:common+vertex,
     fragmentShader:common+fragment,
-    uniforms:{...uniforms,londonMasonry:{value:atlases.masonry},londonData:{value:atlases.data},londonTrim:{value:atlases.trim},lampShadowAtlas:uniforms.lampShadowAtlas,lampShadowVP:uniforms.lampShadowVP,lampPositionRadius:uniforms.lampPositionRadius,lampColourPower:uniforms.lampColourPower,londonFamily:{value:family},
+    uniforms:{...uniforms,londonMasonry:{value:atlases.masonry},londonData:{value:atlases.data},londonTrim:{value:atlases.trim},lampShadowAtlas:uniforms.lampShadowAtlas,lampShadowVP:uniforms.lampShadowVP,lampPositionRadius:uniforms.lampPositionRadius,lampColourPower:uniforms.lampColourPower,londonMode:uniforms.londonMode??{value:0},londonFamily:{value:family},
       londonV008Albedo:{value:v008?v008.albedo:null},londonV008Normal:{value:v008?v008.normal:null},londonV008Rough:{value:v008?v008.rough:null},
       londonV008Rect:{value:v008?v008.rects:Array.from({length:6},()=>new T.Vector4(0,0,1,1))},
-      londonV008Scale:{value:v008?v008.scales:new Array(6).fill(.5)}},
+      londonV008Scale:{value:v008?v008.scales:new Array(6).fill(.5)},
+      londonV008HasAO:{value:v008&&v008.hasAO?1:0}},
     defaultAttributeValues:{tileCell:[-1]},
     side:T.DoubleSide,
   })
   m.name=['London masonry','London trim','London glass','London glow'][family]||'London surface'
   m.userData.own=false
+  v008Materials.add(m)
   return m
 }
 
@@ -284,6 +383,7 @@ void main(){
   vec3 c=base*(ambientLight(wn,P)+(nl+.12)*sh*keyLight+bounce*.07);
   c+=base*local*1.85;
   c+=mix(vec3(.95,.96,1.),albedo,.55)*local*wet*(.45+.55*lampsOn);
+  c+=lampSpecular(wn,view,mix(rough,.12,damp*.5))*(.35+.65*(1.-rough))*(.5+.5*damp);
   float fres=pow(1.-sat(dot(wn,view)),4.);
   c+=base*bounce*fres*wet*.6;
   gl_FragColor=vec4(aerial(c,P),1.);
@@ -291,7 +391,7 @@ void main(){
 export function londonHeroMaterial(uniforms,textures){
   const m=new T.ShaderMaterial({
     vertexShader:heroVertex,
-    fragmentShader:common+heroDecl+lampCode+heroFragment,
+    fragmentShader:common+heroDecl+lampCode+lampSpecularCode+heroFragment,
     uniforms:{...uniforms,halfColor:{value:textures.half_light_color},halfNormal:{value:textures.half_light_normal},halfRough:{value:textures.half_light_rough}},
     side:T.DoubleSide,
     polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,
@@ -313,17 +413,19 @@ void main(){
 }`
 const heroGlowFragment=`
 uniform float lampsOn;
+uniform float londonMode;
 varying vec3 P,tint;
 void main(){
   float strength=tint.b<.8?3.0:1.7;
-  vec3 c=tint*strength*(.80+.20*lampsOn);
+  float dayDim=mix(1.,.08,smoothstep(.5,1.3,londonMode));
+  vec3 c=tint*strength*(.80+.20*lampsOn)*dayDim;
   gl_FragColor=vec4(aerial(c,P),1.);
 }`
 export function londonHeroGlowMaterial(uniforms){
   const m=new T.ShaderMaterial({
     vertexShader:heroGlowVertex,
     fragmentShader:common+heroGlowFragment,
-    uniforms:{...uniforms},
+    uniforms:{...uniforms,londonMode:uniforms.londonMode??{value:0}},
     side:T.DoubleSide,
     polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,
   })

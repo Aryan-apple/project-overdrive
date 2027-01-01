@@ -1,7 +1,8 @@
 # Public repository licence record
 
 Checked on 2026-12-22 (second sync) for the `public` branch. Updated 2027-01-01
-for the licence boundary, London kit provenance and the public history record.
+for the licence boundary, London kit provenance, the AccuCities district blocks and
+the public history record.
 This file lists the third-party items in the public tree, and the items left
 out on purpose. No paid asset is in the project.
 
@@ -45,6 +46,7 @@ The public tree combines:
 | Project Overdrive London street-level detail kit v009 | `game/public/london/v009/` (`detail-kit.json`, `manifest.json`, `placements.json`, `exports/` 28 GLBs, `README.md`) | Original PROJECT OVERDRIVE work made for this project by our own scripts; MIT under the root [LICENCE](LICENCE) | No third-party credit needed. `detail-kit.json` states: "Original PROJECT OVERDRIVE asset". | YES | Original work. |
 | Project Overdrive London shop interior rooms v009b | `game/public/london/v009b_interiors/` (`interiors-kit.json`, `manifest.json`, `placements.json`, `exports/` 14 GLBs, `README.md`) | Original PROJECT OVERDRIVE work made for this project by our own scripts; MIT under the root [LICENCE](LICENCE) | No third-party credit needed. `interiors-kit.json` states: "Original PROJECT OVERDRIVE asset". | YES | Original work. |
 | Project Overdrive loading plates | `game/public/plates/1.webp` to `9.webp` | Original PROJECT OVERDRIVE work | No third-party credit needed. Recorded in `game/CREDITS.md`. | YES | Original renders; in the public tree at tag `v0.2.0` (commit `6e2899e`). |
+| AccuCities London TQ3280 NE district blocks | `game/public/london/accucities/` (`AccuCities_TQ3280NE_mid.glb`, `AccuCities_TQ3280NE_far.glb`, `README.txt`) | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Source: free AccuCities Textured Sample (TQ3280), https://accucities.com/product/tq3280-free-textured-3d-london-sample (Fab listing: https://www.fab.com/listings/201c29d9-7bcb-4339-b921-200178d19601) | Credit line: "3D London sample model by 3D London | AccuCities (TQ3280, NE tile), modified: decimated, diffuse atlas downscaled, recentred and exported to GLB in Blender." Changes are stated in `game/CREDITS.md` and `README.txt`; adaptations are shared under CC BY-SA 4.0. Credit is also in `game/CREDITS.md` and the credits screen. | YES | CC BY-SA 4.0 allows redistribution with attribution and share-alike. The derived GLBs stay CC BY-SA 4.0, not MIT. Raw uasset/FBX source files are not published. |
 | Contributor Covenant 2.1 text (contact section adapted) | `CODE_OF_CONDUCT.md` | CC BY 4.0, © Contributor Covenant authors (https://www.contributor-covenant.org) | Attribution kept at the end of `CODE_OF_CONDUCT.md`. | YES | CC BY 4.0 allows reuse with attribution. |
 | Project Overdrive code and docs | Everything else in this tree | MIT | [LICENCE](LICENCE) | YES | Our own work. |
 
@@ -56,7 +58,7 @@ in this tree. Their own licences apply when `npm install` fetches them.
 
 | Item | Licence or terms | Published | Why |
 | --- | --- | --- | --- |
-| AccuCities Textured Sample (free Fab download, used in the Unreal project; no asset was bought) | Fab / AccuCities licence. The sample is free to use, but the licence forbids sharing the files. | NO | Licensed, not bought. Redistribution in a public repository is not allowed by the licence. It is not in the browser game. The Unreal project is frozen and excluded. |
+| AccuCities Textured Sample raw Unreal uasset/FBX source (free Fab download, used in the private Unreal project; no asset was bought) | Raw source files are kept off the public tree. The converted TQ3280 NE district GLBs are published under CC BY-SA 4.0 in section 2. | NO | Raw source files are not published. Only the decimated, converted GLBs in `game/public/london/accucities/` are public, under CC BY-SA 4.0. The rest of the Unreal project is frozen and excluded. |
 | Mixamo-sourced rig and animation: `elias.glb` (3,269,464 B) and `elias_animations.glb` (7,618,436 B) from `game/src/campaign/data/characters/` | Adobe Mixamo terms. The rigs are free to use, but the licence forbids sharing the source rig and animation files. | NO | Licensed, not bought. Removed from the public export. The folder stays with its `README.md` only. The stand-in figures are used when no model file is present. |
 | `game/src/campaign/characters.js` bone map (`mixamorig:` names) | Our own retargeting code; no Mixamo file, mesh or clip inside. | YES (code only) | The code file is our own MIT work. It contains no rig or animation data. |
 | Unreal project `PROJECT_OVERDRIVE` (Content, Maps/London, AccuCities maps, Strada Unreal content, Source, Binaries) | Mixed; includes third-party and AccuCities material; frozen. | NO | Not part of the browser game. Not licence-cleared for publication. |
@@ -116,8 +118,9 @@ http://creativecommons.org/licenses/by/4.0/
 - This check reads the project licence records (`docs/knowledge/assets/licences.md`,
   `game/CREDITS.md`, the London pack `manifest.json`) and the local tree. It did
   not re-audit the binary contents of the STRADA, OFL and CC BY files.
-- The AccuCities Textured Sample is free to use, but its licence forbids
-  sharing the files. It is not publishable here. No paid asset is in the
-  project.
+- The converted AccuCities TQ3280 NE district GLBs are in
+  `game/public/london/accucities/` under CC BY-SA 4.0 with the credit line and
+  change note in section 2. Raw uasset/FBX source files are not published.
+  No paid asset is in the project.
 - Third-party names and links in the design and pipeline docs are references
   and credit lines only. Their assets are not in this tree.

@@ -42,8 +42,8 @@ npm run dev
 
 Yes. Project Overdrive code and docs are MIT licensed. The prototype has no
 paid features, no ads and no purchases. No paid asset is in the project. The
-AccuCities sample and Mixamo rigs are free to use, but their licences forbid
-sharing the files.
+raw AccuCities Unreal source and Mixamo rigs are not shared; the converted
+AccuCities TQ3280 NE district GLBs are published under CC BY-SA 4.0.
 
 ## Why do the design documents talk about Roblox and Unreal?
 

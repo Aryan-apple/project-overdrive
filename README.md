@@ -216,10 +216,11 @@ asset kits exist in the project:
 | Street-life kit v011 | Phone booths, post boxes, cafe sets, planters, bollards and bus stops. In progress in the private working tree; not in this snapshot. |
 
 The public tree is a subset of the working tree. Some licensed assets cannot be
-shared. No paid asset is in the project. The AccuCities sample and Mixamo
-rigs are free to use, but their licences forbid sharing the files.
-[PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) lists what is left out and
-why.
+shared. No paid asset is in the project. The raw AccuCities Unreal source and Mixamo
+rigs are not shared. The converted AccuCities TQ3280 NE district GLBs are in
+`game/public/london/accucities/` under CC BY-SA 4.0.
+[PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) lists the licences and what
+is left out.
 
 ## How the work is organised
 
@@ -335,10 +336,10 @@ owner's approval. Open an issue to propose it.
   and Tower Bridge) are CC0 1.0: they derive from 3DMR models 117 and 122 by
   ysimonx (CC0 1.0) and ambientCG textures (CC0 1.0). Courtesy note: footprint
   data © OpenStreetMap contributors (ODbL).
-- Items that are not cleared for publication (such as the AccuCities sample
-  and Mixamo-sourced character files) are not included. They are free to use,
-  but their licences forbid sharing the files. No paid asset is in the project.
-  See [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md).
+- Raw AccuCities Unreal source files and Mixamo-sourced character files are not
+  included. The converted AccuCities TQ3280 NE district blocks are included
+  under CC BY-SA 4.0. No paid asset is in the project. See
+  [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md).
 
 [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) lists every third-party
 item, its credit line, its licence notice and every item left out on purpose.

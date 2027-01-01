@@ -17,9 +17,11 @@
 //     if(activeBuildings())this.kit=applyKitCity(this)
 import * as T from 'three'
 import {heading,roadPoint,altitude} from './route.js'
-import {packChunk} from './london-pack.js'
+import {packChunk,activePack} from './london-pack.js'
 import {setLondonV008} from './london-surface.js'
+import {buildV007Architecture,buildV001Architecture,mergeArchGeometry,archTriangles} from './london-architecture.js'
 import {riverPatches} from './maps/london.js'
+import {loadAccuCities,mountAccuCitiesBackground} from './london-accucities.js'
 
 const SINK=0.06                       // kit base sits 6 cm under the pavement top
 const FAMILIES=['masonry','trim','glass','glow']
@@ -77,6 +79,11 @@ export async function loadLondonBuildings(base){
     console.warn('London v008 pages not loaded, v001 atlas fallback',e)
     a.v008=null
     setLondonV008(null)
+  }
+  try{
+    await loadAccuCities(new URL('../accucities/',base).href)
+  }catch(e){
+    console.warn('AccuCities background district not loaded',e)
   }
   return a
 }
@@ -265,12 +272,24 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
       }
     }
   }
-  const lods=acc.map(g=>{
+  // Procedural architecture overlay (owned lane, src/london-architecture.js):
+  // deep window surrounds, balconettes, storey bands, roofline parapets,
+  // roof stacks, hanging signs and infill fronts. Merged into the same four
+  // family geometries below: zero extra draw calls.
+  let arch=null
+  if(active?.kit===kit){
+    arch=buildV007Architecture({chunk:i,blocks,kit,v009:null,useV008:!!active.v008})
+  }
+  const lods=acc.map((g,k)=>{
     const out={}
     for(const [fam,a] of Object.entries(g)){const geo=a.geometry();if(geo)out[fam]=geo}
+    if(arch&&k<2){
+      for(const [fam,xg] of Object.entries(arch.lods[k]||{}))out[fam]=mergeArchGeometry(out[fam]||null,xg)
+    }
     return out
   })
-  return {chunk:i,blocks:blocks.length,lods,tris:{lod0:tris0,lod1:tris1,lod2:tris2}}
+  return {chunk:i,blocks:blocks.length,lods,tris:{lod0:tris0,lod1:tris1,lod2:tris2},
+    arch:arch?{tris:arch.tris,infillTris:arch.infillTris}:null}
 }
 
 // Swap the grey-box chunk meshes of chunks 15-41 for the v007 kit. Returns a
@@ -281,7 +300,7 @@ export function applyKitCity(city){
   if(city.kit)return null                      // already applied
   const plan=a.plan
   const first=plan?.range?.firstChunk??15,last=plan?.range?.lastChunk??41
-  const summary={chunks:0,blocks:0,openChunks:[],tris:{lod0:0,lod1:0,lod2:0},draws:0,replacedGrey:0,skipped:[]}
+  const summary={chunks:0,blocks:0,archTris:0,archInfillTris:0,openChunks:[],tris:{lod0:0,lod1:0,lod2:0},draws:0,replacedGrey:0,skipped:[]}
   for(let i=first;i<=last;i++){
     const blocks=a.byChunk[i]||[]
     const rec=city.chunks?.[i]
@@ -321,7 +340,64 @@ export function applyKitCity(city){
     if(!box.isEmpty())rec.box=box
     summary.chunks++
     summary.blocks+=blocks.length
+    if(built.arch){
+      summary.archTris+=(built.arch.tris.lod0||0)+(built.arch.tris.lod1||0)
+      summary.archInfillTris+=built.arch.infillTris||0
+    }
   }
+  applyV001Architecture(city,a,summary)
+  mountAccuCitiesBackground(city)
   city.kit=summary
   return summary
+}
+
+// v001 terraces (chunks 0-14, including the Half Light benchmark block): add
+// stone window surrounds, first-floor balconettes, cornices, dentils, parapet
+// piers, dormers, party pilasters, drainpipes, hanging signs and fascia
+// ledges. Merge into the existing packed LDN1 mesh per family so the draw
+// call count stays the same. No-op when the real pack is not loaded (tests).
+function applyV001Architecture(city,a,summary){
+  const pack=activePack()
+  if(!pack?.chunks)return
+  const useV008=!!a.v008
+  for(let i=0;i<=14;i++){
+    const blocks=(pack.manifest?.chunkTable?.[i]?.blocks||[]).filter(b=>b.kind==='terrace')
+    if(!blocks.length)continue
+    const rec=city.chunks?.[i]
+    if(!rec)continue
+    // Replace the old v005 ground-floor card mesh with the merged real
+    // shopfront geometry. v005 spill/halo glow stays (it still lights the
+    // pavement in front of the same bays).
+    for(let k=0;k<2;k++){
+      const arr=rec.extras?.[k]
+      if(!arr)continue
+      for(let n=arr.length-1;n>=0;n--){
+        const m=arr[n]
+        if(m.userData?.family!=='shop_opaque')continue
+        const g=m.geometry
+        const tris=g?.index?g.index.count/3:(g?.attributes?.position?g.attributes.position.count/3:0)
+        if(m.parent)m.parent.remove(m)
+        if(g?.dispose)g.dispose()
+        arr.splice(n,1)
+        city.triangles-=tris
+        city.drawables=Math.max(0,city.drawables-1)
+        summary.v005ShopCardsRemoved=(summary.v005ShopCardsRemoved||0)+1
+      }
+    }
+    const built=buildV001Architecture({chunk:i,blocks,useV008})
+    for(const lod of [0,1]){
+      for(const [fam,xg] of Object.entries(built.lods[lod]||{})){
+        const mesh=(rec.groups?.[lod]||[]).find(m=>m.userData?.family===fam&&!String(m.name||'').startsWith('London v007 '))
+        if(!mesh)continue
+        const old=mesh.geometry
+        const merged=mergeArchGeometry(old,xg)
+        mesh.geometry=merged
+        if(old&&old!==merged&&old.dispose)old.dispose()
+        if(rec.box&&merged.boundingBox)rec.box.union(merged.boundingBox)
+        const added=archTriangles(xg)
+        city.triangles+=added
+        summary.archTris+=added
+      }
+    }
+  }
 }

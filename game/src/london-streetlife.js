@@ -22,6 +22,91 @@ export function setActiveStreetlife(kit){
   return active
 }
 
+// District rollout 2027-01: the same v011 kit pieces and the same per-chunk
+// merged mesh path, redistributed by canon district. Ranges follow the built
+// v007 placement districts (with the canon five sector joins): North 0-550,
+// Westminster 550-1100, South Bank 1100-1650, City 1650-2150, Docklands
+// 2150-2630 and the return yard 2830-2900, Canary Wharf 2630-2830, Camden
+// return 2900-3300. Mayfair is a restrained row-level language at the City
+// edge only (mansion/stucco blocks), never a new district set or sign.
+export const STREETLIFE_PROFILES={
+  north:{
+    label:'North London / The Half Light',range:[0,550],
+    cafe:true,floristPlanters:1,bookshopPlanters:2,entrancePlanters:1,extraShop:null,
+    phoneChunks:[0,2,4,6],postChunks:[1,4],busChunks:[2],bollardSpacing:14,
+    legacy:{cafe:.38,planter:.36},lamp:'warm sodium, dense mixed street life',
+  },
+  westminster:{
+    label:'Westminster',range:[550,1100],
+    cafe:false,floristPlanters:0,bookshopPlanters:0,entrancePlanters:0,extraShop:null,
+    phoneChunks:[],postChunks:[7,10,13],busChunks:[7,10,13],bollardSpacing:20,
+    legacy:{cafe:.05,planter:.63},lamp:'warm cream stone, lower civic density',
+  },
+  'south-bank':{
+    label:'South Bank',range:[1100,1650],
+    cafe:true,floristPlanters:1,bookshopPlanters:2,entrancePlanters:1,
+    extraShop:/shop_wide_double_window|shop_wide_awning_shelf/,
+    phoneChunks:[18],postChunks:[16,18],busChunks:[17],bollardSpacing:12,
+    legacy:{cafe:.48,planter:.40},lamp:'warm riverside, densest cafe and planter mix',
+  },
+  mayfair:{
+    label:'Mayfair edge (restrained City-edge stone and stucco)',range:null,
+    cafe:false,floristPlanters:1,bookshopPlanters:1,entrancePlanters:1,extraShop:null,
+    phoneChunks:[],postChunks:[],busChunks:[],bollardSpacing:9.5,
+    legacy:null,lamp:'cream formal, quiet expensive frontage',
+  },
+  city:{
+    label:'City of London',range:[1650,2150],
+    cafe:false,floristPlanters:0,bookshopPlanters:1,entrancePlanters:0,extraShop:null,
+    phoneChunks:[],postChunks:[22],busChunks:[22],bollardSpacing:9.5,
+    legacy:null,lamp:'cool LED, tight minimal kerb line',
+  },
+  docks:{
+    label:'Docklands film set, yards and dock basin',range:[[2150,2630],[2830,2900]],
+    cafe:false,floristPlanters:0,bookshopPlanters:0,entrancePlanters:0,extraShop:null,
+    phoneChunks:[],postChunks:[30],busChunks:[29],bollardSpacing:26,
+    legacy:null,lamp:'dim warm industrial, sparse working street',
+  },
+  canary:{
+    label:'Canary Wharf',range:[2630,2830],
+    cafe:false,floristPlanters:0,bookshopPlanters:0,entrancePlanters:0,extraShop:null,
+    phoneChunks:[],postChunks:[],busChunks:[33],bollardSpacing:15,
+    legacy:null,lamp:'cool white corporate, regular plaza rhythm',
+  },
+  camden:{
+    label:'Camden return',range:[2900,3300],
+    cafe:true,floristPlanters:1,bookshopPlanters:2,entrancePlanters:1,
+    extraShop:/shop_wide_double_window|shop_narrow_lit_door/,
+    phoneChunks:[36,38],postChunks:[37,40],busChunks:[36,39],bollardSpacing:12.5,
+    legacy:{cafe:.42,planter:.40},lamp:'warm residential, dense shop-front greenery',
+  },
+}
+
+export function streetDistrictAt(st){
+  if(!Number.isFinite(st))return 'north'
+  const d=((st%3300)+3300)%3300
+  if(d<550)return 'north'
+  if(d<1100)return 'westminster'
+  if(d<1650)return 'south-bank'
+  if(d<2150)return 'city'
+  if(d<2630)return 'docks'
+  if(d<2830)return 'canary'
+  if(d<2900)return 'docks'
+  return 'camden'
+}
+
+export function streetlifeRowDistrict(row,block){
+  const d=row?.district||''
+  const a=block?.asset||row?.blockAsset||''
+  if(d==='city'&&/^(mansion_block|stucco_bay)/.test(a))return 'mayfair'
+  if(d==='south-bank')return 'south-bank'
+  if(d==='city')return 'city'
+  if(d==='canary')return 'canary'
+  if(d==='docklands-film'||d==='docklands-yard')return 'docks'
+  if(d==='camden-return')return 'camden'
+  return streetDistrictAt(((row?.chunk??0)*80)+40)
+}
+
 export async function loadLondonStreetlife(base){
   const res=await fetch(base+'streetlife-kit.json')
   if(!res.ok)throw new Error('streetlife kit HTTP '+res.status)
@@ -116,15 +201,17 @@ function blocked(st,side){
 function planChunk(blocks,chunk,kit){
   const out=[]
   const start=chunk*80,end=Math.min(start+80,3300)
-  const add=(piece,st,side,lat,scale=1,yaw=0)=>{
+  const add=(piece,st,side,lat,scale=1,yaw=0,district)=>{
     if(!kit.pieces[piece]||blocked(st,side))return
     const f=pavementFrame(st,side,lat)
-    out.push({piece,f,scale,yaw})
+    out.push({piece,f,scale,yaw,district:district||streetDistrictAt(st),st,side})
   }
-  // Never spawn inside the City tunnel chunks.
-  if(chunk===26)return out
+  // Never spawn inside the City tunnel or across the loop seam.
+  if(chunk===26||chunk===41)return out
 
   // 1) Context-aware placements outside real v009 storefronts & entrances.
+  // The same matches as before, filtered by each canon district's profile so
+  // pavement cafes are a South Bank / Camden / North read, not a City one.
   const ab=activeBuildings()
   const v9=activeDetails()
   const kb=ab?.byChunk?.[chunk]||[]
@@ -137,14 +224,22 @@ function planChunk(blocks,chunk,kit){
     const dc=(b.d0+b.d1)/2
     const st=dc+(side>0?-row.bayCentreX:row.bayCentreX)
     const v=row.variant||''
+    const district=streetlifeRowDistrict(row,b)
+    const prof=STREETLIFE_PROFILES[district]||STREETLIFE_PROFILES.north
     const frontLat=Math.max(6.8,(b.front||9.6)-1.65)
     if(/counter_cafe|bakery_awning/.test(v)){
-      add('cafe_set',st,side,frontLat,1.0,((Math.round(st*7)%5)-2)*0.06)
-    }else if(/florist|bookshop/.test(v)){
-      add('street_planter',st-1.15,side,(b.front||9.6)-0.95,0.96,0)
-      if(/bookshop/.test(v))add('street_planter',st+1.15,side,(b.front||9.6)-0.95,0.92,0)
+      if(prof.cafe)add('cafe_set',st,side,frontLat,1.0,((Math.round(st*7)%5)-2)*0.06,district)
+    }else if(/florist/.test(v)){
+      if(prof.floristPlanters>0)add('street_planter',st-1.15,side,(b.front||9.6)-0.95,0.96,0,district)
+    }else if(/bookshop/.test(v)){
+      if(prof.bookshopPlanters>0){
+        add('street_planter',st-1.15,side,(b.front||9.6)-0.95,0.96,0,district)
+        if(prof.bookshopPlanters>1)add('street_planter',st+1.15,side,(b.front||9.6)-0.95,0.92,0,district)
+      }
     }else if(/entrance_porch_stone|entrance_terrace_camden/.test(v)){
-      add('street_planter',st+0.95,side,(b.front||9.6)-0.85,0.88,0)
+      if(prof.entrancePlanters>0)add('street_planter',st+0.95,side,(b.front||9.6)-0.85,0.88,0,district)
+    }else if(prof.extraShop&&prof.extraShop.test(v)){
+      add('street_planter',st-1.05,side,(b.front||9.6)-0.95,0.90,0,district)
     }
   }
 
@@ -156,47 +251,84 @@ function planChunk(blocks,chunk,kit){
       const side=b.side||1,w=b.d1-b.d0
       if(w<6)continue
       const dc=(b.d0+b.d1)/2
+      const district=streetDistrictAt(dc)
+      const leg=STREETLIFE_PROFILES[district]?.legacy
+      if(!leg)continue
       const frontLat=Math.max(6.7,(b.front||9.6)-1.75)
       const r=rng()
-      if(r<0.38){
-        add('cafe_set',dc,side,frontLat,1.0,(rng()-0.5)*0.12)
-      }else if(r<0.74){
-        add('street_planter',dc-1.6,side,(b.front||9.6)-0.95,0.95,0)
-        add('street_planter',dc+1.6,side,(b.front||9.6)-0.95,0.92,0)
+      if(r<leg.cafe){
+        add('cafe_set',dc,side,frontLat,1.0,(rng()-0.5)*0.12,district)
+      }else if(r<leg.cafe+leg.planter){
+        add('street_planter',dc-1.6,side,(b.front||9.6)-0.95,0.95,0,district)
+        add('street_planter',dc+1.6,side,(b.front||9.6)-0.95,0.92,0,district)
       }
     }
   }
 
-  // 3) Iconic red K6 phone booths (bright warm focal points every ~2-3 chunks).
-  if(chunk%2===0&&chunk!==26&&chunk!==41){
-    const side=chunk%4===0?1:-1
-    const st=start+24+(chunk%3)*12
-    add('phone_booth',st,side,7.35,1.02,0)
+  // 3) Westminster park edge: greenery, no cafe clutter on the park strip.
+  if(chunk===8||chunk===9){
+    for(const d of [664,704,744]){
+      if(d>=start&&d<end)add('street_planter',d,-1,6.8,0.95,0,'westminster')
+    }
   }
 
-  // 4) Iconic Victorian red pillar post boxes (offset from phone booths).
-  if(chunk%3===1&&chunk!==26&&chunk!==41){
-    const side=chunk%2===0?1:-1
+  // 4) Canary Wharf: one clean formal planter per lobby block front.
+  for(const b of kb){
+    if(b.district!=='canary'||!/^canary_wharf/.test(b.asset||''))continue
+    if(!Number.isFinite(b.d0)||!Number.isFinite(b.d1))continue
+    const side=b.side||1,w=b.d1-b.d0,dc=(b.d0+b.d1)/2
+    if(w<5)continue
+    const off=(Math.round(b.d0*7)%2===0?1:-1)*Math.max(2.6,w/2-2.8)
+    add('street_planter',dc+off,side,Math.max(6.6,(b.front||9.6)-1.4),0.98,0,'canary')
+  }
+
+  // 5) Iconic red K6 phone booths: North, South Bank story stop, Camden only.
+  {
+    const st=chunk===18?start+36:start+24+(chunk%3)*12
+    const k=streetDistrictAt(st)
+    if(STREETLIFE_PROFILES[k]?.phoneChunks?.includes(chunk)){
+      const side=k==='south-bank'?1:(chunk%4===0?1:-1)
+      add('phone_booth',st,side,7.35,1.02,0,k)
+    }
+  }
+
+  // 6) Victorian red pillar post boxes, district-by-district (City one only).
+  {
     const st=start+48
-    add('post_box',st,side,6.15,1.02,0)
+    const k=streetDistrictAt(st)
+    if(STREETLIFE_PROFILES[k]?.postChunks?.includes(chunk)){
+      const side=k==='westminster'&&chunk===13?1:(chunk%2===0?1:-1)
+      add('post_box',st,side,6.15,1.02,0,k)
+    }
   }
 
-  // 5) Classic London bus stops with glowing backlit timetable shelters.
-  if((chunk===2||chunk===7||chunk===13||chunk===17||chunk===22||chunk===29||chunk===36||chunk===39)&&start+56<end){
-    const side=chunk%2===0?1:-1
-    add('bus_stop',start+54,side,7.95,1.0,0)
+  // 7) Bus stops: Westminster transit, South Bank, City, docks, Canary, Camden.
+  {
+    const st=start+54
+    const k=streetDistrictAt(st)
+    if(start+56<end&&STREETLIFE_PROFILES[k]?.busChunks?.includes(chunk)){
+      const side=(k==='south-bank'||(k==='westminster'&&chunk===13))?1:(chunk%2===0?1:-1)
+      add('bus_stop',st,side,7.95,1.0,0,k)
+    }
   }
 
-  // 6) Rhythmic cast-iron London bollards with brass collars along the kerb edge.
-  if(chunk!==26&&chunk!==41){
-    for(const side of [-1,1]){
-      for(let d=start+10;d<end-6;d+=14){
-        add('london_bollard',d,side,5.28,1.0,0)
-      }
+  // 8) Cast-iron bollards with brass collars: spacing follows the district
+  //    (tight City kerb, open Westminster, sparse working docks, clean Canary).
+  for(const side of [-1,1]){
+    let d=start+10
+    while(d<end-6){
+      const k=streetDistrictAt(d)
+      add('london_bollard',d,side,5.28,1.0,0,k)
+      d+=STREETLIFE_PROFILES[k]?.bollardSpacing||14
     }
   }
 
   return out
+}
+
+export function planStreetlifeChunk(blocks,chunk,kit=active?.kit){
+  if(!kit?.pieces)return []
+  return planChunk(blocks||[],chunk,kit)
 }
 
 function append(acc,mesh,f,scale,yaw){

@@ -3,6 +3,13 @@
 This file lists the public releases and the internal milestones that led to
 them. Dates are in 2026 and 2027.
 
+## London district rollout — 2027-01-01
+
+- Rolled the existing v009 detail rows, v009b rooms and v011 street-life kit across every built London street chunk (0-40; City tunnel chunk 26 and seam chunk 41 stay clear) with per-district placement profiles in `game/src/london-streetlife.js`. No new kit, asset, texture, material, licence row or draw path is added: v011 still builds one merged vertex-colour LOD0/LOD1 mesh per chunk (80 meshes).
+- District furniture density now differs: North/Half Light keeps the benchmark mix; Westminster drops phone boxes and cafes for park planters, green/cream tone and wider bollard spacing; South Bank gets dense cafes/planters and its phone/post/bus stops on the building side; Mayfair language stays restrained on City-edge stone/stucco rows only with no Mayfair set or sign; City has a tight bollard line, two bookshop planters and no cafes/phones; Docklands is sparse with dim warm fixtures; Canary Wharf has formal lobby planters, a bus stop and cool-white fixtures/lobby panes; Camden gets dense warm cafes/planters and two phone boxes.
+- Added per-district lamp spacing and warm/cool balance in `game/src/london-districts.js` (cool white City/Canary fixtures, warm dim docks, dense warm South Bank, cream Mayfair edge, warm Camden; City office ground-floor lobby panes and Canary lobby panes tuned) and district sign/awning tone palettes reusing existing trim materials in `game/src/london-architecture.js`.
+- Extended `game/tests/london-streetlife.test.js` with rollout coverage, district furniture mix/density, fixture balance and palette reuse tests. Recorded every district choice and its reason in `docs/pipeline/OVERDRIVE_LONDON_ART_ASSETS.md` section 10. No STRADA, gameplay, map, v004 parked-car or AccuCities changes.
+
 ## London street detail, interiors and street-life pass — 2027-01-01
 
 - Wired the v009 street-level detail kit and the v009b shop interior rooms into the London build through `game/src/london-buildings.js`, `game/src/london-interiors.js` and `game/src/city.js`. Both merge into the existing v007 family meshes; no new material family or draw call is added. The four room states share one packed index buffer so mirror/main switches only change `drawRange` and do not re-upload indices per frame.

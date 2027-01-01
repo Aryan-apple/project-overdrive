@@ -58,6 +58,37 @@ export function v7Panes(kit,name,lim=3.4){
   return out
 }
 
+// District lamp balance, 2027-01 rollout. Spacing and warm/cool colour drive
+// the same v007 fixtures, 8 lamp pools, halos and pavement spill as before.
+// South Bank stays the dense warm riverside; City and Canary Wharf use cool
+// white pools; the docks are dim, sparse and amber; the City-edge stone and
+// stucco blocks get the restrained cream Mayfair-edge balance.
+export const DISTRICT_LAMPS={
+  'south-bank':{spacing:7.4,colour:[255,204,142],radius:7.2,strength:1.04,dim:false},
+  mayfair:{spacing:8.6,colour:[255,218,174],radius:7.0,strength:1.02,dim:false},
+  city:{spacing:11.2,colour:[206,224,255],radius:7.4,strength:1.04,dim:false},
+  docks:{spacing:13.0,colour:[255,194,124],radius:8.2,strength:1.16,dim:true},
+  canary:{spacing:10.4,colour:[204,224,255],radius:7.4,strength:1.08,dim:false},
+  camden:{spacing:8.0,colour:[255,194,126],radius:7.1,strength:1.06,dim:false},
+}
+
+export function districtFixtureGroup(ci,b){
+  const dist=b?.district||''
+  const a=b?.asset||''
+  if(dist==='south-bank')return 'south-bank'
+  if(dist==='city')return /^(mansion_block|stucco_bay)/.test(a)?'mayfair':'city'
+  if(dist==='canary'||/^canary_wharf/.test(a))return 'canary'
+  if(/^docklands/.test(dist)||/^docklands/.test(a))return 'docks'
+  if(dist==='camden-return')return 'camden'
+  if(ci>=15&&ci<=20)return 'south-bank'
+  if(ci>=21&&ci<=25)return 'city'
+  if(ci===26)return 'city'
+  if(ci>=27&&ci<=32)return 'docks'
+  if(ci===33||ci===34)return 'canary'
+  if(ci===35)return 'docks'
+  return 'camden'
+}
+
 let fixCache=null,fixKey=null
 // Deterministic wall lamps on every v007 block front (chunks 15-41). Shape
 // matches the manifest fixture records the renderer already consumes
@@ -74,22 +105,21 @@ export function districtFixtures(){
     for(const b of blocks){
       if(!(Number.isFinite(b.d0)&&Number.isFinite(b.d1)&&Number.isFinite(b.front)))continue
       const side=b.side||1,w=b.d1-b.d0,dc=(b.d0+b.d1)/2,a=b.asset||''
-      const dim=/^(docklands|canary_wharf)/.test(a)
-      const south=ci>=15&&ci<=20
-      const spacing=dim?11.5:south?7.4:13.2
+      const group=districtFixtureGroup(ci,b)
+      const prof=DISTRICT_LAMPS[group]||DISTRICT_LAMPS.camden
+      const spacing=prof.spacing
       const n=Math.max(1,Math.round(w/spacing))
       const seed=(Math.round(b.d0*13)*2654435761+Math.round(b.front*7)*97+ci*31)>>>0
       const rng=random(seed)
       const baseY=altitude(dc)+.12
       for(let k=0;k<n;k++){
         const st=b.d0+(k+.5)*w/n
-        const y0=dim?3.15+rng()*.45:2.95+rng()*.35
+        const y0=prof.dim?3.15+rng()*.45:2.95+rng()*.35
         const f=facadeFrame(st,side,b.front,.24)
         out.push({
           label:'dl:'+ci+':'+out.length,chunk:ci,d:st,pos:[f.o.x,baseY+y0,f.o.z],
-          colour:dim?[255,192,122]:[255,200,136],
-          radius:dim?8.6:7.2,strength:dim?1.24:1.04,
-          side,front:b.front,st,dc,w,H:b.H||10,y0,baseY,
+          colour:prof.colour.slice(),radius:prof.radius,strength:prof.strength,
+          group,side,front:b.front,st,dc,w,H:b.H||10,y0,baseY,
         })
       }
     }
@@ -207,19 +237,22 @@ export function buildDistrictLightChunk(chunk){
       const baseY=f.baseY
       const w=Math.min(f.w-.8,7.6)
       const yb=baseY+Math.max(.15,f.y0-2.75),yt=baseY+Math.min(f.H-.35,f.y0+2.9)
+      const c=f.colour||[255,200,136],cr=c[0]/255,cg=c[1]/255,cb=c[2]/255
       const fw=facadeFrame(f.st,f.side,f.front,.05)
       quad(acc,{o:{x:fw.o.x,z:fw.o.z},ex:fw.ex,ez:fw.ez},-w/2,w/2,yb,yt,.05,
-        [f.strength*.96,f.strength*.90,f.strength*.78],0)
+        [f.strength*.96*cr,f.strength*.90*cg,f.strength*.78*cb],0)
       const fc=facadeFrame(f.st,f.side,f.front,.31)
       quad(acc,{o:{x:fc.o.x,z:fc.o.z},ex:fc.ex,ez:fc.ez},-.15,.15,baseY+f.y0-.17,baseY+f.y0+.17,0,
-        [1.0,.82,.55],3)
+        [cr*1.08,cg*1.04,cb*1.0],3)
     }
     // --- Blocks: ground-floor glazing + vertical slits ---------------------
     for(const b of blocks){
       if(!(Number.isFinite(b.d0)&&Number.isFinite(b.d1)&&Number.isFinite(b.front)))continue
       const a=b.asset||'',side=b.side||1,w=b.d1-b.d0,dc=(b.d0+b.d1)/2
+      const group=districtFixtureGroup(chunk,b)
       const dim=/^docklands/.test(a),can=/^canary_wharf/.test(a)
-      if(!dim&&!can)continue
+      const cityOffice=group==='city'&&/^city_office/.test(a)
+      if(!dim&&!can&&!cityOffice)continue
       const baseY=altitude(dc)+.12,H=b.H||kit?.assets?.[a]?.H||10
       const frame=z=>{const f=facadeFrame(dc,side,b.front,z);return {o:{x:f.o.x,z:f.o.z},ex:f.ex,ez:f.ez}}
       const seed=(Math.round(b.d0*29)*2654435761+Math.round(b.front*11)*131+(side>0?17:3)+chunk*7)>>>0
@@ -259,9 +292,9 @@ export function buildDistrictLightChunk(chunk){
           const g=.62+rng()*.3
           quad(acc,F,u-.2,u+.2,baseY+y0,baseY+y0+h,.07,[1.12*g,.92*g,.64*g],1)
         }
-      }else{
-        // Canary Wharf base: light the ground lobby panes warm, plus a few
-        // tall vertical slits on the outer piers.
+      }else if(can){
+        // Canary Wharf base: cool-white corporate lobby panes and tall
+        // vertical slits, clearly cooler than the amber dock warehouses.
         const F=frame(-.02)
         const ground=panes.filter(p=>p.y1<=3.3)
         if(ground.length)for(const p of ground){
@@ -269,12 +302,12 @@ export function buildDistrictLightChunk(chunk){
           const r=rng()
           const k=r<.24?.50+rng()*.16:1.0+rng()*.3
           quad(acc,F,p.x0+.04,p.x1-.04,baseY+p.y0+.04,baseY+p.y1-.03,.06,
-            [1.08*k,.83*k,.54*k],2)
+            [.86*k,.95*k,1.10*k],2)
         }
-        // No kit ground panes on this variant: one warm service-bay panel.
+        // No kit ground panes on this variant: one cool service-bay panel.
         if(!ground.length&&(seed&3)!==0){
           const k=1.05
-          quad(acc,F,-2.1,2.1,baseY+.85,baseY+3.0,.06,[1.08*k,.83*k,.54*k],2)
+          quad(acc,F,-2.1,2.1,baseY+.85,baseY+3.0,.06,[.86*k,.95*k,1.10*k],2)
         }
         const rng=random((seed^0x5f3759df)>>>0)
         const slits=[[-(w/2-.85),6.2,4.15],[w/2-.85,6.2,4.15]]
@@ -282,7 +315,21 @@ export function buildDistrictLightChunk(chunk){
         if(rng()<.82)slits.push([w*.27,2.6,4.7])
         for(let k=0;k<slits.length;k++){
           const [u,h,y0]=slits[k],g=.6+rng()*.3
-          quad(acc,F,u-.19,u+.19,baseY+y0,baseY+y0+h,.06,[1.14*g,.94*g,.68*g],1)
+          quad(acc,F,u-.19,u+.19,baseY+y0,baseY+y0+h,.06,[.88*g,.96*g,1.10*g],1)
+        }
+      }else{
+        // City of London: calm cool-white ground-floor office lobby panes
+        // on the glass office kit, reusing the existing ground-floor glass
+        // rows only (no upper wall glow, no new fixture or material).
+        const F=frame(-.02)
+        const ground=panes.filter(p=>p.y1<=3.3)
+        for(const p of ground){
+          const rng=random((seed^Math.round(p.x0*149))>>>0)
+          if(rng()<.72){
+            const k=.54+rng()*.24
+            quad(acc,F,p.x0+.05,p.x1-.05,baseY+p.y0+.05,baseY+p.y1-.04,.06,
+              [.78*k,.90*k,1.10*k],2)
+          }
         }
       }
     }

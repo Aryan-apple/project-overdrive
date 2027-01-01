@@ -3,6 +3,12 @@
 This file lists the public releases and the internal milestones that led to
 them. Dates are in 2026 and 2027.
 
+## London street detail, interiors and street-life pass — 2027-01-01
+
+- Wired the v009 street-level detail kit and the v009b shop interior rooms into the London build through `game/src/london-buildings.js`, `game/src/london-interiors.js` and `game/src/city.js`. Both merge into the existing v007 family meshes; no new material family or draw call is added.
+- Ported the v011 street-life kit from the main game worktree: `game/public/london/v011/streetlife-kit.json` and `game/src/london-streetlife.js` add phone booths, post boxes, cafe sets, planters, bollards and bus stops as one merged vertex-colour LOD draw per active chunk. `game/src/main.js` loads it at London start.
+- Updated the README, current build notes, licence map and credits for the wired kits. No STRADA, gameplay, London map layout or AccuCities changes; the v004 parked cars stay in the public build.
+
 ## London buildings and AccuCities pass — 2027-01-01
 
 - Added procedural street architecture for the v001 terraces and v007 blocks in `game/src/london-architecture.js` and `game/src/london-buildings.js`: stone window surrounds, cornices, parapets, balconettes, dormers, roof stacks, drainpipes, signs and merged v001 ground-floor shopfronts. Replaces the old v005 shop cards while keeping the spill and halo.

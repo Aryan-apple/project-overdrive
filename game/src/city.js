@@ -27,6 +27,8 @@ import {activeBuildings,applyKitCity} from './london-buildings.js'
 import {activeLandmarks,applyLandmarkCity} from './london-landmarks.js'
 import {buildLondonRiver} from './london-river.js'
 import {districtFixtures,districtLightMaterial,buildDistrictLightChunk} from './london-districts.js'
+import {activeStreetlife,streetlifeMaterials,buildChunkStreetlife} from './london-streetlife.js'
+import {activeInteriors} from './london-interiors.js'
 
 const rgb=a=>[a[0]/255,a[1]/255,a[2]/255]
 const ROOF=rgb(TRIM_TONES.roof), CREAM=rgb(TRIM_TONES.cream), SHOP=rgb(TRIM_TONES.shop)
@@ -478,6 +480,8 @@ export class CityWorld {
     }
     // v004 street props: one merged vertex-colour draw per chunk LOD.
     if(activeProps())this.propMats=propMaterials(u)
+    // v011 street life (Blender 5.3 phone booths, post boxes, cafe seating, planters, bollards, bus stops).
+    if(activeStreetlife())this.slMats=streetlifeMaterials(u)
     // v007 district night lighting: one additive draw per chunk LOD.
     if(activeBuildings())this.frontMat=districtLightMaterial(u)
     // Half Light hero facade: original v001 front mesh with the authored hero
@@ -517,6 +521,8 @@ export class CityWorld {
     this.skylineTriangles=sg.index.count/3
     // v007 building kit: swap grey-box chunks 15-41 for the real kit families.
     if(activeBuildings())this.kit=applyKitCity(this)
+    // v009b shop interiors: reported through the kit summary (0 extra materials).
+    if(activeInteriors()&&this.kit)this.interiors={rooms:this.kit.roomRows,draws:this.kit.interiorDraws}
     // River patches under Tower Bridge, built from the map riverPatches data.
     this.river=buildLondonRiver(this)
     // v006 landmark v2 set: Elizabeth Tower and Tower Bridge (own materials).
@@ -606,6 +612,24 @@ export class CityWorld {
         this.drawables++
       }
     }
+    // v011 street life (Blender 5.3 phone booths, post boxes, cafe sets, planters, bollards, bus stops).
+    const streetlife=[[],[]]
+    if(this.slMats&&activeStreetlife()){
+      const lods=buildChunkStreetlife(blocks,i)
+      for(let k=0;k<2;k++){
+        const g=lods[k];if(!g)continue
+        const mesh=new T.Mesh(g,this.slMats)
+        mesh.name='London '+i+' LOD'+k+' streetlife'
+        mesh.userData.own=true
+        mesh.userData.family='streetlife'
+        mesh.visible=false
+        this.root.add(mesh)
+        streetlife[k].push(mesh)
+        if(k===0)box.union(g.boundingBox)
+        this.triangles+=g.index.count/3
+        this.drawables++
+      }
+    }
     // v007 district lighting (wall washes, ground glazing, vertical slits).
     const night=[[],[]]
     if(this.frontMat&&activeBuildings()){
@@ -626,7 +650,7 @@ export class CityWorld {
       }
     }
     if(box.isEmpty())box.setFromCenterAndSize(roadPoint((start+end)/2,0).setY(altitude((start+end)/2)+10),new T.Vector3(120,40,CHUNK))
-    return {i,start,end,box,band:2,groups,extras,props,night}
+    return {i,start,end,box,band:2,groups,extras,props,streetlife,night}
   }
   // Called by the renderer after the valley chunk visibility loop. `d` is the
   // camera station, `back`/`ahead` are the active pass window in metres.
@@ -669,6 +693,33 @@ export class CityWorld {
         let v=mode===k&&pass!==1
         if(k===1&&off>150)v=false
         mesh.visible=v
+      }
+      // v011 street life: same LOD0/LOD1 visibility window as props.
+      for(let k=0;k<2;k++)for(const mesh of rec.streetlife?.[k]||[]){
+        let v=mode===k&&pass!==1
+        if(k===1&&off>180)v=false
+        mesh.visible=v
+      }
+      // v009b shop interiors: room LOD0 <= 18 m, room LOD1 18-45 m, dropped
+      // past 45 m with the v009 overlay and the clipped v007 wall restored.
+      const rooms=rec.interior
+      if(rooms){
+        const near=mode===0||mode===1
+        let d2=Infinity
+        if(pass===0&&near)for(const q of rooms.points){
+          const dx=p.x-q.x,dy=p.y-q.y,dz=p.z-q.z
+          const s=dx*dx+dy*dy+dz*dz
+          if(s<d2)d2=s
+        }
+        const cull=rooms.cull
+        const skin=pass===0&&near?(d2<=cull.lod0MaxMetres*cull.lod0MaxMetres?0:d2<=cull.cullMetres*cull.cullMetres?1:-1):-1
+        // The merged family meshes carry base, room LOD0/LOD1 and the restore
+        // overlay; switch the active index list instead of drawing extra meshes.
+        // The mirror uses room LOD1 only through the restore state inside the
+        // existing four family draws (zero extra restore draws per chunk).
+        const state=pass===0&&near?(skin===0?'room0':skin===1?'room1':'restore'):(pass===1&&near?'restore':'base')
+        rooms.setState?.(0,state)
+        rooms.setState?.(1,state)
       }
       // District night lighting: main pass only, LOD0 near / LOD1 ahead.
       for(let k=0;k<2;k++)for(const mesh of rec.night?.[k]||[])mesh.visible=mode===k&&pass===0

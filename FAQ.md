@@ -41,7 +41,9 @@ npm run dev
 ## Is it free?
 
 Yes. Project Overdrive code and docs are MIT licensed. The prototype has no
-paid features, no ads and no purchases. The project also uses no paid assets.
+paid features, no ads and no purchases. No paid asset is in the project. The
+AccuCities sample and Mixamo rigs are free to use, but their licences forbid
+sharing the files.
 
 ## Why do the design documents talk about Roblox and Unreal?
 
@@ -64,8 +66,8 @@ target and uses some different keys.
 
 ## Why are there no character models?
 
-The character model files are not cleared for public redistribution, so they
-stay out of this repository. The game uses stand-in figures. The folder
+The character model files are free to use, but their licence forbids sharing
+the files, so they stay out of this repository. The game uses stand-in figures. The folder
 `game/src/campaign/data/characters/` explains how to drop in a model of your
 own. See [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md).
 
@@ -79,26 +81,27 @@ reason.
 
 ## Does `npm test` work in this copy?
 
-Mostly. Three test files import helpers from `game/tools/`, which is not in the
-public tree, so they fail to load here: `coach-lod.test.js`,
-`london-interiors.test.js` and `private-room.test.js`. Scripts that call
-`tools/`, such as `npm run portable`, do not work here either.
+Yes. From `game/`, run `npm test`. The suite passes on Node.js 22.22 and newer:
+82 test files, 539 tests. `game/tools/` is not published, and the public test
+suite does not need it.
 
 ## What is in the release zips?
 
-The releases page has zips for `v0.1.0` to `v0.1.3`. The newest zip is
-[project-overdrive-v0.1.3.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.1.3/project-overdrive-v0.1.3.zip).
-It is the public tree at that tag (2026-12-22) and does not include the London
-kits added in `v0.2.0`. For the current source, use the `public` branch or the
-live site.
+The releases page has seven zips for `v0.1.0` to `v0.1.3`, `v0.2.0`, `v0.2.1`
+and `v0.2.2`. The newest zip is
+[project-overdrive-v0.2.2.zip](https://github.com/Aryan-apple/project-overdrive/releases/download/v0.2.2/project-overdrive-v0.2.2.zip).
+Each zip is the public tree at its tag. The `v0.2.2` zip (2027-01-01) includes
+the London kits and the credits screen fix.
 
 ## Can I use the code and assets?
 
 - **Project Overdrive code, docs and original assets:** MIT. Keep the notice in
-  [LICENCE](LICENCE).
+  [LICENCE](LICENCE). This covers the London kits v001 to v009b except the CC0
+  v006 landmarks.
 - **STRADA engine, vehicles and world data:** MIT, © 2026 Leonxlnx and Strada
-  contributors. Keep the notice in [game/LICENSE](game/LICENSE) and the credit
-  line in [README.md](README.md).
+  contributors. [game/LICENSE](game/LICENSE) covers STRADA-derived files only;
+  see [game/README.md](game/README.md). Keep that notice and the credit line in
+  [README.md](README.md).
 - **Music:** "Hypnothis" and "Water Prelude" by Kevin MacLeod are CC BY 4.0.
   You must keep the credit lines in
   [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md), section 4, where the music

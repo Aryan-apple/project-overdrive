@@ -74,7 +74,7 @@ test('mapUrl sets ?map=london for London and clears it for Passo Sera',()=>{
   assert.equal(mapUrl('london','http://127.0.0.1:5173/?foo=1'),'/?foo=1&map=london')
   assert.equal(mapUrl('passo','http://127.0.0.1:5173/?map=london'),'/')
   assert.equal(mapUrl('passo','http://127.0.0.1:5173/?map=london&foo=1'),'/?foo=1')
-  assert.equal(ORIGINAL_URL,'./original/')
+  assert.equal(ORIGINAL_URL,'https://github.com/Leonxlnx/Strada')
 })
 
 test('Title menu renders map choice, primary Drive, Original STRADA button and supports keyboard navigation',async()=>{
@@ -100,9 +100,9 @@ test('Title menu renders map choice, primary Drive, Original STRADA button and s
   m.key('ArrowRight')
   assert.deepEqual(opened,['/?map=london'])
 
-  // Original STRADA button opens ./original/.
+  // Original STRADA button opens the upstream STRADA repository.
   await m.act('original-strada')
-  assert.equal(opened.at(-1),'./original/')
+  assert.equal(opened.at(-1),'https://github.com/Leonxlnx/Strada')
 
   // Arrow navigation and Enter on Garage opens Garage; Escape goes back to title.
   const idx=m.items.findIndex(b=>b.dataset.action==='garage')

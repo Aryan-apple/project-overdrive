@@ -13,7 +13,7 @@ import {designOptions,designFor,raceNumbers} from './livery.js'
 import {weatherNames} from './climate.js'
 import {tracks} from './audio.js'
 import {CITY} from './maps/index.js'
-export const ORIGINAL_URL='./original/'
+export const ORIGINAL_URL='https://github.com/Leonxlnx/Strada'
 export function mapUrl(id,href=typeof location!=='undefined'?location.href:'http://127.0.0.1/'){
   const url=new URL(href)
   if(id==='london')url.searchParams.set('map','london')
@@ -361,7 +361,7 @@ export class Menu {
         row('controls','Controls','controls')+
         row('licences','Credits & licences','info')+
       '</nav>'
-      const originalBtn='<div class="odFoot"><button type="button" class="odOriginal" data-action="original-strada" aria-label="Open original STRADA game">'+icon('left',15)+'<span>Original STRADA</span></button></div>'
+      const originalBtn='<div class="odFoot"><button type="button" class="odOriginal" data-action="original-strada" aria-label="Open original STRADA repository on GitHub">'+icon('left',15)+'<span>Original STRADA</span></button></div>'
       const meta='<div class="breadcrumb odMeta"><span>'+car.name+'</span><i></i><span class="dim">'+mapName+'</span></div>'
       const titleHints=hints(['select','Select','Enter'],['map-switch','Location','← / →'],['resume','Drive','Esc'])
       this.root.innerHTML='<div class="odScrim" aria-hidden="true"></div>'+

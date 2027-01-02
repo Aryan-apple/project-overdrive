@@ -34,7 +34,8 @@ npm run dev
 
 - Open `http://127.0.0.1:5173/` for Passo Sera.
 - Open `http://127.0.0.1:5173/?map=london` for London.
-- Run the Node test suite with `npm test` in `game/`. There are 85 test files.
+- Run the Node test suite with `npm test` in `game/`. There are 85 test files,
+  550 tests. The suite runs from a clean clone with nothing skipped.
 - Build the static site with `npm run build` in `game/`. The output folder is
   `game/dist/`.
 - CI runs the relative-link check, `npm ci`, `npm test` and `npm run build`.

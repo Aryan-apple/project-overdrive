@@ -154,7 +154,8 @@ Every mission is described in [MISSION_DESIGN.md](MISSION_DESIGN.md).
   the Passo Sera time trial.
 - **London look:** in progress. Textured facades, facade pages, shopfront glow,
   landmark LOD chains, street-level detail, shop interiors and street-life props
-  are in the game. Further London polish is still in the private working tree.
+  are in the game. Further London polish is still in the private working tree:
+  the v012 street-level, facade and sky kits and their runtime modules.
 
 Not built yet: Paris and Italy maps, most missions, real character models and
 animation, police pursuit, and the full London loop.
@@ -255,7 +256,8 @@ Notes:
 - The `< Original STRADA` button in the menu opens the upstream
   [Leonxlnx/Strada](https://github.com/Leonxlnx/Strada) repository on GitHub.
   The untouched STRADA clone is not included in this repository.
-- `game/tools/` is not published. The public test suite does not need it.
+- The whole public test suite runs from a clean clone: 85 test files, 550 tests, all pass with `npm test`, and nothing is skipped or missing.
+- `game/tools/` holds internal build helpers that the public code does not use.
 - This file describes the `public` branch. Release snapshots are the tags in
   the table above.
 

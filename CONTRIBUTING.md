@@ -61,7 +61,8 @@ npm run build   # static site in game/dist/
 
 Limits of this public copy:
 
-- `game/tools/` is not published. The public test suite does not need it.
+- The whole public test suite runs from a clean clone: 85 test files, 550 tests, all pass with `npm test`, and nothing is skipped or missing.
+- `game/tools/` holds internal build helpers that the public code does not use.
 - The untouched STRADA clone (`original/`) is not included. The
   `< Original STRADA` menu button opens the upstream
   [Leonxlnx/Strada](https://github.com/Leonxlnx/Strada) repository on GitHub.

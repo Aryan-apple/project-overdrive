@@ -81,9 +81,9 @@ reason.
 
 ## Does `npm test` work in this copy?
 
-Yes. From `game/`, run `npm test`. The suite passes on Node.js 22.22 and newer:
-83 test files, 540 tests. `game/tools/` is not published, and the public test
-suite does not need it.
+Yes. From `game/`, run `npm test`. The whole suite runs from a clean clone with
+nothing skipped: 85 test files, 550 tests, all pass on Node.js 22.22 and newer.
+`game/tools/` holds internal build helpers that the public code does not use.
 
 ## What is in the release zips?
 
@@ -97,7 +97,7 @@ current build guide and the London loading text.
 ## Can I use the code and assets?
 
 - **Project Overdrive code, docs and original assets:** MIT. Keep the notice in
-  [LICENCE](LICENCE). This covers the London kits v001 to v009b except the CC0
+  [LICENCE](LICENCE). This covers the London kits v001 to v011 except the CC0
   v006 landmarks.
 - **STRADA engine, vehicles and world data:** MIT, © 2026 Leonxlnx and Strada
   contributors. [game/LICENSE](game/LICENSE) covers STRADA-derived files only;

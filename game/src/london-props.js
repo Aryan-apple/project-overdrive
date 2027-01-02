@@ -1,17 +1,15 @@
 // London street kit v004 (assets/london/v004, original work) at runtime:
-// parked cars, trees, railings, fence modules, benches, window sills, cornice
-// spans and chimney stacks. Every mesh comes from the existing v004 GLBs; the
-// importer (tools/strada/import-london-v004.mjs) flattens their flat Principled
-// materials into per-vertex colour. Placement is deterministic and follows
-// docs/pipeline/LONDON_V004_ASSETS_PLACEMENT_PLAN.md on the real pack blocks:
+// trees, railings, fence modules, benches, window sills, cornice spans and
+// chimney stacks. Every mesh comes from the existing v004 GLBs; the importer
+// (tools/strada/import-london-v004.mjs) flattens their flat Principled
+// materials into per-vertex colour. Placement is deterministic on the real
+// pack blocks:
 //   sills / cornices / chimneys on every street terrace (chunks 0-13, d 0-1120),
-//   cars 3 per chunk on chunks 0-6 (d 0-560, 2 per chunk beyond),
 //   fence modules on the yard gap at d 467-492 (chunk 5),
 //   trees, railings and benches on the park-facing side (chunks 8-9, 640-800).
 // v012 carries the kit over the v007 blocks (chunks 15-41): sills under every
 // detected upper window pane of the stucco/mansion assets, cornices on every
-// block roofline, two chimneys per residential roof, and parked cars per the
-// plan table (chunks 15-41, chunk 26 tunnel portal stays clear).
+// block roofline, and two chimneys per residential roof.
 // One merged vertex-colour draw per chunk LOD. London path only; Passo Sera
 // never loads this file and the four LDN1 family draws are untouched.
 import * as T from 'three'
@@ -178,35 +176,6 @@ function planChunk(blocks,chunk,kit){
       }
     }
   }
-  // --- Parked cars ---------------------------------------------------------
-  // Per-chunk counts from the placement plan table (chunks 0-41); chunk 26
-  // is the tunnel portal and stays clear. Total 105 of the planned 107 (the
-  // tunnel pair is the fixed story gap).
-  const carCounts=[3,3,3,3,3,3,3,2,2,2,2,2,2,2,3, 3,3,3,3,3,3,2,2,2,2,2,0,2,3,3,3,3,2,2,2,3,3,3,3,3,3,1]
-  const nCars=chunk<carCounts.length?carCounts[chunk]:0
-  if(nCars){
-    const start=chunk*80,major=chunk%2===0?-1:1
-    const offs=nCars===3?[20,42,64]:nCars===2?[26,58]:[10]
-    const bays=kb?.length?kb:blocks
-    const tones=['car_a','car_b','car_c']
-    for(let k=0;k<nCars;k++){
-      const side=k%2===0?major:-major
-      let st=start+offs[k]
-      // Keep the bay on a frontage: shift clear of the mews/junction gaps.
-      for(const shift of [0,8,-8,16,-16,24,-24]){
-        const s=st+shift
-        if(bays.some(b=>Number.isFinite(b.d0)&&b.kind!=='half_light'&&(b.side||1)===side&&s>=b.d0+4&&s<=b.d1-4)){st=s;break}
-      }
-      const piece=tones[(chunk*3+k)%3]
-      if(!kit.pieces[piece])continue
-      const a=heading(st)
-      // Left side faces +d, right side faces -d (two-way traffic).
-      const h=side<0?a+Math.PI:a
-      const ex=[Math.cos(h),0,-Math.sin(h)],ez=[Math.sin(h),0,Math.cos(h)]
-      const o=roadPoint(st,side*3.2,0)
-      out.push({piece,o:{x:o.x,y:o.y,z:o.z},ex,ez,y0:.03,sx:1,sy:1,sz:1})
-    }
-  }
   // --- Yard fence modules (chunk 5, right-hand gap d 466-492) --------------
   let fences=0
   if(chunk===5)fences=8
@@ -243,14 +212,6 @@ function planChunk(blocks,chunk,kit){
   return out
 }
 
-// v004 cars are flat-painted boxes; runtime re-tint to dark London car paint
-// (no new art) and mark paint/glass glossy so lamps give wet highlights.
-const CAR_TINT={
-  M_LDN_CarCharcoal:[.105,.12,.14], M_LDN_CarGrey:[.19,.205,.22], M_LDN_CarOxblood:[.225,.062,.068],
-  M_LDN_Glass:[.032,.046,.06], M_LDN_Iron:[.065,.07,.08], M_LDN_IronEdge:[.075,.08,.09],
-  M_LDN_Oxblood:[.40,.07,.065], M_LDN_Rubber:[.055,.06,.065],
-}
-const CAR_GLOSS={M_LDN_Glass:1, M_LDN_CarCharcoal:1, M_LDN_CarGrey:1, M_LDN_CarOxblood:1, M_LDN_Oxblood:.8, M_LDN_LampWarm:.35, M_LDN_Iron:.35, M_LDN_IronEdge:.35, M_LDN_Rubber:.08}
 export function buildChunkProps(blocks,chunk){
   if(!active)return [null,null]
   const kit=active.kit,plan=planChunk(blocks,chunk,kit)
@@ -258,14 +219,13 @@ export function buildChunkProps(blocks,chunk){
   const lods=[new Acc(),new Acc()]
   for(const pl of plan){
     const piece=kit.pieces[pl.piece]
-    const car=/^car_/.test(pl.piece)
     for(let lod=0;lod<2;lod++){
       const L=piece.lods[lod]||piece.lods[Math.min(...Object.keys(piece.lods).map(Number))]
       const acc=lods[lod]
       for(const m of L.meshes){
         const mat=kit.materials[m.mat]||{base:[1,1,1]}
-        const col=car&&CAR_TINT[m.mat]?CAR_TINT[m.mat]:mat.base
-        const gloss=car?(CAR_GLOSS[m.mat]??.35):0
+        const col=mat.base
+        const gloss=0
         const base=acc.count
         for(let i=0;i<m.pos.length;i+=3){
           const px=m.pos[i]*pl.sx,py=(m.pos[i+1]-piece.bounds.min[1])*pl.sy+pl.y0,pz=m.pos[i+2]*pl.sz

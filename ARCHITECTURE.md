@@ -42,10 +42,10 @@ code.
 | `game/src/campaign/` | Campaign framework: story, chapters, missions, dialogue, cinematics, save and stand-in figures |
 | `game/src/maps/` | Map switch (`index.js`) and the London map data (`london.js`) |
 | `game/public/` | Runtime assets: `models` (33 MB), `surface` (50 MB), `sound` (5.5 MB), `plates` (2.5 MB), `fonts`, `london` (56 MB) |
-| `game/tests/` | 82 Node test files (`node --test`), mostly pure logic and data checks |
+| `game/tests/` | 85 Node test files (`node --test`), mostly pure logic and data checks |
 | `game/server/` | Optional Cloudflare Worker and D1 schema for the two-seat private drive. Not deployed and not used for solo play |
 
-Not in this tree: `game/tools/` (build and check scripts), the untouched STRADA
+Not in this tree: `game/tools/` (internal build helpers the public code does not use), the untouched STRADA
 clone (`original/`), source Blender files, character model files and the Unreal
 project. See [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md) for the reason.
 
@@ -118,15 +118,13 @@ The game has no accounts and no analytics.
   chunk is merged into four material families (masonry, trim, glass, glow) with
   three LOD levels, plus a skyline. Where a real kit covers a chunk, the kit
   geometry replaces the grey box.
-- **Light:** on London the light style is fixed to rainy dusk (`style 'london'`,
-  weather 2 Rain).
+- **Light:** on London a `Time of day` setting selects Day, Dusk or Night
+  (default Day). Day and Dusk use light weather; Night uses rain.
 - **Kits loaded at run time:** when `CITY` is true, `main.js::prepare()` loads
-  landmarks v006, pack v001, shops v005, props v004 and buildings v007 (which
-  loads the v008 facade pages). If a kit fails to load, the game logs a warning
-  and keeps the grey box.
-- **Not loaded yet:** `v009` (street-level detail) and `v009b_interiors` (shop
-  interior rooms) are in `game/public/london/` with tests and placement plans.
-  The game code in this snapshot does not load them.
+  landmarks v006, pack v001, shops v005, props v004, the AccuCities district
+  blocks, buildings v007 (which loads the v008 facade pages and reads the v009
+  street-level details), v009b shop interiors and v011 street life. If a kit
+  fails to load, the game logs a warning and keeps the grey box.
 - **Landmarks:** v006 adds two landmark LOD chains. Elizabeth Tower sits at
   route distance 1,140 m, lateral 19.8 m. Tower Bridge sits at 1,594 m, lateral
   0 m, compressed to 244 m on import. `london-river.js` builds the water and
@@ -142,8 +140,10 @@ The game has no accounts and no analytics.
 | `game/public/london/v006/` | Landmark LOD chains: Elizabeth Tower and Tower Bridge, LOD0 to LOD2, 6 `.bin` meshes, 7 atlas pages | 7.2 MB | Yes: `london-landmarks.js` |
 | `game/public/london/v007/` | Building kit: 11 variants, 22 GLBs, kit and placement JSON | 5.7 MB | Yes: `london-buildings.js` |
 | `game/public/london/v008/` | Facade texture pages: albedo, normal and roughness (2048 x 1024) | 4.8 MB | Yes, through `london-buildings.js` |
-| `game/public/london/v009/` | Street-level detail: 14 variants, 28 GLBs, kit and placement JSON | 1.9 MB | No |
-| `game/public/london/v009b_interiors/` | Shop interior rooms: 7 variants, 14 GLBs, kit and placement JSON | 1.3 MB | No |
+| `game/public/london/v009/` | Street-level detail: 14 variants, 28 GLBs, kit and placement JSON | 1.9 MB | Yes, through `london-buildings.js` |
+| `game/public/london/v009b_interiors/` | Shop interior rooms: 7 variants, 14 GLBs, kit and placement JSON | 1.3 MB | Yes: `london-interiors.js` |
+| `game/public/london/v011/` | Street-life props: phone booths, post boxes, cafe sets, planters, bollards, bus stops | 304 kB | Yes: `london-streetlife.js` |
+| `game/public/london/accucities/` | Converted AccuCities TQ3280 NE district blocks (CC BY-SA 4.0) | 5.5 MB | Yes: `london-accucities.js` |
 
 Each folder has its own `README.md` with source notes. Licences and credits are
 in [PUBLIC_REPO_LICENCES.md](PUBLIC_REPO_LICENCES.md).
@@ -240,9 +240,10 @@ on 2026-12-30) and cover the map switch, the campaign and core helpers:
 Some files take longer: `tests/dynamics.test.js` took about 10 s and
 `tests/race.test.js` about 14 s.
 
-`npm test` runs all 83 test files one at a time. The suite passes on Node.js
-22.22 and newer. It does not need `game/tools/`, which is not in this public
-copy.
+`npm test` runs all 85 test files one at a time: 550 tests. The whole suite
+runs from a clean clone with nothing skipped, and passes on Node.js 22.22 and
+newer. `game/tools/` holds internal build helpers that the public code does not
+use.
 
 ## Where to read more
 

@@ -257,7 +257,7 @@ Notes:
 - The `< Original STRADA` button in the menu opens the upstream
   [Leonxlnx/Strada](https://github.com/Leonxlnx/Strada) repository on GitHub.
   The untouched STRADA clone is not included in this repository.
-- The whole public test suite runs from a clean clone: 85 test files, 550 tests, all pass with `npm test`, and nothing is skipped or missing.
+- The whole public test suite runs from a clean clone: 86 test files, 555 tests, all pass with `npm test`, and nothing is skipped or missing.
 - `game/tools/` holds internal build helpers that the public code does not use.
 - This file describes the `public` branch. Release snapshots are the tags in
   the table above.

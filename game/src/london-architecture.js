@@ -113,10 +113,10 @@ const TONE_PALETTES={
     boardCols:[M.board,M.cream,M.white,M.green,M.slate,M.redDark],
   },
   mayfair:{
-    paints:[M.dark,M.dark,M.green,M.green,M.white,M.wood,M.slate,M.dark,M.green,M.white],
+    paints:[M.dark,M.dark,M.green,M.green,M.white,M.slate,M.slate,M.dark,M.green,M.white],
     boards:[BOARD_SPECS[2],BOARD_SPECS[7],BOARD_SPECS[0],BOARD_SPECS[3],BOARD_SPECS[6],BOARD_SPECS[9]],
     awnings:[AWNING_COLS[1],AWNING_COLS[2],AWNING_COLS[5],AWNING_COLS[6]],
-    solids:[M.green,M.slate,M.wood],
+    solids:[M.green,M.green,M.slate],
     boardCols:[M.dark,M.cream,M.board,M.green,M.slate],
   },
   city:{
@@ -169,6 +169,14 @@ export function districtArchitectureTone(chunk,block){
 }
 
 function tonePalette(tone){return TONE_PALETTES[tone]||TONE_PALETTES.north}
+// Same district code rule as london-buildings.js districtSurfaceCode; kept
+// local because london-buildings imports this module.
+export function surfaceCodeForBlock(chunk,block){
+  const dist=block?.district||'',a=block?.asset||''
+  if(dist==='city')return /^(mansion_block|stucco_bay)/.test(a)?1:2
+  if(dist==='canary'||/^canary_wharf/.test(a))return 3
+  return 0
+}
 
 export function districtToneMaterials(tone){
   return tonePalette(tone)
@@ -197,7 +205,7 @@ class Arch{
   constructor(F,useV008=true){
     this.F=F;this.useV008=useV008
     this.b={masonry:new Bucket(),trim:new Bucket(),glass:new Bucket(),glow:new Bucket()}
-    this.litCount=0;this.tris=0
+    this.litCount=0;this.tris=0;this.code=0;this.tone=0
   }
   vert(mat,bx,by,bz,nx,ny,nz,fuv,data){
     const F=this.F,b=this.b[mat.fam]
@@ -205,10 +213,10 @@ class Arch{
     let wnx=F.X[0]*nx+F.Z[0]*nz,wny=ny,wnz=F.X[2]*nx+F.Z[2]*nz
     const l=Math.hypot(wnx,wny,wnz)||1
     b.pos.push(wx,wy,wz);b.nor.push(wnx/l,wny/l,wnz/l)
-    b.uv.push(mat.spec??0,0)
+    b.uv.push(mat.spec??0,this.code)
     b.tone.push(mat.col[0],mat.col[1],mat.col[2])
     b.cell.push(mat.cell)
-    b.data.push(mat.fam==='glow'?(data??0):0)
+    b.data.push(mat.fam==='glow'?(data??0):(mat.fam==='masonry'&&this.code>0?this.tone:0))
     if(fuv)b.fUV.push(fuv[0],fuv[1]);else b.fUV.push(F.W/2+bx,by)
     b.tile.push(((mat.fam==='masonry'||mat.fam==='glass')&&this.useV008)?(mat.tileCell??-1):-1)
     return b.count++
@@ -296,6 +304,14 @@ class Arch{
       return true
     }
     return false
+  }
+  // Cool office lobby pane (City/Canary): existing glow family, real facade
+  // UVs so the district shader samples the v008 GlassGrid page and draws a
+  // cool lit room behind the glass, visible in daylight and stronger at night.
+  coolPane(x0,x1,y0,y1,z,data=0){
+    const ox=this.F.W/2
+    const fuv=[[ox+x0,y0],[ox+x1,y0],[ox+x1,y1],[ox+x0,y1]]
+    this.quad(M.glow,[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],[0,0,1],fuv,data)
   }
   geometryMap(){
     const out={}
@@ -519,8 +535,9 @@ function roofStacks(acc,matBody,matCap,matPot,F,xs,yTop,lod){
 function addResidential(acc,kit,asset,b,F,ctx,lod){
   const W=F.W,top=b.H||kit.assets[asset]?.H||10
   const isStucco=/^stucco_bay/.test(asset)
+  const mayfair=acc.code===1
   const wallMat=isStucco?M.stucco:(/brick/.test(asset)?M.brickStock:M.trimCream)
-  const stone=M.trimCream
+  const stone=mayfair?M.cream:M.trimCream
   const rects=upperWindowRects(kit,asset,3.3).filter(r=>r.x1-r.x0>=0.85&&r.y1-r.y0>=1.3)
   const rows=[...new Set(rects.map(r=>Math.round(r.y0*100)/100))].sort((a,c)=>a-c)
   if(!rows.length)return
@@ -529,7 +546,7 @@ function addResidential(acc,kit,asset,b,F,ctx,lod){
   // Per-building architectural style 0..3 (pedimented, bracketed, arcaded,
   // plain banded). Surround profiles vary per bay and row below.
   const style=Math.floor(rngFor(b.id+'|archstyle')()*4)%4
-  const trimStone=(isStucco&&style===2)?M.cream:style===1?M.trimStone:style===3?M.stone:style===0?M.cream:M.trimCream
+  const trimStone=mayfair?((style===1||style===3)?M.trimStone:M.cream):(isStucco&&style===2)?M.cream:style===1?M.trimStone:style===3?M.stone:style===0?M.cream:M.trimCream
   const centers=[...new Set(rects.filter(r=>r.y0===rects[0].y0).map(r=>Math.round((r.x0+r.x1)/2*100)/100))].sort((a,c)=>a-c)
 
   // Stone string courses at ground/first-floor line and between upper storeys.
@@ -566,7 +583,7 @@ function addResidential(acc,kit,asset,b,F,ctx,lod){
       const dr=rngFor(b.id+'|dress|'+row+'|'+ckey)
       const state=dr()
       if(state<0.54){
-        const bm=state<0.27?(dr()<0.5?M.cream:M.trimStone):(dr()<0.5?M.trimStone:M.wood)
+        const bm=mayfair?(dr()<0.55?M.cream:M.trimStone):(state<0.27?(dr()<0.5?M.cream:M.trimStone):(dr()<0.5?M.trimStone:M.wood))
         const z=r.z1+0.018,ix0=r.x0+0.05,ix1=r.x1-0.05
         if(state<0.27){
           const bh=(r.y1-r.y0)*(0.26+0.24*dr())
@@ -605,7 +622,7 @@ function addResidential(acc,kit,asset,b,F,ctx,lod){
     if(isFirst&&r.y0<4.35&&r.z1<0.35){
       const bayX=Math.round((r.x0+r.x1)/2/3.486)
       const centre=isStucco&&Math.abs(r.x0+r.x1)<1.0
-      const want=centre||((col+style)%3!==0)
+      const want=mayfair?true:(centre||((col+style)%3!==0))
       if(lod===0&&want)balconette(acc,stone,M.iron,r.x0,r.x1,r.y0-0.12,r.z1,lod,bayX)
     }
   }
@@ -686,8 +703,8 @@ function addResidential(acc,kit,asset,b,F,ctx,lod){
 function addOffice(acc,kit,asset,b,F,ctx,lod){
   const W=F.W,H=b.H||kit.assets[asset]?.H||20
   const glassTower=/glass/.test(asset), canary=/^canary_wharf/.test(asset)
-  const frameMat=glassTower||canary?M.iron:M.trimCream
-  const bandMat=glassTower||canary?M.iron:M.trimCream
+  const frameMat=glassTower||canary?M.iron:(/^city_office/.test(asset)?M.trimStone:M.trimCream)
+  const bandMat=glassTower||canary?M.iron:(/^city_office/.test(asset)?M.trimStone:M.trimCream)
   const rects=upperWindowRects(kit,asset,3.3).filter(r=>r.x1-r.x0>=1.0&&r.y1-r.y0>=1.0)
   const rows=[...new Set(rects.map(r=>Math.round(r.y0*100)/100))].sort((a,c)=>a-c)
   const xs=[...new Set(rects.flatMap(r=>[Math.round(r.x0*100)/100,Math.round(r.x1*100)/100]))].sort((a,c)=>a-c)
@@ -739,6 +756,44 @@ function addOffice(acc,kit,asset,b,F,ctx,lod){
   // Drainpipes on the masonry office front.
   if(!glassTower&&lod===0){
     for(const x of [-W/2+0.42,W/2-0.42])downpipe(acc,M.iron,x,3.6,H-0.6,0.04,0)
+  }
+}
+// City stone office ground floor: stone piers, steel frame and cool lobby
+// panes with real facade UVs (glow family, v008 GlassGrid reflection in the
+// district shader). Built for every City stone office block; it covers the
+// full front so the replaced v009 shopfront rows never show through.
+function addCityLobby(acc,kit,asset,b,F,ctx,lod){
+  const W=F.W
+  const n=Math.max(3,Math.round(W/4.4)),bayW=W/n,pier=0.52
+  const yBase=0.10,ySill=0.58,yHead=3.06,yTop=3.42,zGlass=0.56,zFront=0.68
+  acc.box(M.stone,-W/2,W/2,yBase,ySill,0,zFront,{skip:'b'})
+  acc.box(M.stone,-W/2,W/2,yHead,yTop,0,zFront,{skip:'b'})
+  if(lod===0){
+    acc.box(M.trimStone,-W/2+0.04,W/2-0.04,yTop,yTop+0.15,0,zFront+0.10,{skip:'b'})
+    acc.box(M.slate,-W/2+0.04,W/2-0.04,ySill-0.07,ySill+0.02,zFront,zFront+0.05,{skip:'bltr'})
+  }
+  for(const s of [-1,1]){
+    const xa=s<0?-W/2:W/2-pier,xb=s<0?-W/2+pier:W/2
+    acc.box(M.stone,xa,xb,ySill,yHead,0,zFront,{skip:'bt'})
+  }
+  for(let i=0;i<n;i++){
+    const xc=-W/2+i*bayW
+    if(i>0)acc.box(M.stone,xc-pier/2,xc+pier/2,ySill,yHead,0,zFront,{skip:'btd'})
+    const xa=-W/2+i*bayW+pier/2,xb=-W/2+(i+1)*bayW-pier/2
+    const gx0=xa+0.06,gx1=xb-0.06,mx=(gx0+gx1)/2
+    acc.box(M.iron,gx0-0.06,gx0,ySill,yHead,zGlass,zGlass+0.07,{skip:'btd'})
+    acc.box(M.iron,gx1,gx1+0.06,ySill,yHead,zGlass,zGlass+0.07,{skip:'btd'})
+    acc.box(M.iron,gx0,gx1,yHead-0.09,yHead,zGlass,zGlass+0.07,{skip:'btd'})
+    acc.box(M.iron,mx-0.035,mx+0.035,ySill,yHead,zGlass,zGlass+0.06,{skip:'btd'})
+    if(lod===0)acc.box(M.iron,gx0,gx1,2.34,2.40,zGlass,zGlass+0.055,{skip:'bt'})
+    const data=(Math.round(b.d0*3)+i*2+(b.tone||0))%8
+    acc.coolPane(gx0+0.01,gx1-0.01,ySill+0.02,yHead-0.09,zGlass-0.01,data)
+  }
+  if(lod===0){
+    const ci=Math.floor(n/2),mx=-W/2+(ci+0.5)*bayW,cw=Math.min(W/2-0.3,bayW*1.85)
+    acc.box(M.iron,mx-cw/2,mx+cw/2,3.08,3.18,zFront,zFront+0.42,{skip:'b'})
+    acc.box(M.steel,mx-cw/2+0.04,mx+cw/2-0.04,3.05,3.08,zFront,zFront+0.40,{skip:'b'})
+    for(const dx of [-0.16,0.16])acc.box(M.gold,mx+dx-0.028,mx+dx+0.028,0.95,1.58,zGlass+0.075,zGlass+0.105,{skip:'btd'})
   }
 }
 function ctop(rects,y){
@@ -798,6 +853,8 @@ function addResidentialSigns(acc,ctx,rows,blocksById,lod){
     if(!b)continue
     const asset=b.asset||''
     if(/^docklands|^canary_wharf/.test(asset))continue
+    const sc=surfaceCodeForBlock(ctx.chunk,b)
+    if(sc===2||sc===3)continue
     const rng=rngFor('sign|'+row.blockId+'|'+row.bayIndex)
     if(rng()>0.18)continue
     const pal=tonePalette(districtArchitectureTone(ctx.chunk,b))
@@ -991,6 +1048,8 @@ function addV007Infill(acc,ctx,lod){
     if(!b)continue
     const asset=b.asset||row.blockAsset||''
     const F=frameFor(b,0.06)
+    const sc=surfaceCodeForBlock(ctx.chunk,b)
+    if(sc===2||sc===3)continue
     if(/^docklands|^canary_wharf/.test(asset))infillWarehouse(acc,F,row,{asset},lod)
     else if(row.kind==='E'||/^entrance_/.test(row.suggestedVariant||''))infillEntrance(acc,F,row,{asset},lod)
     else infillShop(acc,F,row,{asset,tone:districtArchitectureTone(ctx.chunk,b)},lod)
@@ -1010,9 +1069,28 @@ export function buildV007Architecture({chunk,blocks,kit,v009,useV008=true}){
       const F=frameFor(b,0.06)
       // Point the accumulator at this block's frame (single-threaded builder).
       arch.F=F
+      const code=surfaceCodeForBlock(chunk,b)
+      arch.code=code
+      arch.tone=code>0&&Number.isFinite(b.tone)?b.tone:0
       if(/^(mansion_block|stucco_bay)/.test(asset))addResidential(arch,kit,asset,b,F,{chunk},lod)
-      else if(/^city_office|^canary_wharf/.test(asset))addOffice(arch,kit,asset,b,F,{chunk},lod)
+      else if(/^city_office|^canary_wharf/.test(asset)){
+        addOffice(arch,kit,asset,b,F,{chunk},lod)
+        if(code===2&&/^city_office_stone/.test(asset))addCityLobby(arch,kit,asset,b,F,{chunk},lod)
+      }
       else if(/^docklands/.test(asset))addWarehouse(arch,kit,asset,b,F,{chunk},lod)
+    }
+    if(lod===0&&v009?.placed?.length){
+      // Mayfair edge: small brass entrance plaques on the new cream/green fronts.
+      for(const row of v009.placed){
+        const b=blocksById.get(row.blockId)
+        if(!b||surfaceCodeForBlock(chunk,b)!==1)continue
+        if(rngFor('plaque|'+row.blockId+'|'+row.bayIndex)()>0.58)continue
+        arch.F=frameFor(b,0.06)
+        arch.code=1;arch.tone=Number.isFinite(b.tone)?b.tone:0
+        const x=row.bayCentreX-row.width/2+0.21
+        arch.quad(M.gold,[[x-0.085,1.545,0.545],[x+0.085,1.545,0.545],[x+0.085,1.695,0.545],[x-0.085,1.695,0.545]],[0,0,1])
+        arch.quad(M.dark,[[x-0.085,1.695,0.547],[x+0.085,1.695,0.547],[x+0.085,1.715,0.547],[x-0.085,1.715,0.547]],[0,0,1])
+      }
     }
     if(lod===0)addResidentialSigns(arch,{chunk},v009?.placed||[],blocksById,lod)
     addResidentialSigns(arch,{chunk},v009?.unplaced||[],blocksById,lod)

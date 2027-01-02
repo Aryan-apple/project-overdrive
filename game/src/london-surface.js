@@ -100,7 +100,7 @@ vec2 tileUV(float id,vec2 local,vec2 grid){
   vec2 inner=mix(vec2(.035),vec2(.965),fract(local));
   return (tile+inner)/grid;
 }
-vec3 v008Alb(float k,vec2 uvM,out vec3 nTS,out float rough,out float ao){
+vec3 v008Alb(float k,vec2 uvM,out vec3 nTS,out float rough,out float ao,float mapRough){
   int ti=int(clamp(floor(k+.5),0.,5.));
   vec4 r=londonV008Rect[ti];
   vec2 suv=r.zw-r.xy;
@@ -113,6 +113,12 @@ vec3 v008Alb(float k,vec2 uvM,out vec3 nTS,out float rough,out float ao){
   // masonry/glass fragment while keeping painted stone vs brick response.
   float luma=dot(albedo,vec3(.299,.587,.114));
   rough=clamp(.80-.34*luma+.10*nTS.z,.32,1.);
+  // District facade codes spend the authored v008 roughness page where the
+  // repo already ships it; default districts keep the cheaper derivation.
+  if(mapRough>.5){
+    float rm=textureGrad(londonV008Rough,auv,gx*suv,gy*suv).g;
+    rough=clamp(mix(rough,rm*1.06+.02,.82),.12,1.);
+  }
   ao=1.;
   return albedo;
 }
@@ -156,6 +162,28 @@ vec3 warmRoom(float h,float bay,float sy){
   col=mix(col,col*vec3(.74,.72,.68),blind);
   return col;
 }
+// Cool office interior behind City and Canary glass: suspended ceiling strips,
+// glazing mullions, desk-band silhouettes and per-floor brightness so the
+// lobby and the upper offices read as lit rooms, not flat panels.
+vec3 coolRoom(float h,float bay,float sy,float code){
+  vec3 cool=mix(vec3(.72,.86,1.),vec3(.90,.95,1.),fract(h*5.13));
+  cool=mix(cool,vec3(.82,.93,1.),smoothstep(.55,.92,fract(h*2.71))*.45);
+  float ceiling=exp(-pow((sy-.82)*5.0,2.));
+  float glow=.36+.46*ceiling;
+  float band=(1.-smoothstep(.24,.36,sy))*.50;
+  float px=fract(bay);
+  float mull=smoothstep(.085,.0,min(px,1.-px));
+  float desk=step(.48,fract(h*9.7))*(1.-smoothstep(.42,.52,sy))*smoothstep(.24,.36,sy);
+  float blinds=step(.70,fract(h*6.1))*.13*smoothstep(.55,.9,sy);
+  float bright=(code>2.5?.80:.68)+.26*fract(h*11.3);
+  float vig=1.-.15*pow(abs(px-.5)*2.,3.);
+  vec3 col=cool*(glow*(1.-band)*bright*vig);
+  col*=1.-.36*mull;
+  col=mix(col,col*vec3(.82,.90,1.),clamp(desk,0.,1.)*.46);
+  col*=1.-blinds;
+  col*=1.-.12*step(.62,fract(bay*.5+h*3.3));
+  return col*1.14;
+}
 float emissionStrength(float encoded){
   return encoded<.5?0.:encoded<1.5?1.8:encoded<2.5?3.6:encoded<3.5?2.4:encoded<4.5?3.2:4.2;
 }
@@ -174,13 +202,51 @@ void main(){
   float night=1.-smoothstep(.45,1.25,londonMode);
   float dayK=smoothstep(1.5,1.9,londonMode);
   float dayEm=1.-dayK;
+  float nightMix=smoothstep(.35,1.05,night);
   float rWet=.78,facadeAO=1.,lampSpecGain=0.,fresGain=0.;
   float bay=fUV.x/1.45,storey=(fUV.y+.05)/3.0;
   float cellHash=hash21(vec2(floor(bay+dataTone*.37),floor(storey))+dataTone*7.3);
+  // Per-vertex district code lives in the unused uv.y: 0 default, 1 Mayfair
+  // edge, 2 City office, 3 Canary Wharf; ground uses 1/2/3 and 11/12/13.
+  float dcode=floor(coord.y+.5);
+  float glowDay=0.;
+  vec3 emitCol=vec3(-1.);
   if(londonFamily<.5){
     if(v008Cell>-.5){
       vec3 nTS;float rough,ao;
-      vec3 albedo=v008Alb(v008Cell,fUV,nTS,rough,ao);
+      vec3 albedo=v008Alb(v008Cell,fUV,nTS,rough,ao,dcode>0.5?1.:0.);
+      if(dcode>0.5){
+        float bv=fract(dataTone*.47+.23*dataTone);
+        albedo*=mix(vec3(1.),clamp(paint*1.22,vec3(.25),vec3(1.18)),.62);
+        if(dcode<1.5){
+          // Mayfair edge: restrained cream-grey Bath/Portland tone, limewash
+          // lift and matte grain (desaturated so it does not read yellow).
+          float g=dot(albedo,vec3(.299,.587,.114));
+          albedo=mix(albedo,vec3(g)*vec3(1.03,1.01,.95),.72);
+          albedo*=mix(vec3(.95,.94,.91),vec3(1.04,1.025,.99),bv);
+          // v008 albedo pages are sRGB-decoded (darker than the raw trim
+          // atlas); lift the stone so Mayfair reads cream, not dark grey.
+          albedo*=1.42;
+          nTS.xy*=1.16;
+          rough=clamp(rough*.92+.05,.42,1.);
+        }else if(dcode<2.5){
+          // City: cool hard grey stone with stronger relief.
+          float g=dot(albedo,vec3(.299,.587,.114));
+          albedo=mix(albedo,vec3(g)*vec3(.86,.90,.97),.60);
+          albedo*=mix(.88,1.04,fract(dataTone*.61+.17));
+          albedo*=1.02;
+          nTS.xy*=1.34;
+          rough=clamp(rough*.94+.035,.36,1.);
+        }else{
+          // Canary Wharf: pale clean cool limestone cladding, not warm brick.
+          float g=dot(albedo,vec3(.299,.587,.114));
+          albedo=mix(albedo,vec3(g)*vec3(.90,.955,1.06),.62);
+          albedo*=mix(vec3(.95,.96,.975),vec3(1.045,1.035,1.01),bv);
+          albedo*=1.16;
+          nTS.xy*=1.24;
+          rough=clamp(rough*.90+.02,.34,1.);
+        }
+      }
       n=v008WorldNormal(n,view,v008Cell,fUV,nTS);
       float gloss=1.-rough;
       // Damp brickwork: darker wet base, vertical soak and rain streaks, strongest
@@ -193,10 +259,11 @@ void main(){
       float patchA=.5+.5*sin(fUV.x*.31+fUV.y*.17+dataTone*.9);
       float grime=exp(-max(0.,fUV.y)*1.25)*(.55+.45*(.5+.5*sin(fUV.x*.43+dataTone*.31)));
       float splash=exp(-max(0.,fUV.y)*4.5);
+      float grimeK=dcode>2.5?.62:dcode>0.5?.84:1.;
       c=albedo*(.80+.20*ao)*(1.-.24*gloss*(.35+.65*damp));
       c*=.90+.16*patchA;
-      c=mix(c,c*vec3(.63,.59,.52),clamp(grime*(.35+.65*damp)+.20*splash,0.,.62));
-      c*=1.-.12*streak*damp;
+      c=mix(c,c*vec3(.63,.59,.52),clamp((grime*(.35+.65*damp)+.20*splash)*grimeK,0.,.62));
+      c*=1.-.12*streak*damp*grimeK;
       spec=mix(.06,.55,gloss);
       rWet=clamp(rough-wetAmt*.46-.08*grime*damp,.05,1.);
       facadeAO=ao;
@@ -227,25 +294,48 @@ void main(){
     emission=emissionStrength(encoded)*mix(.06,1.,night)*dayEm;
     poolGain=.30;
     spec=.15;
+    if(dcode>0.5){
+      if(dcode<1.5){
+        // Mayfair: desaturate the bright cream atlas trims toward cream stone,
+        // keeping dark green doors and brass hardware saturated.
+        float tl=dot(c,vec3(.299,.587,.114));
+        float keep=(id>34.5&&id<35.5)||(id>24.5&&id<25.5)?1.:0.;
+        c=mix(c,vec3(tl)*vec3(1.06,1.04,.985),smoothstep(.30,.55,tl)*.58*(1.-keep));
+        c*=vec3(.995,1.0,1.005);
+      }else c*=dcode>2.5?vec3(1.,1.015,1.035):vec3(.95,.975,1.02);
+      float metal=(id>5.5&&id<6.5)||(id>11.5&&id<13.5)||(id>34.5&&id<35.5)?1.:0.;
+      if(metal>.5){
+        spec=id>34.5&&id<35.5?.78:.52;
+        poolGain=dcode<1.5?.42:.48;
+      }
+    }
   }else if(londonFamily<2.5){
-    vec3 room=warmRoom(cellHash,bay,fract(storey));
-    float lit=step(cellHash,mix(.005,storey<1.05?.13:.10,night))*dayEm;
+    float office=dcode>1.5?1.:0.;
+    vec3 room=office>.5?coolRoom(cellHash,bay,fract(storey),dcode):warmRoom(cellHash,bay,fract(storey));
+    float litThr=office>.5?mix(.004,storey<1.08?(dcode>2.5?.24:.17):(dcode>2.5?.18:.13),night):mix(.005,storey<1.05?.13:.10,night);
+    float lit=step(cellHash,litThr)*dayEm;
+    // Office ground-floor glass panes (glass family) show the cool lobby at day
+    // as well, with the same glass-reflect + interior mix as the glow panes.
+    float groundGlass=office>.5&&storey<1.08?1.:0.;
+    float gmix=groundGlass>.5?mix(.80,.88,nightMix):lit;
     if(v008Cell>-.5){
       vec3 nTS;float rough,ao;
-      vec3 albedo=v008Alb(v008Cell,fUV,nTS,rough,ao);
+      vec3 albedo=v008Alb(v008Cell,fUV,nTS,rough,ao,dcode>0.5?1.:0.);
       n=v008WorldNormal(n,view,v008Cell,fUV,nTS);
       float fres=pow(1.-sat(dot(n,view)),4.);
-      c=mix(albedo*(.72+.5*fres),room,lit);
+      vec3 glassRefl=albedo*(office>.5?.68+.72*fres:.72+.5*fres);
+      c=mix(glassRefl,room,gmix);
       rWet=mix(rough,clamp(rough-damp*.12,.08,1.),damp);
       facadeAO=ao;
       lampSpecGain=.55;
-      fresGain=.5;
+      fresGain=office>.5?.78:.5;
     }else{
       vec3 darkGlass=texture2D(londonTrim,tileUV(7.,fUV*.85+vec2(0.,.07),vec2(8.,8.))).rgb;
-      c=mix(darkGlass*.72,room,lit);
+      c=mix(darkGlass*.72,room,gmix);
     }
     spec=mix(.5,.85,lit);
     emission=lit;
+    if(groundGlass>.5){emission=mix(.36,.76,nightMix);glowDay=.14;emitCol=room;}
     poolGain=.12;
   }else if(londonFamily<4.){
     vec4 trim=texture2D(londonTrim,tileUV(id,fUV*.85+vec2(0.,.07),vec2(8.,8.)));
@@ -260,14 +350,39 @@ void main(){
       c=mix(vec3(.05,.62,.80),darkGlass*.82,dayK);
       emission=1.5*(.6+.4*cellHash)*max(.05,night)*dayEm;
     }else if(windowGlass>.5){
-      // Lit panes from the pack get a warm procedural interior; a share stay
-      // dark so the facade mixes warm rooms with dark glass (~30% lit).
-      vec3 room=warmRoom(cellHash,bay,fract(storey));
-      float lit=step(cellHash,mix(.015,storey<1.05?.58:.37,night))*dayEm;
-      vec3 darkGlass=texture2D(londonTrim,tileUV(7.,fUV*.85+vec2(0.,.07),vec2(8.,8.))).rgb;
-      c=mix(darkGlass*.78,room,lit);
-      emission=mix(0.,1.20,lit);
-      spec=.62;
+      if(dcode>1.5){
+        // City / Canary: use the existing v008 GlassGrid page as the outer
+        // glass, cool lit lobby behind the ground-floor panes and sparse cool
+        // offices above. Ground floors keep a soft lobby glow in daylight.
+        vec3 nTS;float gRough,gAo;
+        vec3 gAlb=v008Alb(4.,fUV,nTS,gRough,gAo,1.);
+        vec3 gn=v008WorldNormal(n,view,4.,fUV,nTS);
+        float gfres=pow(1.-sat(dot(gn,view)),4.);
+        vec3 glassRefl=gAlb*(.50+.72*gfres);
+        vec3 room=coolRoom(cellHash,bay,fract(storey),dcode);
+        float ground=1.-step(1.06,storey);
+        float chance=dcode>2.5?.20:.14;
+        float upper=step(cellHash,mix(.004,chance,night))*dayEm;
+        float interior=ground>.5?mix(.80,.88,nightMix):upper;
+        c=mix(glassRefl,room,interior);
+        emitCol=room;
+        emission=ground>.5?mix(.36,.76,nightMix):upper*.85;
+        glowDay=ground>.5?.14:0.;
+        spec=.62;
+        rWet=clamp(gRough-damp*.14,.10,1.);
+        fresGain=.24;
+      }else{
+        // Lit panes from the pack get a warm procedural interior; a share stay
+        // dark so the facade mixes warm rooms with dark glass (~30% lit).
+        // Mayfair ground-floor windows show a restrained dim interior by day.
+        vec3 room=warmRoom(cellHash,bay,fract(storey));
+        float lit=step(cellHash,mix(.015,storey<1.05?.58:.37,night))*dayEm;
+        float mayDay=dcode>0.5&&storey<1.08?dayK*.42:0.;
+        vec3 darkGlass=texture2D(londonTrim,tileUV(7.,fUV*.85+vec2(0.,.07),vec2(8.,8.))).rgb;
+        c=mix(darkGlass*.78,room,max(lit,mayDay));
+        emission=mix(0.,1.20,lit);
+        spec=.62;
+      }
     }else{
       // Lamp glass and sign faces: at midday dark glass, not a colour light.
       vec3 darkGlass=texture2D(londonTrim,tileUV(7.,fUV*.85+vec2(0.,.07),vec2(8.,8.))).rgb;
@@ -277,19 +392,64 @@ void main(){
     poolGain=.14;
   }else{
     // Damp London paving: slab joints, fine grain and darker wet patches.
+    float gc=floor(coord.y+.5);
     c=paint*(.80-.12*damp);
     float g=texture2D(fields,P.xz*.07+.013).g;
     float fine=.5+.5*sin(P.x*.93+P.z*.71+sin(P.x*.37+P.z*.53)*1.3);
     float dampPatch=smoothstep(.38,.7,g);
     c*=.78+.26*g+.16*fine;
     c*=1.-.20*dampPatch*damp;
-    vec2 jf=abs(fract(P.xz*vec2(1.12,.94))-.5);
-    float joint=1.-smoothstep(.455,.492,max(jf.x,jf.y));
-    c*=1.-.30*joint;
-    poolGain=.66;
-    spec=.3+.4*damp;
+    if(gc<.5){
+      vec2 jf=abs(fract(P.xz*vec2(1.12,.94))-.5);
+      float joint=1.-smoothstep(.455,.492,max(jf.x,jf.y));
+      c*=1.-.30*joint;
+      poolGain=.66;
+      spec=.3+.4*damp;
+    }else{
+      // Coded pavement/kerb: Mayfair York stone flags, City hard granite
+      // slabs, Canary pale plaza slabs. Wet response stays on damp + pools +
+      // specular; the slab pattern is derived from world position.
+      float kerb=step(10.5,gc);
+      float pc=kerb>.5?gc-10.:gc;
+      if(kerb>.5){
+        float kj=1.-smoothstep(.465,.495,abs(fract(coord.x*1.05)-.5));
+        c*=.93+.10*sin(floor(coord.x*1.05)*2.3);
+        c*=1.-.34*kj;
+        if(pc<1.5)c*=vec3(1.12,1.045,.89);
+        poolGain=.62;
+        spec=.30+.35*damp;
+      }else if(pc<1.5){
+        vec2 q=vec2(P.x*.70+floor(P.z*.58)*.37,P.z*.58);
+        vec2 jf=abs(fract(q)-.5);
+        float joint=smoothstep(.455,.492,max(jf.x,jf.y));
+        c*=.88+.12*sin(floor(q.x)*2.7+floor(q.y)*4.1);
+        c*=1.-.32*joint;
+        c=mix(c,c*vec3(.72,.64,.50),joint*.10*(.4+.6*damp));
+        c*=vec3(1.12,1.045,.89);
+        poolGain=.62;
+        spec=.28+.35*damp;
+      }else if(pc<2.5){
+        vec2 q=P.xz*vec2(.76,1.16);
+        vec2 jf=abs(fract(q)-.5);
+        float joint=smoothstep(.468,.495,max(jf.x,jf.y));
+        c*=.90+.10*fract(sin(dot(floor(q),vec2(12.9898,78.233)))*43758.5453);
+        c*=1.-.38*joint;
+        poolGain=.60;
+        spec=.34+.38*damp;
+      }else{
+        vec2 q=P.xz*.62;
+        vec2 jf=abs(fract(q)-.5);
+        float joint=smoothstep(.470,.495,max(jf.x,jf.y));
+        c*=.93+.07*fract(sin(dot(floor(q),vec2(7.31,19.17)))*2718.28);
+        c*=1.-.28*joint;
+        c*=1.-.07*(1.-smoothstep(.0,.03,abs(fract(P.x*.155+.21)-.5)));
+        poolGain=.64;
+        spec=.32+.34*damp;
+      }
+    }
   }
   vec3 emissionColor=c;
+  if(emitCol.x>=0.)emissionColor=emitCol;
   if(lampSpecGain>0.)c+=lampSpecular(n,view,rWet)*lampSpecGain*facadeAO;
   if(fresGain>0.){
     float fres=pow(1.-sat(dot(n,view)),5.);
@@ -301,7 +461,7 @@ void main(){
   c*=ambientLight(n,P)+(nl+.12)*sh*keyLight;
   c+=localLamp*poolGain;
   c+=spec*(sh*shine*keyLight+.19*shine*bounce);
-  if(emission>.0)c+=emissionColor*emission*(.9+.1*lampsOn)*dayEm;
+  if(emission>.0)c+=emissionColor*emission*(.9+.1*lampsOn)*(dayEm+glowDay*dayK);
   gl_FragColor=vec4(aerial(c,P),1.);
 }`
 

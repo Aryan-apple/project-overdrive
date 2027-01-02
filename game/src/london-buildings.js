@@ -219,9 +219,55 @@ function masonryCell(kit,col){
   return best
 }
 
+// 2027-02 district look codes stored in the unused uv.y: 1 = Mayfair edge
+// (city-district mansion/stucco rows), 2 = City office, 3 = Canary Wharf.
+// Code 0 keeps every other district on the original shader path.
+export function districtSurfaceCode(block){
+  const dist=block?.district||'',a=block?.asset||''
+  if(dist==='city')return /^(mansion_block|stucco_bay)/.test(a)?1:2
+  if(dist==='canary'||/^canary_wharf/.test(a))return 3
+  return 0
+}
+// Reuse existing v001 trim atlas cells and v008 tile cells: no new art.
+const TRIM={cream:{cell:15,col:[.839,.800,.690]},portland:{cell:0,col:[.588,.565,.518]},slate:{cell:3,col:[.243,.243,.251]},green:{cell:25,col:[.071,.243,.157]},ironblk:{cell:12,col:[.102,.102,.110]}}
+function kitMasonryOverride(code,b,m){
+  if(/^M_V008_/.test(m.mat||'')||!Number.isFinite(m.cell))return null
+  const a=b.asset||''
+  if(code===1){
+    const stucco=/^(stucco_bay|mansion_block_brick)/.test(a)
+    return {tile:stucco?3:2,col:stucco?[.86,.85,.82]:[.82,.82,.80],cell:m.cell,spec:.07}
+  }
+  if(code===2)return {tile:2,col:m.mat==='M_Tone_Slate'?[.24,.26,.30]:[.68,.70,.74],cell:m.cell,spec:.07}
+  // Canary: cool pale ashlar cladding (v008 Portland) instead of tan slate.
+  return {tile:2,col:m.mat==='M_Tone_Slate'?[.64,.68,.74]:[.70,.72,.76],cell:m.cell,spec:.07}
+}
+function kitTrimOverride(code,m){
+  if(code===1){
+    if(m.mat==='M_WoodCharcoal')return {...TRIM.cream}
+    if(/RedDark|Oxblood|Burgundy/.test(m.mat||''))return {...TRIM.green}
+    if(/Terracotta/.test(m.mat||''))return {...TRIM.slate}
+  }else{
+    if(/Terracotta/.test(m.mat||''))return {...TRIM.slate}
+    if(code===2&&/TrimCream|Kit_Cream/.test(m.mat||''))return {...TRIM.portland}
+    if(code===3&&/WoodCharcoal/.test(m.mat||''))return {...TRIM.ironblk}
+    if(code===3&&/TrimCream|Kit_Cream/.test(m.mat||''))return {cell:0,col:[.86,.88,.90]}
+  }
+  return null
+}
+function v9TrimRemap(code,m){
+  if(code!==1)return null
+  const n=m.mat||''
+  if(/RedDark|Oxblood|Burgundy/.test(n))return TRIM.green
+  if(/Ochre|Terracotta|PaintYellow/.test(n))return TRIM.cream
+  if(/WoodCharcoal/.test(n))return TRIM.cream
+  if(/AwningGreen|FasciaGreen|SigGreenOff/.test(n))return TRIM.green
+  if(/FasciaNavy|RoofSlate/.test(n))return TRIM.slate
+  return null
+}
+
 class Acc{
   constructor(family){this.family=family;this.pos=[];this.nor=[];this.uv=[];this.tone=[];this.cell=[];this.data=[];this.fUV=[];this.tile=[];this.idx=[];this.count=0}
-  add(mesh,F,xf,frames,force,tile=-1){
+  add(mesh,F,xf,frames,force,tile=-1,code=0,tone=0){
     const fam=this.family,base=this.count
     const col=force?.col||mesh.col,cell=force?.cell??mesh.cell,spec=force?.spec??mesh.spec
     const glassOrGlow=fam==='glass'||fam==='glow'
@@ -232,10 +278,10 @@ class Acc{
       let nx=F.X[0]*nrm[i]+F.Z[0]*nrm[i+2],ny=nrm[i+1],nz=F.X[2]*nrm[i]+F.Z[2]*nrm[i+2]
       const l=Math.hypot(nx,ny,nz)||1
       this.pos.push(wx,wy,wz);this.nor.push(nx/l,ny/l,nz/l)
-      this.uv.push(spec,0)
+      this.uv.push(spec,code)
       this.tone.push(col[0],col[1],col[2])
       this.cell.push(cell)
-      this.data.push(glassOrGlow?dataCellAt(wx,wz,frames):0)
+      this.data.push(glassOrGlow?dataCellAt(wx,wz,frames):(fam==='masonry'&&code>0?tone:0))
       const uv=facadeAt(wx,wy,wz,frames)
       this.fUV.push(uv[0],uv[1])
       this.tile.push(tile)
@@ -243,9 +289,10 @@ class Acc{
     }
     for(const id of mesh.idx)this.idx.push(base+id)
   }
-  addDetail(m,F,bayCentreX,W,useV008=true,test=null){
+  addDetail(m,F,bayCentreX,W,useV008=true,test=null,code=0,remap=null,tone=0){
     const fam=this.family,base=this.count
-    const col=m.col,cell=m.cell,spec=m.spec??0
+    const rm=remap&&fam==='trim'?(typeof remap==='function'?remap(code,m):remap[m.mat]):null
+    const col=rm?rm.col:m.col,cell=rm?rm.cell:m.cell,spec=m.spec??0
     const glow=fam==='glow'
     const tile=useV008&&(fam==='masonry'||fam==='glass')&&Number.isFinite(m.tileCell)?m.tileCell:-1
     const pos=m.pos,nrm=m.nrm,xs=F.X,Zs=F.Z
@@ -256,10 +303,10 @@ class Acc{
       const nx=xs[0]*nrm[vi*3]+Zs[0]*nrm[vi*3+2],ny=nrm[vi*3+1],nz=xs[2]*nrm[vi*3]+Zs[2]*nrm[vi*3+2]
       const l=Math.hypot(nx,ny,nz)||1
       this.pos.push(wx,wy,wz);this.nor.push(nx/l,ny/l,nz/l)
-      this.uv.push(spec,0)
+      this.uv.push(spec,code)
       this.tone.push(col[0],col[1],col[2])
       this.cell.push(cell)
-      this.data.push(glow?m.dataCell:0)
+      this.data.push(glow?m.dataCell:(fam==='masonry'&&code>0?tone:0))
       if(glow&&m.uv)this.fUV.push(m.uv[vi*2],m.uv[vi*2+1])
       else this.fUV.push(W/2+lx,y)
       this.tile.push(tile)
@@ -280,7 +327,7 @@ class Acc{
   }
   // Flat polygon (already clipped in block-local x,y with plane z) pushed
   // with the same masonry/glass attributes as addDetail.
-  pushFlat(m,F,bayCentreX,W,tile,poly,nx,ny,nz){
+  pushFlat(m,F,bayCentreX,W,tile,poly,nx,ny,nz,code=0,tone=0){
     const xs=F.X,Zs=F.Z,col=m.col,cell=m.cell,spec=m.spec??0
     const gx=xs[0]*nx+Zs[0]*nz,gy=ny,gz=xs[2]*nx+Zs[2]*nz
     const l=Math.hypot(gx,gy,gz)||1
@@ -289,10 +336,10 @@ class Acc{
       const lx=bayCentreX+p[0]
       this.pos.push(F.T[0]+xs[0]*lx+Zs[0]*p[2],F.T[1]+p[1],F.T[2]+xs[2]*lx+Zs[2]*p[2])
       this.nor.push(gx/l,gy/l,gz/l)
-      this.uv.push(spec,0)
+      this.uv.push(spec,code)
       this.tone.push(col[0],col[1],col[2])
       this.cell.push(cell)
-      this.data.push(0)
+      this.data.push(this.family==='masonry'&&code>0?tone:0)
       this.fUV.push(W/2+lx,p[1])
       this.tile.push(tile)
       this.count++
@@ -351,6 +398,7 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
     if(!piece)throw new Error('v007 placement uses unknown asset: '+b.asset)
     const F=blockFrame(b),fr=frames[bi]
     const openings=openingsByBlock.get(b.id)
+    const code=districtSurfaceCode(b),bTone=Number.isFinite(b.tone)?b.tone:0
     for(const lod of [0,1]){
       const L=piece.lods[lod]
       if(!L)continue
@@ -358,7 +406,25 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
         const a=acc[lod][fam]
         if(!a)continue
         for(const m of group.meshes){
-          const tile=tileMap&&Number.isFinite(tileMap[m.mat])?tileMap[m.mat]:-1
+          let tile=tileMap&&Number.isFinite(tileMap[m.mat])?tileMap[m.mat]:-1
+          let force=null,mat=m
+          if(code>0){
+            if(fam==='masonry'){
+              // Without the v008 pages loaded (unit-test legacy path) the kit
+              // keeps its legacy -1 tile cells; district tiles need v008.
+              if(tileMap){
+                const o=kitMasonryOverride(code,b,m)
+                if(o){tile=o.tile;force={col:o.col,cell:o.cell,spec:o.spec};mat={...m,col:o.col,cell:o.cell,spec:o.spec}}
+                else if((tile===2||tile===3)&&code>1.5){
+                  const col=code===2?[.72,.74,.78]:[.76,.78,.81]
+                  force={col,spec:m.spec};mat={...m,col,spec:m.spec}
+                }
+              }
+            }else if(fam==='trim'){
+              const o=kitTrimOverride(code,m)
+              if(o){force={col:o.col,cell:o.cell,spec:m.spec};mat={...m,col:o.col,cell:o.cell,spec:m.spec}}
+            }
+          }
           if(openings&&(fam==='masonry'||fam==='glass')){
             // Clip the v007 front wall around each room opening: outside pieces
             // stay in the chunk wall, the removed piece waits in the restore
@@ -375,7 +441,7 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
               // deeper than 0.5 m behind the plane is the interior/back wall.
               const cutOps=openings.filter(op=>zmin>=op.outMin-0.45-1e-6&&zmax<=op.outMax+1e-6)
               const before=keep.idx.length
-              if(!cutOps.length)keep.pushFlat(m,F,0,b.w,tile,[A,B,C],nx,ny,nz)
+              if(!cutOps.length)keep.pushFlat(mat,F,0,b.w,tile,[A,B,C],nx,ny,nz,code,bTone)
               else{
                 const det=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0])
                 const zAt=p=>{
@@ -395,9 +461,9 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
                   }
                   pieces=next
                 }
-                for(const pc of pieces)keep.pushFlat(m,F,0,b.w,tile,pc.map(p=>[p[0],p[1],zAt(p)]),nx,ny,nz)
+                for(const pc of pieces)keep.pushFlat(mat,F,0,b.w,tile,pc.map(p=>[p[0],p[1],zAt(p)]),nx,ny,nz,code,bTone)
                 for(const pc of removed){
-                  restore.pushFlat(m,F,0,b.w,tile,pc.map(p=>[p[0],p[1],zAt(p)]),nx,ny,nz)
+                  restore.pushFlat(mat,F,0,b.w,tile,pc.map(p=>[p[0],p[1],zAt(p)]),nx,ny,nz,code,bTone)
                   cutWallTris+=pc.length-2
                 }
               }
@@ -406,7 +472,7 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
             }
             continue
           }
-          a.add(m,F,fr,frames,null,tile)
+          a.add(m,F,fr,frames,force,tile,code,bTone)
           if(lod===0)tris0+=m.tris;else tris1+=m.tris
         }
       }
@@ -434,6 +500,9 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
       const piece=dKit.variants?.[row.variant]
       if(!piece)continue
       const F=blockFrame(b),W=b.w
+      const blockCode=districtSurfaceCode(b),officeFront=blockCode===2||blockCode===3
+      const bTone=Number.isFinite(b.tone)?b.tone:0
+      const remap=blockCode===1?v9TrimRemap:null
       const bayKey=roomKey(row)
       const room=interS&&v9Keys.has(bayKey)?ints.byKey.get(bayKey):null
       const boxes=room?.frontCut?.v009Silhouettes?.boxes
@@ -446,7 +515,22 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
           if(!a)continue
           for(const m of group.meshes){
             if(!room||!boxes){
-              a.addDetail(m,F,row.bayCentreX,W,useV008)
+              // City / Canary: the procedural lobby front replaces the v009
+              // shopfront/warehouse row; the base asset glass shows instead.
+              if(officeFront)continue
+              a.addDetail(m,F,row.bayCentreX,W,useV008,null,blockCode,remap,bTone)
+              if(lod===0)tris0+=m.tris;else tris1+=m.tris
+              continue
+            }
+            if(officeFront){
+              // Keep room geometry and restore overlays intact for the existing
+              // room tests, but the base lobby front covers the shopfront bay.
+              if(fam==='glow'||fam==='trim'){
+                c.addDetail(m,F,row.bayCentreX,W,useV008,null,blockCode,null,bTone)
+                restoreTris+=m.tris
+                continue
+              }
+              a.addDetail(m,F,row.bayCentreX,W,useV008,null,blockCode,null,bTone)
               if(lod===0)tris0+=m.tris;else tris1+=m.tris
               continue
             }
@@ -454,7 +538,7 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
             // silhouette trim triangles from the live front; they move to the
             // restore overlay that returns past the room cull distance.
             if(fam==='glow'){
-              c.addDetail(m,F,row.bayCentreX,W,useV008)
+              c.addDetail(m,F,row.bayCentreX,W,useV008,null,blockCode,remap,bTone)
               if(lod===0)restoreTris+=m.tris;else restoreTris+=m.tris
               continue
             }
@@ -465,14 +549,14 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
                 [pos[ib*3],pos[ib*3+1],pos[ib*3+2]],
                 [pos[ic*3],pos[ic*3+1],pos[ic*3+2]],boxes)
               const before0=c.idx.length,before1=a.idx.length
-              a.addDetail(m,F,row.bayCentreX,W,useV008,(ti,ia,ib,ic)=>!inBox(ti,ia,ib,ic))
-              c.addDetail(m,F,row.bayCentreX,W,useV008,(ti,ia,ib,ic)=>inBox(ti,ia,ib,ic))
+              a.addDetail(m,F,row.bayCentreX,W,useV008,(ti,ia,ib,ic)=>!inBox(ti,ia,ib,ic),blockCode,remap,bTone)
+              c.addDetail(m,F,row.bayCentreX,W,useV008,(ti,ia,ib,ic)=>inBox(ti,ia,ib,ic),blockCode,remap,bTone)
               const kept=(a.idx.length-before1)/3,cutT=(c.idx.length-before0)/3
               if(lod===0)tris0+=kept;else tris1+=kept
               restoreTris+=cutT
               continue
             }
-            a.addDetail(m,F,row.bayCentreX,W,useV008)
+            a.addDetail(m,F,row.bayCentreX,W,useV008,null,blockCode,remap,bTone)
             if(lod===0)tris0+=m.tris;else tris1+=m.tris
           }
         }
@@ -489,7 +573,7 @@ export function buildKitChunk(i,kit=active?.kit,blocks=active?.byChunk?.[i]||[])
           for(const [fam,group] of Object.entries(L.families)){
             const a=target[fam]
             if(!a)continue
-            for(const m of group.meshes)a.addDetail(m,F,row.bayCentreX,W,useV008)
+            for(const m of group.meshes)a.addDetail(m,F,row.bayCentreX,W,useV008,null,blockCode,null,bTone)
           }
         }
         const lamp=kitRoom.lamp||{x:0,y:1.4}

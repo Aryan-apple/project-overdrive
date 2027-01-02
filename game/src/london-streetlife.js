@@ -282,6 +282,20 @@ function planChunk(blocks,chunk,kit){
     add('street_planter',dc+off,side,Math.max(6.6,(b.front||9.6)-1.4),0.98,0,'canary')
   }
 
+  // 4b) Mayfair edge: formal kerbside planters in front of the cream
+  // mansion/stucco rows, sized clear of the black kerb railing line.
+  for(const b of kb){
+    if(!b||b.district!=='city'||!/^(mansion_block|stucco_bay)/.test(b.asset||''))continue
+    if(!Number.isFinite(b.d0)||!Number.isFinite(b.d1))continue
+    const side=b.side||1,w=b.d1-b.d0
+    if(w<8)continue
+    const n=Math.max(1,Math.round(w/9.5))
+    for(let k=0;k<n;k++){
+      const st=b.d0+(k+0.5)*w/n
+      add('street_planter',st,side,5.86,0.94,0,'mayfair')
+    }
+  }
+
   // 5) Iconic red K6 phone booths: North, South Bank story stop, Camden only.
   {
     const st=chunk===18?start+36:start+24+(chunk%3)*12

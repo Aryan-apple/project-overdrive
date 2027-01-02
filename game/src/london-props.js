@@ -176,6 +176,20 @@ function planChunk(blocks,chunk,kit){
         const f=facadeFrame(dc+du,side,b.front,-1.8)
         out.push({piece:'chimney',o:{x:f.o.x,y:baseY,z:f.o.z},ex:f.ex,ez:f.ez,y0:H-.55,sx:1,sy:1,sz:1})
       }
+      // Mayfair edge: black v004 iron railing run along the kerbside of the
+      // mansion/stucco rows (same piece as the park edge, no new asset).
+      if(b.district==='city'&&/^(mansion_block|stucco_bay)/.test(a)&&kit.pieces.railing){
+        const span=w-3.2
+        if(span>3.3){
+          const nR=Math.floor(span/3.143),pad=(span-nR*3.143)/2
+          for(let k=0;k<nR;k++){
+            const st=b.d0+1.6+pad+(k+.5)*3.143
+            const ah=heading(st),o=roadPoint(st,side*6.42,0)
+            const ex=[-side*Math.sin(ah),0,side*Math.cos(ah)],ez=[-side*Math.cos(ah),0,-side*Math.sin(ah)]
+            out.push({piece:'railing',o:{x:o.x,y:altitude(st)+.12,z:o.z},ex,ez,y0:0,sx:1,sy:1,sz:1,mayfairRail:true})
+          }
+        }
+      }
     }
   }
   // --- Parked cars ---------------------------------------------------------
@@ -251,6 +265,15 @@ const CAR_TINT={
   M_LDN_Oxblood:[.40,.07,.065], M_LDN_Rubber:[.055,.06,.065],
 }
 const CAR_GLOSS={M_LDN_Glass:1, M_LDN_CarCharcoal:1, M_LDN_CarGrey:1, M_LDN_CarOxblood:1, M_LDN_Oxblood:.8, M_LDN_LampWarm:.35, M_LDN_Iron:.35, M_LDN_IronEdge:.35, M_LDN_Rubber:.08}
+// Mayfair edge kerb railings: same v004 railing piece, re-tinted to black
+// wrought iron instead of the pale default steel.
+const RAIL_TINT={M_LDN_Iron:[.052,.057,.068],M_LDN_IronEdge:[.078,.084,.096]}
+const RAIL_GLOSS={M_LDN_Iron:.35,M_LDN_IronEdge:.35}
+// Deterministic placement plan for tests and tools (active kit required).
+export function planPropsChunk(blocks,chunk,kit=active?.kit){
+  if(!kit?.pieces)return []
+  return planChunk(blocks,chunk,kit)
+}
 export function buildChunkProps(blocks,chunk){
   if(!active)return [null,null]
   const kit=active.kit,plan=planChunk(blocks,chunk,kit)
@@ -258,14 +281,14 @@ export function buildChunkProps(blocks,chunk){
   const lods=[new Acc(),new Acc()]
   for(const pl of plan){
     const piece=kit.pieces[pl.piece]
-    const car=/^car_/.test(pl.piece)
+    const car=/^car_/.test(pl.piece),rail=!!pl.mayfairRail
     for(let lod=0;lod<2;lod++){
       const L=piece.lods[lod]||piece.lods[Math.min(...Object.keys(piece.lods).map(Number))]
       const acc=lods[lod]
       for(const m of L.meshes){
         const mat=kit.materials[m.mat]||{base:[1,1,1]}
-        const col=car&&CAR_TINT[m.mat]?CAR_TINT[m.mat]:mat.base
-        const gloss=car?(CAR_GLOSS[m.mat]??.35):0
+        const col=rail&&RAIL_TINT[m.mat]?RAIL_TINT[m.mat]:(car&&CAR_TINT[m.mat]?CAR_TINT[m.mat]:mat.base)
+        const gloss=rail?(RAIL_GLOSS[m.mat]??.35):(car?(CAR_GLOSS[m.mat]??.35):0)
         const base=acc.count
         for(let i=0;i<m.pos.length;i+=3){
           const px=m.pos[i]*pl.sx,py=(m.pos[i+1]-piece.bounds.min[1])*pl.sy+pl.y0,pz=m.pos[i+2]*pl.sz

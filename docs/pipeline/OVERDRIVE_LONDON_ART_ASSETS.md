@@ -380,3 +380,44 @@ Day drive FPS stayed at the baseline: 58.4 FPS final against 58.2-58.3 in the ba
 (58.0 FPS in the same-seat baseline refresh). No new licence rows: no new file or asset was
 added.
 
+
+## 11. District look pass: Mayfair edge, City and Canary Wharf (2027-01-02)
+
+Status: look-only pass on the three weakest districts. No new kit, asset file, texture, atlas
+page, material family, shop sign, brand, story location or licence row. The London map, STRADA
+wet path and v004 parked cars are unchanged. No texture exists in the repo for bespoke Mayfair
+stucco ornament or an interior lobby model, so those were skipped rather than invented.
+
+All new geometry merges into the existing four LDN1 families; draw calls are unchanged
+(665 city drawables, 225 kit draws, 80 street-life meshes; 0 draw-call delta in all 48
+view/mode probe pairs). Per-vertex district code lives in the unused facade UV y channel
+(`coord.y`): buildings 1 Mayfair edge, 2 City office, 3 Canary Wharf; ground 1/2/3 pavement
+and 11/12/13 kerb (hill packets encode kerb-edge rows as 21/22/23). `districtSurfaceCode()`
+in `game/src/london-buildings.js` mirrors `surfaceCodeForBlock()` in
+`game/src/london-architecture.js`; `groundSurfaceCode()` in `game/src/maps/london.js` feeds
+`game/src/road.js`. Code 0 keeps the old shader and packet path untouched.
+
+| Area | Look changes using existing repo material | Files |
+| --- | --- | --- |
+| Mayfair edge (city mansion/stucco rows, chunks 20-22/24) | v008 Portland/Stucco masonry lifted and desaturated to warm cream (albedo x1.42 after sRGB decode); cream trim trims desaturated from atlas yellow while dark green doors and brass hardware stay saturated; red/oxblood trims remapped to dark green 25 and terracotta/wood to cream (including v009 Mayfair rows); v004 kerb railings (12 pieces in chunk 22), Mayfair kerbside planters, dark green doors, small brass plaques, all first-row balconettes; warm cream stone-flag pavement and warm kerb; quieter cream lamps (9.2 m spacing, 255/222/182, radius 6.8, strength 0.96); restrained dim warm ground-floor panes by day, warm lit windows at night. No Mayfair set or sign. | `london-surface.js`, `london-buildings.js`, `london-architecture.js`, `london-props.js`, `london-streetlife.js`, `london-districts.js`, `road.js`, `maps/london.js` |
+| City of London | Cool grey v008 Portland masonry with normal/roughness depth; dark slate end walls; dark graphite slabs and lighter granite kerb; v009 rows on City office blocks keep room geometry while base detail is skipped visually; every City stone office block gets an `addCityLobby` overlay (stone plinth/head/piers, steel mullions/transom, cool glass panes, entrance canopy, brass pull bars) merged into the existing glass/glow families; cool lobby light visible by day and stronger at night; cool white spill cards via per-vertex spill tint (removes orange v005 spill texture); cool lamps 7.2 m; no infill shopfronts or signs on office blocks. | `london-surface.js`, `london-buildings.js`, `london-architecture.js`, `london-shops.js`, `london-districts.js`, `road.js` |
+| Canary Wharf | Pale cool v008 Portland/Stucco ashlar and dark slate end walls; pale plaza slabs and pale kerb; cool ground-floor glass and lobby panes lit cool white in day and night; cool spill and pavement pools; more lit upper windows than City; cool lamps 7.4 m; existing planter rhythm. Distinct from City by its pale open plaza and modern slab-wall blocks, not by tint alone. | same as City |
+| Material depth | v008 normal and roughness pages are sampled for code>0 (normal boost, rough remap, stone specular); trim metal spec boost; v008 GlassGrid tile 4 on office glass. Default code 0 sampling path is unchanged. | `london-surface.js` |
+| `canary_facade` proof | Probe orbit azimuth changed from 1.25 to -1.05 so the camera sits on the right kerb; the v004 parked car at d 2698 stays and reads as a full car in mid-ground, with no grey roof corner in frame. | probe `canary_facade` seat |
+
+Measured pass (production preview, 1440x810, High, same probe seats, day/dusk/night,
+16 street/facade views plus day drive, 48 view/mode pairs): city triangles
+2,675,119 -> 2,688,561 (+0.50 %), city drawables 665 -> 665, kit draws 225 -> 225,
+kit LOD0 triangles 749,545 -> 712,753, street-life triangles 209,308 -> 218,236 (+4.3 %),
+detail rows 352 and room rows 144 unchanged. Touched view triangles: Mayfair edge +5,146
+per view, City +2,182 / +2,482, Canary Wharf -12,436 per view (base v009 detail skipped),
+Docks street -1,496 and South Bank street +632 (Mayfair edge row in chunk 20). Draw-call
+delta is 0 in every pair. In the cleanest full no-shot run all touched day/night views
+stayed at or under 1.6 ms median; the worst touched pair was dusk Canary facade at 2.6 ms
+median / 3.3 ms p95. The shared host was busy during later runs (other worktrees and
+preview servers active), which pushed first-view medians on untouched districts up to
+3.4 ms in that run and up to 5.4 ms during the screenshot capture; medians are noisy on
+this host, while draw calls and triangle counts are exact. Day drive FPS measured 56.2
+and 57.9 across final runs against 57.7 in the same-seat baseline. `npm test` passes
+(86 files, 555 tests), `npm run build` passes, and `node scripts/check-relative-links.mjs`
+passes (905 links in 104 Markdown files, 0 missing).

@@ -11,7 +11,7 @@ import {cuts} from './scatter.js'
 import {tunnelLampColors} from './tunnels-light.js'
 import {CHUNK,LENGTH,STAGE,drift,RAIL,PAVE,sidePoint,groundPoint,roadPoint,bank,heading,curve,grade,tunnels,ranges,bridges,towns,noise,random,mix,smooth,clamp} from './route.js'
 import {CITY} from './maps/index.js'
-import {cuts as cityCuts,riverPatches} from './maps/london.js'
+import {cuts as cityCuts,riverPatches,groundSurfaceCode} from './maps/london.js'
 const APRON_COL=[.155,.165,.18]
 
 const V=T.Vector3
@@ -217,23 +217,36 @@ function joinBanks(packet,start,end){
 // flat yard). No rails, signs, markers, creek or bridge joints.
 const cityCol=(r,g,b)=>[r/255,g/255,b/255]
 const KERB_COL=cityCol(164,162,154), PAVE_COL=cityCol(146,144,138), YARD_COL=cityCol(136,134,128)
+// District raised-surface palettes (2027-02): Mayfair warm York stone, City
+// dark cool granite, Canary pale clean plaza slabs. Kerb gets its own slightly
+// lighter granite tone per district.
+const CODE_PAVE=[null,cityCol(176,166,146),cityCol(92,96,102),cityCol(178,180,184)]
+const CODE_KERB=[null,cityCol(210,204,188),cityCol(116,120,128),cityCol(192,194,196)]
 const LAMP_TONE=[.42,.33,.21]
-function cityGround(l){
+// Lateral rows for the coded chunks: duplicate the kerb/pavement and
+// pavement/yard seams so every vertex of a triangle shares one code.
+const CODE_OFFSETS=[4.585,4.605,4.785,4.785,6.0,7.5,9.0,9.0,12,20,40,60]
+function cityGround(l,code=0){
   const a=Math.abs(l)
+  if(code>0){
+    const kerb=code>=10,pc=kerb?code-10:code
+    const col=(kerb?CODE_KERB:CODE_PAVE)[pc]||PAVE_COL
+    return [col,kerb?.18:.16]
+  }
   if(a<=4.605)return [KERB_COL,.14]
   if(a<=4.785)return [KERB_COL,.18]
   if(a<=9.0)return [PAVE_COL,.16]
   return [YARD_COL,.10]
 }
-function cityNormals(packet,start,end){
-  const n=cityCuts.length,normal=packet.normal
+function cityNormals(packet,start,end,offsets=null){
+  const n=offsets?offsets.length:cityCuts.length,normal=packet.normal
   const a=new V(),b=new V(),c=new V()
   let vi=0
   for(let d=start;d<=end;d+=2){
     const d0=Math.max(start,d-2),d1=Math.min(end,d+2)
     for(const s of [-1,1]){
       for(let j=0;j<n;j++){
-        const v=s>0?cityCuts[j]:cityCuts[n-1-j],l=s*v
+        const v=offsets?(s>0?offsets[j]:offsets[n-1-j]):(s>0?cityCuts[j]:cityCuts[n-1-j]),l=s*v
         a.subVectors(groundPoint(d1,l),groundPoint(d0,l))
         b.subVectors(groundPoint(d,l+.04),groundPoint(d,l-.04))
         c.crossVectors(b,a).normalize()
@@ -262,16 +275,26 @@ function cityRoadData(start){
   // Periodic warm road tint feeds the road shader's existing lamp-pool term
   // so the wet street shows soft pools of light even in the grey-box.
   for(let d=start;d<=end;d+=2)for(let i=0;i<7;i++)road.tone.push(LAMP_TONE[0],LAMP_TONE[1],LAMP_TONE[2])
+  const touched=(start<2150&&start+CHUNK>1650)||(start<2830&&start+CHUNK>2630)||(start<2841&&start+CHUNK>2820)
   for(const s of [-1,1]){
-    const offsets=cityCuts.slice()
+    const src=touched?CODE_OFFSETS:cityCuts
+    const offsets=src.slice()
     if(s<0)offsets.reverse()
     const n=offsets.length
     for(let d=start;d<=end;d+=2){
       for(let j=0;j<n;j++){
         const l=s*offsets[j]
-        const [col,spec]=cityGround(l)
-        const index=hill.vertex(groundPoint(d,l),spec,0,col)
-        if(j&&d>start&&!riverCut(d,l,s*offsets[j-1]))hill.quad(index-n-1,index-n,index,index-1)
+        let code=0
+        if(touched){
+          const pj=s>0?j:n-1-j
+          if(pj<=6){
+            const base=groundSurfaceCode(d,s*6.0)
+            code=base?(pj<=2?base+10:base):0
+          }
+        }
+        const [col,spec]=cityGround(l,code)
+        const index=code>0?hill.vertex(groundPoint(d,l),d,code,col):hill.vertex(groundPoint(d,l),spec,0,col)
+        if(j&&d>start&&offsets[j]!==offsets[j-1]&&!riverCut(d,l,s*offsets[j-1]))hill.quad(index-n-1,index-n,index,index-1)
       }
     }
   }
@@ -291,7 +314,7 @@ function cityRoadData(start){
   const data=[]
   const rp=road.packet(),hp=hill.packet(),ap=apron.packet()
   if(rp){crownNormals(rp);data.push({name:'road',packet:rp})}
-  if(hp){cityNormals(hp,start,end);data.push({name:'hill',packet:hp})}
+  if(hp){cityNormals(hp,start,end,touched?CODE_OFFSETS:null);data.push({name:'hill',packet:hp})}
   if(ap){data.push({name:'apron',packet:ap})}
   return data
 }

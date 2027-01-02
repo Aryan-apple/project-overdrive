@@ -77,9 +77,11 @@ void main(){
 }`
 
 const spillVertex=`
+attribute vec3 color;
 varying vec2 vUv;
+varying vec3 vCol;
 void main(){
-  vUv=uv;
+  vUv=uv;vCol=color;
   vec3 eyeRelative=mat3(viewMatrix)*(position-cameraPosition);
   gl_Position=projectionMatrix*vec4(eyeRelative,1.);
 }`
@@ -87,6 +89,7 @@ const spillFragment=`
 uniform sampler2D shopMap;
 uniform float lampsOn,shopGain,londonMode;
 varying vec2 vUv;
+varying vec3 vCol;
 void main(){
   vec4 t=texture2D(shopMap,vUv);
   float l=max(t.r,max(t.g,t.b));
@@ -95,7 +98,10 @@ void main(){
   float d=length((vUv-.5)*vec2(1.7,1.2));
   float pool=exp(-d*d*3.1);
   float dayCut=1.-.985*smoothstep(1.5,1.9,londonMode);
-  vec3 c=t.rgb*vec3(1.25,1.,.82)*l*side*pool*reach*.8*shopGain*(.55+.45*lampsOn)*dayCut;
+  // The original spill map is warm orange; district cool cards (City/Canary)
+  // take its pool shape and tint it cool white instead of re-tinting orange.
+  vec3 tint=vCol.b>vCol.r*1.25?vec3(l)*vCol:t.rgb*vCol;
+  vec3 c=tint*l*side*pool*reach*.8*shopGain*(.55+.45*lampsOn)*dayCut;
   gl_FragColor=vec4(c,1.);
 }`
 
@@ -333,7 +339,7 @@ export function buildChunkShops(blocks,chunk){
           const wx=(ex[0]*nx+ez[0]*nz)/l,wy=ny/l,wz=(ex[2]*nx+ez[2]*nz)/l
           acc.nor.push(wx,wy,wz)
           acc.uv.push(m.uv[(i/3)*2],m.uv[(i/3)*2+1])
-          acc.col.push(r,g,bl)
+          acc.col.push(page===2?1.25:r,page===2?1.:g,page===2?.82:bl)
           acc.emit.push(emit)
           acc.page.push(page)
         }
@@ -357,11 +363,14 @@ export function buildChunkShops(blocks,chunk){
         const w=Math.min(3.0,f.w-.8),dep=Math.min(4.4,Math.max(2.0,f.front-4.55))
         const b=acc.count
         const corner=[[-w/2,0,0,0],[w/2,0,1,0],[w/2,dep,1,1],[-w/2,dep,0,1]]
+        // District lamp spill colour: cool white for City/Canary, quiet cream
+        // for Mayfair, existing warm tint everywhere else (no new texture).
+        const tint=f.group==='city'?[.78,1.0,1.24]:f.group==='canary'?[.84,1.02,1.18]:f.group==='mayfair'?[1.22,1.02,.86]:[1.25,1.,.82]
         for(const [lx,lz,u,v] of corner){
           acc.pos.push(o.x+ex[0]*lx+ez[0]*lz,y,o.z+ex[2]*lx+ez[2]*lz)
           acc.nor.push(0,1,0)
           acc.uv.push(u,v)
-          acc.col.push(1,1,1)
+          acc.col.push(tint[0],tint[1],tint[2])
           acc.emit.push(0)
           acc.page.push(2)
         }

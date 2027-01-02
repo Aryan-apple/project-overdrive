@@ -3,6 +3,14 @@
 This file lists the public releases and the internal milestones that led to
 them. Dates are in 2026 and 2027.
 
+## London district look pass — 2027-01-02
+
+- Raised Mayfair edge, City and Canary Wharf with existing repo material only (`game/src/london-surface.js`, `london-buildings.js`, `london-architecture.js`, `london-shops.js`, `london-props.js`, `london-streetlife.js`, `london-districts.js`, `road.js`, `maps/london.js`). No new asset, kit, atlas page, material family, sign, brand, location or licence row; no London map rebuild and no change to STRADA's wet path. New geometry merges into the existing four LDN1 families, so draw calls are identical in all 48 probe pairs.
+- Per-vertex district code in the unused facade UV y channel: Mayfair edge (cream stone, desaturated cream trim, dark green doors, black iron railings and planters, brass plaques, warm stone-flag pavement and kerb, quieter cream lamps), City (cool grey stone, dark slate end walls, steel-framed office lobbies with cool panes and lobby light by day and night, dark graphite slabs and granite kerb, cool spill cards and lamps, no infill shopfronts on office blocks) and Canary Wharf (pale cool ashlar, pale plaza and kerb, cool lit ground-floor glass, more lit upper windows than City).
+- Mayfair edge gets v004 kerb railings (12 pieces in chunk 22), Mayfair kerbside planters, brass plaques, all first-row balconettes, black ironwork, dark green trim remaps and restrained warm ground-floor windows by day. Missing bespoke Mayfair stucco textures and lobby interiors were skipped rather than invented.
+- Fixed the `canary_facade` proof by moving the probe orbit azimuth from 1.25 to -1.05 (right kerb); the v004 parked car stays and no grey roof corner is in frame.
+- Added `game/tests/london-district-look.test.js` (surface codes, ground codes and road packets, v008 masonry/trim/glow codes, Canary row skip, Mayfair railings and kerb planters, lamp balance). Recorded the pass and measured budget in `docs/pipeline/OVERDRIVE_LONDON_ART_ASSETS.md` section 11. `npm test` (86 files, 555 tests), `npm run build` pass.
+
 ## London district rollout — 2027-01-01
 
 - Rolled the existing v009 detail rows, v009b rooms and v011 street-life kit across every built London street chunk (0-40; City tunnel chunk 26 and seam chunk 41 stay clear) with per-district placement profiles in `game/src/london-streetlife.js`. No new kit, asset, texture, material, licence row or draw path is added: v011 still builds one merged vertex-colour LOD0/LOD1 mesh per chunk (80 meshes).

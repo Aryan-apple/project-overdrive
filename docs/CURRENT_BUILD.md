@@ -34,8 +34,8 @@ npm run dev
 
 - Open `http://127.0.0.1:5173/` for Passo Sera.
 - Open `http://127.0.0.1:5173/?map=london` for London.
-- Run the Node test suite with `npm test` in `game/`. There are 85 test files,
-  550 tests. The suite runs from a clean clone with nothing skipped.
+- Run the Node test suite with `npm test` in `game/`. There are 86 test files,
+  555 tests. The suite runs from a clean clone with nothing skipped.
 - Build the static site with `npm run build` in `game/`. The output folder is
   `game/dist/`.
 - CI runs the relative-link check, `npm ci`, `npm test` and `npm run build`.
@@ -56,7 +56,7 @@ npm run dev
   plate images are the existing Project Overdrive plates.
 - The campaign framework and the stand-in prologue mission (PR-01) exist. PR-01
   wraps the Passo Sera time trial.
-- The test suite runs 85 files in Node. CI checks links, tests and the build.
+- The test suite runs 86 files in Node. CI checks links, tests and the build.
 - The licence records are in [PUBLIC_REPO_LICENCES.md](../PUBLIC_REPO_LICENCES.md)
   and [ASSETS_LICENCE.md](../ASSETS_LICENCE.md).
 

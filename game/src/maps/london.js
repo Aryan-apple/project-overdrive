@@ -248,6 +248,25 @@ export const lamps=[
   {d:540,l:-5.3,side:-1,kind:'modern',colour:[235,240,255]},
 ]
 
+// Raised-surface material code and the real Mayfair edge row intervals
+// (mansion/stucco rows inside the City district, same rule as
+// london-streetlife.js streetlifeRowDistrict). Ground codes: 0 default,
+// 1 Mayfair stone flags, 2 City granite, 3 Canary plaza; +10 for the kerb.
+export const MAYFAIR_EDGE_ROWS=[
+  [1649.2,1673.6,-1],[1680.0,1704.4,-1],[1798.8,1823.2,-1],
+  [1937.7,1962.1,-1],[1777.7,1802.1,1],[1920.0,1944.4,1],
+]
+export function groundSurfaceCode(d,l){
+  const ad=((d%3300)+3300)%3300, a=Math.abs(l), side=l<0?-1:1
+  if(a>9.0)return 0
+  for(const [a0,a1,s] of MAYFAIR_EDGE_ROWS){
+    if(s===side&&ad>=a0&&ad<=a1)return a>=4.585?11:1
+  }
+  if(ad>=1650&&ad<2150)return a>=4.585?12:2
+  if((ad>=2630&&ad<2830)||(side===-1&&ad>=2820&&ad<=2841))return a>=4.585?13:3
+  return 0
+}
+
 // Survey report used by tests and tools: closure, length, radius, grade.
 export function survey(){
   const at=d=>{const a=roadPoint(d),b=roadPoint(d+1);return [a,b]}

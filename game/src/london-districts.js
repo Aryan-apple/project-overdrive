@@ -65,10 +65,10 @@ export function v7Panes(kit,name,lim=3.4){
 // stucco blocks get the restrained cream Mayfair-edge balance.
 export const DISTRICT_LAMPS={
   'south-bank':{spacing:7.4,colour:[255,204,142],radius:7.2,strength:1.04,dim:false},
-  mayfair:{spacing:8.6,colour:[255,218,174],radius:7.0,strength:1.02,dim:false},
-  city:{spacing:11.2,colour:[206,224,255],radius:7.4,strength:1.04,dim:false},
+  mayfair:{spacing:9.2,colour:[255,222,182],radius:6.8,strength:.96,dim:false},
+  city:{spacing:11.2,colour:[204,224,255],radius:7.2,strength:1.02,dim:false},
   docks:{spacing:13.0,colour:[255,194,124],radius:8.2,strength:1.16,dim:true},
-  canary:{spacing:10.4,colour:[204,224,255],radius:7.4,strength:1.08,dim:false},
+  canary:{spacing:10.4,colour:[202,224,255],radius:7.4,strength:1.10,dim:false},
   camden:{spacing:8.0,colour:[255,194,126],radius:7.1,strength:1.06,dim:false},
 }
 

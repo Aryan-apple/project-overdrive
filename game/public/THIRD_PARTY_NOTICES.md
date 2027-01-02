@@ -6,9 +6,22 @@ the third-party and licensed components in the browser build.
 ## Project Overdrive (MIT)
 
 Project Overdrive code, docs, original London runtime kits (v001, v004, v005,
-v007, v008, v009, v009b) and loading plates are original work, Copyright (c)
-2027 Project Overdrive contributors. MIT License: see `LICENCE` in the
-repository root.
+v007, v008, v009, v009b, v011), the original glass tile reused in v012_facades
+and loading plates are original work, Copyright (c) 2027 Project Overdrive
+contributors. MIT License: see `LICENCE` in the repository root.
+
+## Poly Haven (CC0 1.0)
+
+London sky atlas v012 (`public/london/v012_sky/`) uses three Poly Haven HDRIs:
+`kloofendal_overcast_puresky`, `kloppenheim_01_puresky` and
+`kloppenheim_07_puresky` (https://polyhaven.com). London facade pages v012
+(`public/london/v012_facades/`) use five Poly Haven texture sets:
+`brick_wall_10`, `yellow_bricks`, `seaworn_sandstone_brick`,
+`painted_plaster_wall` and `painted_worn_brick` (https://polyhaven.com).
+All of these files are CC0 1.0 Universal
+(https://creativecommons.org/publicdomain/zero/1.0/). No credit is required;
+courtesy credit to Poly Haven. Source URLs, byte sizes and SHA-256 are in each
+kit manifest and README.
 
 ## STRADA (MIT)
 

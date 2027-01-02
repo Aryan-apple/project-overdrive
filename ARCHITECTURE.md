@@ -240,14 +240,14 @@ on 2026-12-30) and cover the map switch, the campaign and core helpers:
 Some files take longer: `tests/dynamics.test.js` took about 10 s and
 `tests/race.test.js` about 14 s.
 
-`npm test` runs all 85 test files one at a time: 550 tests. The whole suite
+`npm test` runs all 86 test files one at a time: 558 tests. The whole suite
 runs from a clean clone with nothing skipped, and passes on Node.js 22.22 and
 newer. `game/tools/` holds internal build helpers that the public code does not
 use.
 
 ## Where to read more
 
-- [docs/README.md](docs/README.md): index of the 47 notes in `docs/pipeline/` and the gameplay audit in `docs/pipeline/audit/`.
+- [docs/README.md](docs/README.md): index of the 48 notes in `docs/pipeline/` and the gameplay audit in `docs/pipeline/audit/`.
 - [docs/pipeline/STRADA_WEB_ARCHITECTURE.md](docs/pipeline/STRADA_WEB_ARCHITECTURE.md):
   full code review of the STRADA web build.
 - [docs/pipeline/STRADA_WEB_VEHICLES.md](docs/pipeline/STRADA_WEB_VEHICLES.md):

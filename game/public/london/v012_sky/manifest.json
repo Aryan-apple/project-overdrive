@@ -1,0 +1,141 @@
+{
+ "schema": "overdrive.london.sky_manifest.v1",
+ "pack": "london-sky-v012",
+ "version": "v012",
+ "date": "2027-01-01",
+ "licence": {
+  "id": "CC0-1.0",
+  "commercialUse": true,
+  "attributionRequired": false,
+  "note": "Poly Haven CC0 1.0 HDRIs; no credit required, credited in README."
+ },
+ "scope": "Three processed 1024x512 sky cells (night, dusk, overcast day) packed in one 2048x1024 PNG, top half of each equirectangular HDRI, tone-mapped to display sRGB. No AI images, no brands.",
+ "image": {
+  "file": "sky_atlas_v012.png",
+  "px": [
+   2048,
+   1024
+  ],
+  "bytes": 917566,
+  "sha256": "85ecc48613549e1ac6cfaa0219e820ceecabca7c93ce6c5c67873f94bbde08d9",
+  "colourSpace": "sRGB",
+  "flipY": true,
+  "wrapS": "RepeatWrapping",
+  "wrapT": "ClampToEdgeWrapping"
+ },
+ "layout": {
+  "grid": [
+   2,
+   2
+  ],
+  "cellPx": [
+   1024,
+   512
+  ],
+  "rowOrigin": "top",
+  "uvOrigin": "bottom-left"
+ },
+ "cells": {
+  "night": {
+   "index": 0,
+   "col": 0,
+   "row": 0,
+   "rectUV": [
+    0.0,
+    0.5,
+    0.5,
+    1.0
+   ],
+   "source": "kloppenheim_07_puresky",
+   "targetMeanSRGB": 0.24,
+   "exposure": 0.1524,
+   "meanLinear": [
+    0.29391,
+    0.33029,
+    0.38539
+   ],
+   "meanSRGB": [
+    56.1,
+    60.8,
+    67.7
+   ]
+  },
+  "dusk": {
+   "index": 1,
+   "col": 1,
+   "row": 0,
+   "rectUV": [
+    0.5,
+    0.5,
+    1.0,
+    1.0
+   ],
+   "source": "kloppenheim_01_puresky",
+   "targetMeanSRGB": 0.42,
+   "exposure": 0.1257,
+   "meanLinear": [
+    0.8209,
+    0.91425,
+    1.19045
+   ],
+   "meanSRGB": [
+    94.8,
+    104.0,
+    123.4
+   ]
+  },
+  "day": {
+   "index": 2,
+   "col": 0,
+   "row": 1,
+   "rectUV": [
+    0.0,
+    0.0,
+    0.5,
+    0.5
+   ],
+   "source": "kloofendal_overcast_puresky",
+   "targetMeanSRGB": 0.62,
+   "exposure": 0.2038,
+   "meanLinear": [
+    1.10841,
+    1.20774,
+    1.42543
+   ],
+   "meanSRGB": [
+    149.2,
+    156.6,
+    169.2
+   ]
+  }
+ },
+ "sources": [
+  {
+   "slug": "kloofendal_overcast_puresky",
+   "file": "sources/hdri/kloofendal_overcast_puresky_2k.hdr",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_overcast_puresky_2k.hdr",
+   "bytes": 4335717,
+   "sha256": "312b1b04b7f10057a4f1418abc59d1166c8933cc93fc72051502edaf8d6b2fcd",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/kloofendal_overcast_puresky"
+  },
+  {
+   "slug": "kloppenheim_01_puresky",
+   "file": "sources/hdri/kloppenheim_01_puresky_2k.hdr",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_01_puresky_2k.hdr",
+   "bytes": 3187954,
+   "sha256": "93ca2257ab8e20f71c1ae4680b015e6748af27c909bd3228fb7cd0fdd369611e",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/kloppenheim_01_puresky"
+  },
+  {
+   "slug": "kloppenheim_07_puresky",
+   "file": "sources/hdri/kloppenheim_07_puresky_2k.hdr",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_07_puresky_2k.hdr",
+   "bytes": 5003360,
+   "sha256": "e06e7f63d48dbe86a5f5a7f987920fa87fd1bfc9de017ce74ce91617b33161c1",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/kloppenheim_07_puresky"
+  }
+ ]
+}

@@ -85,13 +85,15 @@ export class LightRig {
     }
     if(london){
       if(londonMode===0){
-        // Rain night: the sky and walls stay dark while the local lamp pools,
-        // shop glass and car lamps carry the readable highlights.
-        u.keyLight.value.set(.30,.34,.43)
-        u.bounce.value.set(.28,.31,.38)
-        u.mist.value.set(.052,.068,.105)
+        // Rain night: cool sky fill, deep grey-blue mist, sodium pools carry the street.
+        u.keyLight.value.set(.26,.30,.40)
+        u.bounce.value.set(.31,.35,.46)
+        u.mist.value.set(.062,.078,.115)
         u.rainCloud.value=.42
-        u.londonHaze.value=0
+        u.londonHaze.value=1.0
+        // Light rain on London night: STRADA Rainfall scales its drop count
+        // from u.rain, and the road rings use the same value.
+        u.rain.value=.36
       }else if(londonMode===1){
         // Overcast dusk after rain: pale horizon, low cool sky key, lamps coming on.
         u.keyLight.value.set(.58,.57,.62)
@@ -107,6 +109,7 @@ export class LightRig {
         u.mist.value.set(.58,.61,.66)
         u.rainCloud.value=.06
         u.londonHaze.value=.8
+        u.rain.value=0
         const hDay=.66
         u.sun.value.set(Math.sin(az)*Math.cos(hDay),Math.sin(hDay),-Math.cos(az)*Math.cos(hDay))
       }
@@ -235,9 +238,10 @@ vec3 londonSky(vec3 d,float u){
     sky=mix(sky,vec3(.62,.46,.32),band*.55);
   }else{
     // Overcast midday sky: bright neutral cloud deck when the HDRI atlas is
-    // absent, and a pale grey horizon in both paths.
-    vec3 daySky=londonSkyOn>.5?sky*vec3(1.04,1.05,1.06):mix(vec3(.66,.68,.71),vec3(.61,.64,.68),t);
-    sky=mix(daySky,mist*.55+vec3(.46,.48,.51),horizon*.55);
+    // absent, and a pale grey horizon in both paths. Keep more of the cloud
+    // structure low in the sky so the overcast deck is not a flat grey plate.
+    vec3 daySky=londonSkyOn>.5?sky*vec3(1.06,1.07,1.08):mix(vec3(.66,.68,.71),vec3(.61,.64,.68),t);
+    sky=mix(daySky,mist*.55+vec3(.46,.48,.51),horizon*.40);
   }
   sky=mix(sky,fogTint(d),horizon*rainCloud*.62);
   return sky;
@@ -288,10 +292,6 @@ vec3 valleyAir(vec3 d,float u){
   color=mix(color,storm,rainCloud);
   vec3 excess=max(color-.764,vec3(0.));
   color=min(color,vec3(.764))+.21*excess/(.208+.895*excess);
-#ifdef LONDON_NIGHT
-  float horizon=exp(-max(0.,d.y)*4.6);
-  color=mix(vec3(.006,.011,.027),vec3(.024,.037,.066),horizon);
-#endif
   float disc=smoothstep(.999932,.999961,s);
   float corona=.22*pow(s,467.)+.243*pow(s,1968.);
   color+=mix(vec3(1.,.942,.844),vec3(1.,.807,.461),dusk)*
@@ -300,7 +300,7 @@ vec3 valleyAir(vec3 d,float u){
 }
 vec3 air(vec3 d,float u){
 #ifdef LONDON_NIGHT
-  return londonMode>.5?londonSky(d,u):valleyAir(d,u);
+  return londonSky(d,u);
 #else
   return valleyAir(d,u);
 #endif
@@ -348,14 +348,14 @@ vec3 mountain(vec3 d,float u,float angle,vec3 sky){
 }
 vec3 atmosphere(vec3 d){
   float u=atan(d.x,-d.z)*itau+.5;
+#ifdef LONDON_NIGHT
+  return air(d,u);
+#else
   vec3 c=air(d,u);
   float angle=d.y*inversesqrt(max(.00001,1.-d.y*d.y));
-#ifdef LONDON_NIGHT
-  if(londonMode<=.5&&angle<.423)c=mountain(d,u,angle+eyePos.y*.000065,c);
-#else
   if(angle<.423)c=mountain(d,u,angle+eyePos.y*.000065,c);
-#endif
   return c;
+#endif
 }
 uniform sampler2D onda;
 vec3 lake(vec3 d,vec3 camera){

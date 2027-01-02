@@ -128,6 +128,29 @@ vec2 rings(vec2 p,float t){
   float fade=(1.-smoothstep(.41,1.,life))*smoothstep(.0,.11,life);
   return q*inversesqrt(dot(q,q)+.001)*curve*fade;
 }
+#ifdef LONDON_ROAD
+// Continuous rain rings for London: no jump when a cell restarts. Each ring
+// fades in, drifts out and swaps centre only while fully faded.
+vec2 londonRings(vec2 p,float t){
+  vec2 sum=vec2(0.);
+  for(int k=0;k<3;k++){
+    float f=float(k);
+    vec2 q=p*(1.0+f*.53)+vec2(13.7,7.1)*f;
+    vec2 id=floor(q);
+    float h=hash21(id+f*17.3);
+    float phase=h*11.0+t*(.85+f*.17);
+    float life=fract(phase);
+    vec2 center=vec2(hash21(id+4.1+f*3.1),hash21(id+9.7+f*5.3))*.5+.25;
+    vec2 dq=fract(q)-center;
+    float r=length(dq);
+    float x=(r-.05-.34*life)*23.;
+    float wave=sin(x*2.2)*exp(-x*x*.052);
+    float fade=(1.-smoothstep(.45,.98,life))*smoothstep(.0,.085,life);
+    sum+=dq*inversesqrt(r*r+.0006)*wave*fade;
+  }
+  return sum*.8;
+}
+#endif
 void main(){
   vec3 norm=normalize(N);
   vec3 v=cameraPosition-P;
@@ -260,7 +283,11 @@ void main(){
   }
   vec2 bump=(rock.rg-.5)*.87+(grit.rg-.5)*.36+(top.br-.5)*.21;
   if(rain>.025&&inside<.88&&dist<24.&&puddle>.02){
+#ifdef LONDON_ROAD
+    vec2 pulses=londonRings(uv*1.911,clock*2.37)+londonRings(uv*2.746-.318,clock*3.13)*.6;
+#else
     vec2 pulses=rings(uv*1.911,clock*2.37)+rings(uv*2.746-.318,clock*3.13)*.759;
+#endif
     float strength=rain*puddle*(1.-inside)*(1.-smoothstep(6.,24.,dist));
     bump+=pulses*strength*.783;
     artificial+=vec3(.247,.279,.326)*abs(pulses.x+pulses.y)*strength;

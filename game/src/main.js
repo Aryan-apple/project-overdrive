@@ -22,6 +22,9 @@ import {loadLondonBuildings} from './london-buildings.js'
 import {loadLondonLandmarks} from './london-landmarks.js'
 import {loadLondonStreetlife} from './london-streetlife.js'
 import {loadLondonInteriors} from './london-interiors.js'
+import {loadLondonFacades} from './london-facades.js'
+import {loadLondonAtmosphere} from './london-atmosphere.js'
+import {LondonSpray} from './london-spray.js'
 import {Input} from './input.js'
 import {HUD} from './hud.js'
 import {Menu} from './menu.js'
@@ -102,11 +105,18 @@ export class Strada {
       try{await loadLondonShops(new URL('london/v005/',document.baseURI).href)}catch(e){console.warn('London shop kit not loaded, plain facades used',e)}
       try{await loadLondonProps(new URL('london/v004/',document.baseURI).href)}catch(e){console.warn('London props kit not loaded, street left bare',e)}
       try{await loadLondonBuildings(new URL('london/v007/',document.baseURI).href)}catch(e){console.warn('London building kit not loaded, grey-box used',e)}
+      try{await loadLondonFacades(new URL('london/v012_facades/',document.baseURI).href)}catch(e){console.warn('London v012 facades not loaded, v008 pages used',e)}
       try{await loadLondonInteriors(new URL('london/v009b_interiors/',document.baseURI).href)}catch(e){console.warn('London shop interiors not loaded, flat shop fronts used',e)}
       try{await loadLondonStreetlife(new URL('london/v011/',document.baseURI).href)}catch(e){console.warn('London street-life kit not loaded, pavements left sparse',e)}
     }
     const game=this.game=new Renderer(canvas,v=>report(.54*v,v<.49?'Loading the landscape':'Preparing the road'))
     await Promise.all([game.prepare(this.prefs.quality,()=>{game.force=true;this.invalidate()}),this.trial.prepare(this.prefs.best,staging)])
+    if(CITY){
+      try{await loadLondonAtmosphere(new URL('london/v012_sky/',document.baseURI).href,game.u)}catch(e){console.warn('London sky atlas not loaded, procedural sky used',e)}
+      this.spray=new LondonSpray(game.scene,game.u)
+      const draw=game.draw.bind(game)
+      game.draw=(s,time,orbit,still)=>{this.spray.update(s,game.camera,game.car,game.u);return draw(s,time,orbit,still)}
+    }
     this.hud.chart.attach(game)
     this.workTimer=new WorkTimer(game.r.getContext())
     const sample=this.audio.surfaceMaps(game.rig.u,game.r,game.funivia?.run)

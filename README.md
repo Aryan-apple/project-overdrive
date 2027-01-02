@@ -144,19 +144,24 @@ Every mission is described in [MISSION_DESIGN.md](MISSION_DESIGN.md).
 - **London loop (in progress):** open `?map=london` or pick `London` in the
   menu. The loop is about 2.1 miles (3.3 km). It uses the London pack v001
   (Half Light bar front, terraces, street furniture, road paint, Parliament
-  frontage and skyline), the building kit v007 with the v008 facade pages, the
-  v004 street props, the v005 shopfront glow and the v006 landmark LOD chains
-  (Elizabeth Tower and Tower Bridge), the v009 street-level detail kit, the
-  v009b shop interior rooms and the v011 street-life kit. The loader in
-  `game/src/main.js` loads v001, v004, v005, v006, v007, v009b interiors and
-  v011 street life; the v007 building runtime reads the v009 details.
+  frontage and skyline), the building kit v007 with the v008 facade pages
+  (replaced at runtime by the v012 facade pages), the v004 street props, the
+  v005 shopfront glow and the v006 landmark LOD chains (Elizabeth Tower and
+  Tower Bridge), the v009 street-level detail kit, the v009b shop interior
+  rooms, the v011 street-life kit and the v012 sky atlas. The loader in
+  `game/src/main.js` loads v001, v004, v005, v006, v007, the v012 sky atlas and
+  facade pages, v009b interiors and v011 street life; the v007 building runtime
+  reads the v009 details.
 - **Campaign framework:** mission records for the whole campaign, a dialogue
   and cutscene framework, and a stand-in prologue mission (PR-01) that wraps
   the Passo Sera time trial.
 - **London look:** in progress. Textured facades, facade pages, shopfront glow,
   landmark LOD chains, street-level detail, shop interiors and street-life props
-  are in the game. Further London polish is still in the private working tree:
-  the v012 street-level, facade and sky kits and their runtime modules.
+  are in the game. The v012 sky atlas and facade pages drive the London
+  atmosphere layer: overcast day, dusk and rainy night skies, haze depth, light
+  night rain, wet-road rings, road spray and roughness/AO facade response.
+  Further London polish is still in the private working tree: the v012
+  street-level kit and its runtime module.
 
 Not built yet: Paris and Italy maps, most missions, real character models and
 animation, police pursuit, and the full London loop.
@@ -215,6 +220,8 @@ asset kits exist in the project:
 | Street-level detail kit v009 | 14 variants of narrow and wide shopfronts, entrances and warehouse doors, each as LOD0 and LOD1 (9,395 / 1,206 triangles). Wired into the game. |
 | Shop interior rooms v009b | 7 shallow interior rooms for the v009 shopfronts, each as LOD0 and LOD1 (1,456 / 70 triangles), 152 rooms in the placement plan. Wired into the game. |
 | Street-life kit v011 | Phone booths, post boxes, cafe sets, planters, bollards and bus stops, built as merged per-chunk LOD meshes and distributed by district across all built street chunks. In the game. |
+| Sky atlas v012 | One 2,048 x 1,024 sky atlas with overcast day, dusk and rainy night cells. Resampled from three Poly Haven CC0 HDRIs by our own script. In the game; it replaces the procedural London sky when present. |
+| Facade pages v012 | Three 2,048 x 1,024 facade pages (albedo, normal, roughness + AO) in the v008 4 x 2 layout, with the same six tiles and material names. Five tiles come from Poly Haven CC0 texture sets; the glass tile is the original v008 work. In the game; it replaces the v008 pages at runtime. |
 
 The public tree is a subset of the working tree. Some licensed assets cannot be
 shared. No paid asset is in the project. The raw AccuCities Unreal source and Mixamo
@@ -257,7 +264,7 @@ Notes:
 - The `< Original STRADA` button in the menu opens the upstream
   [Leonxlnx/Strada](https://github.com/Leonxlnx/Strada) repository on GitHub.
   The untouched STRADA clone is not included in this repository.
-- The whole public test suite runs from a clean clone: 85 test files, 550 tests, all pass with `npm test`, and nothing is skipped or missing.
+- The whole public test suite runs from a clean clone: 86 test files, 558 tests, all pass with `npm test`, and nothing is skipped or missing.
 - `game/tools/` holds internal build helpers that the public code does not use.
 - This file describes the `public` branch. Release snapshots are the tags in
   the table above.
@@ -319,7 +326,9 @@ owner's approval. Open an issue to propose it.
 ## Credits and licence
 
 - **Project Overdrive code, docs and original assets:** MIT. See [LICENCE](LICENCE).
-  This covers the London kits v001 to v011 except the CC0 v006 landmarks.
+  This covers the London kits v001 to v011, the v012 atmosphere, facade and
+  spray code, and the original glass tile in v012_facades, except the CC0 v006
+  landmarks and the CC0 Poly Haven files listed below.
 - **STRADA engine, vehicles and world assets:** MIT, © 2026 Leonxlnx and Strada
   contributors. [game/LICENSE](game/LICENSE) covers STRADA-derived files only;
   see [game/README.md](game/README.md). Vehicle models, cockpits, props and
@@ -346,6 +355,15 @@ owner's approval. Open an issue to propose it.
   and Tower Bridge) are CC0 1.0: they derive from 3DMR models 117 and 122 by
   ysimonx (CC0 1.0) and ambientCG textures (CC0 1.0). Courtesy note: footprint
   data © OpenStreetMap contributors (ODbL).
+- **Poly Haven files in the v012 sky atlas and facade pages:** CC0 1.0. The
+  sky atlas uses three HDRIs (`kloofendal_overcast_puresky`,
+  `kloppenheim_01_puresky`, `kloppenheim_07_puresky`) and the facade pages use
+  five texture sets (`brick_wall_10`, `yellow_bricks`,
+  `seaworn_sandstone_brick`, `painted_plaster_wall`, `painted_worn_brick`)
+  from [Poly Haven](https://polyhaven.com). No credit is required; courtesy
+  credit to Poly Haven. The v012 glass grid tile is original v008 work under
+  the root LICENCE. Source URLs and SHA-256 are in the kit manifests and
+  READMEs.
 - Raw AccuCities Unreal source files and Mixamo-sourced character files are not
   included. The converted AccuCities TQ3280 NE district blocks are included
   under CC BY-SA 4.0. No paid asset is in the project. See

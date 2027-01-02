@@ -109,11 +109,18 @@ vec3 v008Alb(float k,vec2 uvM,out vec3 nTS,out float rough,out float ao){
   vec2 auv=mix(r.xy,r.zw,fract(uvT));
   vec3 albedo=textureGrad(londonV008Albedo,auv,gx*suv,gy*suv).rgb;
   nTS=textureGrad(londonV008Normal,auv,gx*suv,gy*suv).xyz*2.-1.;
-  // Roughness from albedo tone and normal tilt: drops one texture sample per
-  // masonry/glass fragment while keeping painted stone vs brick response.
-  float luma=dot(albedo,vec3(.299,.587,.114));
-  rough=clamp(.80-.34*luma+.10*nTS.z,.32,1.);
-  ao=1.;
+  if(londonV008HasAO>.5){
+    // v012 pages: R roughness, G ambient occlusion, B height.
+    vec3 rho=textureGrad(londonV008Rough,auv,gx*suv,gy*suv).rgb;
+    rough=clamp(rho.r,.04,1.);
+    ao=clamp(rho.g,0.,1.);
+  }else{
+    // v008 fallback: roughness from albedo tone and normal tilt keeps the
+    // painted stone vs brick response; AO stays 1.
+    float luma=dot(albedo,vec3(.299,.587,.114));
+    rough=clamp(.80-.34*luma+.10*nTS.z,.32,1.);
+    ao=1.;
+  }
   return albedo;
 }
 vec3 v008WorldNormal(vec3 n,vec3 view,float k,vec2 uvM,vec3 nTS){

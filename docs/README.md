@@ -1,6 +1,6 @@
 # Pipeline docs index
 
-This folder holds the 47 production notes in `docs/pipeline/` and the gameplay
+This folder holds the 48 production notes in `docs/pipeline/` and the gameplay
 audit in `docs/pipeline/audit/`. They are the working record of the project,
 written by the studio during the Unreal phase and the browser phase.
 
@@ -43,6 +43,7 @@ place so existing links do not break.
 | [OVERDRIVE_ART_BIBLE.md](pipeline/OVERDRIVE_ART_BIBLE.md) | Art direction: palette, light, the London look and the one warm accent rule |
 | [OVERDRIVE_LONDON_TRACK.md](pipeline/OVERDRIVE_LONDON_TRACK.md) | London circuit design: closed loop, 3,300 m, 6 sectors |
 | [OVERDRIVE_LONDON_RENDERING.md](pipeline/OVERDRIVE_LONDON_RENDERING.md) | London slice rendering design: city ground, districts, LODs |
+| [OVERDRIVE_LONDON_ATMOSPHERE.md](pipeline/OVERDRIVE_LONDON_ATMOSPHERE.md) | London atmosphere layer: STRADA system classification, v012 sky and facade kits, weather, tests, perf and proof |
 | [OVERDRIVE_LONDON_ART_ASSETS.md](pipeline/OVERDRIVE_LONDON_ART_ASSETS.md) | London asset families, nightly look notes and the gap list |
 | [OVERDRIVE_LONDON_FREE_ASSETS.md](pipeline/OVERDRIVE_LONDON_FREE_ASSETS.md) | London free asset shortlist, licence checks and rejected items |
 | [OVERDRIVE_LONDON_V006_HANDOFF.md](pipeline/OVERDRIVE_LONDON_V006_HANDOFF.md) | Handoff of the v006 landmarks from sourcing to placement |

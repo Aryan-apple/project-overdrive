@@ -3,6 +3,15 @@
 This file lists the public releases and the internal milestones that led to
 them. Dates are in 2026 and 2027.
 
+## London atmosphere, sky and facade pass — 2027-01-02
+
+- Ported the v012 sky atlas (`game/public/london/v012_sky/`) and v012 facade pages (`game/public/london/v012_facades/`) onto `public` with manifests, READMEs and licence rows. The sky atlas packs three Poly Haven CC0 HDRIs into one 2,048 x 1,024 PNG (overcast day, dusk, rainy night). The facade pages pack five Poly Haven CC0 texture sets plus the original v008 glass grid tile into three 2,048 x 1,024 pages in the v008 4 x 2 layout, with the same six cells, tile sizes and material names. No AI images, no brands, no paid files.
+- Added three new modules: `game/src/london-atmosphere.js` (sky atlas loader and `londonSkyMap`/`londonSkyOn` uniforms), `game/src/london-facades.js` (page loader that swaps the v008 textures and disposes the old ones) and `game/src/london-spray.js` (one transparent billboard mesh on layer 2, at most 96 quads, using the shared STRADA weather and light uniforms). Narrow wiring lines in `game/src/main.js` load both kits and update the spray each frame. The v007 building kit, road, mirror, shadows and map are unchanged.
+- `game/src/light.js`: the London day, dusk and night styles now sample the sky atlas for all three times; add urban haze depth (`londonHaze` + `aerial`), a palette-matched London night (key, bounce, mist), light night rain (`u.rain = 0.36`) and dry-weather wet streets for day and dusk (`After rain`, rain 0). The STRADA valley styles keep their previous values and sky path.
+- `game/src/optics.js`: night exposure, bloom restraint and grade by time of day inside the existing `#ifdef LONDON_NIGHT` block. `game/src/london-surface.js`: sample the v012 roughness page (R roughness, G AO) when present and keep the v008 fallback. `game/src/surface.js`: continuous London rain rings under `LONDON_ROAD` replace the popping ring cell; the valley road shader is unchanged.
+- Added `game/tests/london-atmosphere.test.js` (8 tests): kit manifests and file hashes, tile layout against v008, light style values for day, dusk, night and valley, sky shader switch, road ring shader split, facade AO/roughness sampling, spray states and loaders. `npm test` passes with 86 test files and 558 tests; `npm run build` and the relative-link check pass.
+- Recorded the STRADA system classification, perf probe numbers and proof views in `docs/pipeline/OVERDRIVE_LONDON_ATMOSPHERE.md`.
+
 ## London district rollout — 2027-01-01
 
 - Rolled the existing v009 detail rows, v009b rooms and v011 street-life kit across every built London street chunk (0-40; City tunnel chunk 26 and seam chunk 41 stay clear) with per-district placement profiles in `game/src/london-streetlife.js`. No new kit, asset, texture, material, licence row or draw path is added: v011 still builds one merged vertex-colour LOD0/LOD1 mesh per chunk (80 meshes).

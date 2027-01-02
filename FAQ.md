@@ -82,7 +82,7 @@ reason.
 ## Does `npm test` work in this copy?
 
 Yes. From `game/`, run `npm test`. The whole suite runs from a clean clone with
-nothing skipped: 85 test files, 550 tests, all pass on Node.js 22.22 and newer.
+nothing skipped: 86 test files, 558 tests, all pass on Node.js 22.22 and newer.
 `game/tools/` holds internal build helpers that the public code does not use.
 
 ## What is in the release zips?

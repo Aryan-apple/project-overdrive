@@ -61,7 +61,7 @@ npm run build   # static site in game/dist/
 
 Limits of this public copy:
 
-- The whole public test suite runs from a clean clone: 85 test files, 550 tests, all pass with `npm test`, and nothing is skipped or missing.
+- The whole public test suite runs from a clean clone: 86 test files, 558 tests, all pass with `npm test`, and nothing is skipped or missing.
 - `game/tools/` holds internal build helpers that the public code does not use.
 - The untouched STRADA clone (`original/`) is not included. The
   `< Original STRADA` menu button opens the upstream

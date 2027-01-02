@@ -279,7 +279,7 @@ const final=/*glsl*/`
     c+=sunTint*beams*(.425+exp(-d*3.35)*1.11);
 #ifdef LONDON_NIGHT
     // Bloom stays restrained: night keeps a little lamp aura, overcast day almost none.
-    float lbm=londonMode<.5?2.0:londonMode<1.5?1.15:.42;
+    float lbm=londonMode<.5?1.55:londonMode<1.5?1.15:.42;
     c+=vec3(1.,.865,.718)*(.093*aura.rgb+.052*glow)*(1.-.581*backlight)*lbm;
 #else
     c+=vec3(1.,.968,.932)*(.093*aura.rgb+.052*glow)*(1.-.581*backlight);
@@ -303,30 +303,24 @@ const final=/*glsl*/`
     c*=1.-(excess-compressed)*.854/max(.001,broad);
 #ifdef LONDON_NIGHT
     c+=.0073*(noise(gl_FragCoord.xy)-.5)*.6;
-    if(londonMode<.5){
-      // London night: keep blacks deep and let the real sources carry the
-      // picture (no lifted black floor; gentle contrast and cool toe only).
-      c=(c-.175)*1.12+.175;
-      c=max(c,vec3(0.));
-      float gradedLuma=lum(c);
-      c=mix(vec3(gradedLuma),c,1.10);
-      float shadowToe=1.-smoothstep(.05,.40,gradedLuma);
-      float warmShoulder=smoothstep(.30,.85,gradedLuma);
-      c+=vec3(-.006,.001,.014)*shadowToe;
-      c+=vec3(.012,.005,-.003)*warmShoulder;
-    }else{
-      // London dusk and overcast day: open shadows, lower contrast and a
-      // softer highlight shoulder than night.
-      c*=.985;
-      c=(c-.235)*1.05+.235;
-      c=max(c,vec3(0.));
-      float gradedLuma=lum(c);
-      c=mix(vec3(gradedLuma),c,.97);
-      float shadowToe=1.-smoothstep(.05,.40,gradedLuma);
-      c+=vec3(-.006,.001,.014)*shadowToe*.5;
-      float over=max(0.,max(c.r,max(c.g,c.b))-.86);
-      c-=over*.22;
-    }
+    // London grade by time: night (0) keeps deep blacks, dusk (1) and overcast
+    // day (2) open the shadows and soften the highlight shoulder.
+    float lmode=smoothstep(.5,1.5,londonMode);
+    float night=1.-lmode;
+    c*=mix(.985,1.0,night);
+    float pivot=mix(.235,.170,night);
+    float contrast=mix(1.05,1.115,night);
+    float sat=mix(.97,1.08,night);
+    c=(c-pivot)*contrast+pivot;
+    c=max(c,vec3(0.));
+    float gradedLuma=lum(c);
+    c=mix(vec3(gradedLuma),c,sat);
+    float shadowToe=1.-smoothstep(.05,.40,gradedLuma);
+    float warmShoulder=smoothstep(.30,.85,gradedLuma);
+    c+=vec3(-.006,.001,.014)*shadowToe*(.5+.5*night);
+    c+=vec3(.012,.005,-.003)*warmShoulder*night;
+    float over=max(0.,max(c.r,max(c.g,c.b))-.86);
+    c-=lmode*over*.22;
 #else
     c+=.0073*(noise(gl_FragCoord.xy)-.5);
 #endif

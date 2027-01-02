@@ -1,0 +1,763 @@
+{
+ "schema": "overdrive.london.runtime_texture_manifest.v3",
+ "pack": "london-v012-facades",
+ "version": "v012",
+ "date": "2027-01-01",
+ "licence": {
+  "id": "mixed-cc0-and-original",
+  "commercialUse": true,
+  "attributionRequired": false,
+  "note": "Poly Haven CC0 1.0 photographs (brick_dark, brick_stock, portland, stucco, warehouse_painted) plus the original v008 glass grid tile. No AI images, no brands."
+ },
+ "scope": "Upper-storey facade kit: 6 tiles, albedo / normal / roughness+AO pages 2048x1024 (4x2 cells, 496 content + 8 px wrap gutter). Same cell ids and material names as v008 so runtime tileCell and tileIndex stay valid; roughness page carries ambient occlusion in G.",
+ "channels": {
+  "albedo": "RGB sRGB",
+  "normal": "RGB linear OpenGL +Y",
+  "roughness": "R roughness, G AO, B height(0.5)"
+ },
+ "hasAO": true,
+ "sampler": {
+  "wrapS": "RepeatWrapping",
+  "wrapT": "RepeatWrapping",
+  "magFilter": "LinearFilter",
+  "minFilter": "LinearMipmapLinearFilter",
+  "generateMipmaps": true,
+  "anisotropy": 4,
+  "flipY": true
+ },
+ "layout": {
+  "pagePx": [
+   2048,
+   1024
+  ],
+  "grid": [
+   4,
+   2
+  ],
+  "cellPx": 512,
+  "contentPx": 496,
+  "gutterPx": 8,
+  "tiles": 6,
+  "contentOffsetPx": [
+   8,
+   8
+  ]
+ },
+ "pages": [
+  {
+   "mapType": "albedo",
+   "file": "tex_facade_albedo_2048x1024_v012.png",
+   "px": [
+    2048,
+    1024
+   ],
+   "bytes": 2360455,
+   "sha256": "3727700943ead843443e956128d5fce2eef88744ef74ad0380b77d1306a092c9",
+   "colourSpace": "sRGB 8-bit RGB"
+  },
+  {
+   "mapType": "normal",
+   "file": "tex_facade_normal_2048x1024_v012.png",
+   "px": [
+    2048,
+    1024
+   ],
+   "bytes": 2391777,
+   "sha256": "07708b2fb1dde3bc60f72f7ec49532c52ca6b7c03c6a793fd984499eca2fa733",
+   "colourSpace": "linear 8-bit RGB (OpenGL +Y up)"
+  },
+  {
+   "mapType": "roughness",
+   "file": "tex_facade_roughao_2048x1024_v012.png",
+   "px": [
+    2048,
+    1024
+   ],
+   "bytes": 1654701,
+   "sha256": "8a37e4258146c419a9962d63a73d733140e8cc0ee850b2edb87434918504aade",
+   "colourSpace": "linear 8-bit RGB: R roughness, G AO, B 0.5"
+  }
+ ],
+ "tiles": [
+  {
+   "cell": 0,
+   "index": 0,
+   "tile": "brick_dark",
+   "material": "M_V008_Tone_BrickDark",
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.787,
+   "aoMean": 0.846,
+   "colour": [
+    88,
+    62,
+    54
+   ],
+   "meanColour": [
+    88,
+    62,
+    54
+   ],
+   "source": "brick_wall_10",
+   "sourceKind": "cc0",
+   "contentRectPx": [
+    8,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.00390625,
+    0.5078125,
+    0.24609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  },
+  {
+   "cell": 1,
+   "index": 1,
+   "tile": "brick_stock",
+   "material": "M_V008_Tone_BrickStock",
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.78,
+   "aoMean": 0.882,
+   "colour": [
+    132,
+    102,
+    76
+   ],
+   "meanColour": [
+    132,
+    102,
+    76
+   ],
+   "source": "yellow_bricks",
+   "sourceKind": "cc0",
+   "contentRectPx": [
+    520,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.25390625,
+    0.5078125,
+    0.49609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  },
+  {
+   "cell": 2,
+   "index": 2,
+   "tile": "portland",
+   "material": "M_V008_Tone_Portland",
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.769,
+   "aoMean": 0.823,
+   "colour": [
+    198,
+    190,
+    170
+   ],
+   "meanColour": [
+    198,
+    190,
+    170
+   ],
+   "source": "seaworn_sandstone_brick",
+   "sourceKind": "cc0",
+   "contentRectPx": [
+    1032,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.50390625,
+    0.5078125,
+    0.74609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  },
+  {
+   "cell": 3,
+   "index": 3,
+   "tile": "stucco",
+   "material": "M_V008_Tone_Stucco",
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.919,
+   "aoMean": 0.957,
+   "colour": [
+    204,
+    196,
+    180
+   ],
+   "meanColour": [
+    204,
+    196,
+    180
+   ],
+   "source": "painted_plaster_wall",
+   "sourceKind": "cc0",
+   "contentRectPx": [
+    1544,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.75390625,
+    0.5078125,
+    0.99609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  },
+  {
+   "cell": 4,
+   "index": 4,
+   "tile": "glass_grid",
+   "material": "M_V008_Tone_GlassGrid",
+   "family": "glass",
+   "tileMetres": 2.9,
+   "roughnessMean": 0.163,
+   "aoMean": 1.0,
+   "colour": [
+    34,
+    42,
+    52
+   ],
+   "meanColour": [
+    34,
+    42,
+    52
+   ],
+   "source": "v008 original",
+   "sourceKind": "v008",
+   "contentRectPx": [
+    8,
+    520,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.00390625,
+    0.0078125,
+    0.24609375,
+    0.4921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  },
+  {
+   "cell": 5,
+   "index": 5,
+   "tile": "warehouse_painted",
+   "material": "M_V008_Tone_WarehousePainted",
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.718,
+   "aoMean": 0.764,
+   "colour": [
+    152,
+    148,
+    136
+   ],
+   "meanColour": [
+    152,
+    148,
+    136
+   ],
+   "source": "painted_worn_brick",
+   "sourceKind": "cc0",
+   "contentRectPx": [
+    520,
+    520,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.25390625,
+    0.0078125,
+    0.49609375,
+    0.4921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  }
+ ],
+ "materials": {
+  "M_V008_Tone_BrickDark": {
+   "cell": 0,
+   "index": 0,
+   "tile": "brick_dark",
+   "material": "M_V008_Tone_BrickDark",
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.787,
+   "aoMean": 0.846,
+   "colour": [
+    88,
+    62,
+    54
+   ],
+   "meanColour": [
+    88,
+    62,
+    54
+   ],
+   "source": "brick_wall_10",
+   "sourceKind": "cc0",
+   "contentRectPx": [
+    8,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.00390625,
+    0.5078125,
+    0.24609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  },
+  "M_V008_Tone_BrickStock": {
+   "cell": 1,
+   "index": 1,
+   "tile": "brick_stock",
+   "material": "M_V008_Tone_BrickStock",
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.78,
+   "aoMean": 0.882,
+   "colour": [
+    132,
+    102,
+    76
+   ],
+   "meanColour": [
+    132,
+    102,
+    76
+   ],
+   "source": "yellow_bricks",
+   "sourceKind": "cc0",
+   "contentRectPx": [
+    520,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.25390625,
+    0.5078125,
+    0.49609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  },
+  "M_V008_Tone_Portland": {
+   "cell": 2,
+   "index": 2,
+   "tile": "portland",
+   "material": "M_V008_Tone_Portland",
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.769,
+   "aoMean": 0.823,
+   "colour": [
+    198,
+    190,
+    170
+   ],
+   "meanColour": [
+    198,
+    190,
+    170
+   ],
+   "source": "seaworn_sandstone_brick",
+   "sourceKind": "cc0",
+   "contentRectPx": [
+    1032,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.50390625,
+    0.5078125,
+    0.74609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  },
+  "M_V008_Tone_Stucco": {
+   "cell": 3,
+   "index": 3,
+   "tile": "stucco",
+   "material": "M_V008_Tone_Stucco",
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.919,
+   "aoMean": 0.957,
+   "colour": [
+    204,
+    196,
+    180
+   ],
+   "meanColour": [
+    204,
+    196,
+    180
+   ],
+   "source": "painted_plaster_wall",
+   "sourceKind": "cc0",
+   "contentRectPx": [
+    1544,
+    8,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.75390625,
+    0.5078125,
+    0.99609375,
+    0.9921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  },
+  "M_V008_Tone_GlassGrid": {
+   "cell": 4,
+   "index": 4,
+   "tile": "glass_grid",
+   "material": "M_V008_Tone_GlassGrid",
+   "family": "glass",
+   "tileMetres": 2.9,
+   "roughnessMean": 0.163,
+   "aoMean": 1.0,
+   "colour": [
+    34,
+    42,
+    52
+   ],
+   "meanColour": [
+    34,
+    42,
+    52
+   ],
+   "source": "v008 original",
+   "sourceKind": "v008",
+   "contentRectPx": [
+    8,
+    520,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.00390625,
+    0.0078125,
+    0.24609375,
+    0.4921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  },
+  "M_V008_Tone_WarehousePainted": {
+   "cell": 5,
+   "index": 5,
+   "tile": "warehouse_painted",
+   "material": "M_V008_Tone_WarehousePainted",
+   "family": "masonry",
+   "tileMetres": 2.0,
+   "roughnessMean": 0.718,
+   "aoMean": 0.764,
+   "colour": [
+    152,
+    148,
+    136
+   ],
+   "meanColour": [
+    152,
+    148,
+    136
+   ],
+   "source": "painted_worn_brick",
+   "sourceKind": "cc0",
+   "contentRectPx": [
+    520,
+    520,
+    496,
+    496
+   ],
+   "contentRectUV": [
+    0.25390625,
+    0.0078125,
+    0.49609375,
+    0.4921875
+   ],
+   "contentSizeUV": [
+    0.2421875,
+    0.484375
+   ]
+  }
+ },
+ "sources": [
+  {
+   "tile": "brick_dark",
+   "slug": "brick_wall_10",
+   "map": "Diffuse",
+   "file": "sources/textures/brick_dark/brick_wall_10_diff_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_wall_10/brick_wall_10_diff_1k.jpg",
+   "bytes": 772402,
+   "sha256": "6acfca2cecd9861f0531b7bc2179c8ca74c9f8535f53166de676af40f2e8f6df",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/brick_wall_10"
+  },
+  {
+   "tile": "brick_dark",
+   "slug": "brick_wall_10",
+   "map": "nor_gl",
+   "file": "sources/textures/brick_dark/brick_wall_10_nor_gl_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_wall_10/brick_wall_10_nor_gl_1k.jpg",
+   "bytes": 910631,
+   "sha256": "8aa54a734885d7e3a3630629580b63c76418af4af1474fec599f06aa5508d037",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/brick_wall_10"
+  },
+  {
+   "tile": "brick_dark",
+   "slug": "brick_wall_10",
+   "map": "Rough",
+   "file": "sources/textures/brick_dark/brick_wall_10_rough_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_wall_10/brick_wall_10_rough_1k.jpg",
+   "bytes": 362343,
+   "sha256": "d40091cb6cab36af994eda403f5a30abc67ea23cec00b8edbb34b1d38f292fee",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/brick_wall_10"
+  },
+  {
+   "tile": "brick_dark",
+   "slug": "brick_wall_10",
+   "map": "AO",
+   "file": "sources/textures/brick_dark/brick_wall_10_ao_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_wall_10/brick_wall_10_ao_1k.jpg",
+   "bytes": 655614,
+   "sha256": "2f402497de95d603c72ad557bf8599832bbe3b1fd1e50a7a974cee775ae816aa",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/brick_wall_10"
+  },
+  {
+   "tile": "brick_stock",
+   "slug": "yellow_bricks",
+   "map": "Diffuse",
+   "file": "sources/textures/brick_stock/yellow_bricks_diff_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/yellow_bricks/yellow_bricks_diff_1k.jpg",
+   "bytes": 1030524,
+   "sha256": "e8441ebdad8b269fc6a4f8462bac5e15ff6a3c3f112884c244e78982e5082c94",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/yellow_bricks"
+  },
+  {
+   "tile": "brick_stock",
+   "slug": "yellow_bricks",
+   "map": "nor_gl",
+   "file": "sources/textures/brick_stock/yellow_bricks_nor_gl_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/yellow_bricks/yellow_bricks_nor_gl_1k.jpg",
+   "bytes": 670948,
+   "sha256": "aa3ca5af7e77a5a4dba1b8873baf29fe98150af43fe272a6088e892b1a9d9598",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/yellow_bricks"
+  },
+  {
+   "tile": "brick_stock",
+   "slug": "yellow_bricks",
+   "map": "Rough",
+   "file": "sources/textures/brick_stock/yellow_bricks_rough_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/yellow_bricks/yellow_bricks_rough_1k.jpg",
+   "bytes": 436357,
+   "sha256": "35c3aba674f00b0d9a085a7e4d1f4d16315de38def3a6a8d2522cfbe3804eba1",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/yellow_bricks"
+  },
+  {
+   "tile": "brick_stock",
+   "slug": "yellow_bricks",
+   "map": "AO",
+   "file": "sources/textures/brick_stock/yellow_bricks_ao_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/yellow_bricks/yellow_bricks_ao_1k.jpg",
+   "bytes": 422338,
+   "sha256": "eb484d7ffb25f6a469bd63a6d5990c0cbb7426724276aab061de85bbc6c05f66",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/yellow_bricks"
+  },
+  {
+   "tile": "portland",
+   "slug": "seaworn_sandstone_brick",
+   "map": "Diffuse",
+   "file": "sources/textures/portland/seaworn_sandstone_brick_diff_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/seaworn_sandstone_brick/seaworn_sandstone_brick_diff_1k.jpg",
+   "bytes": 545378,
+   "sha256": "96639b45ce8582420ea91801922c61ed3201b82cecc1487d51cb203f85c9499e",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/seaworn_sandstone_brick"
+  },
+  {
+   "tile": "portland",
+   "slug": "seaworn_sandstone_brick",
+   "map": "nor_gl",
+   "file": "sources/textures/portland/seaworn_sandstone_brick_nor_gl_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/seaworn_sandstone_brick/seaworn_sandstone_brick_nor_gl_1k.jpg",
+   "bytes": 963960,
+   "sha256": "09fea7d7b77ee0941a915c0f5add59b681a09270e42b6c0de9fcb9190588910f",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/seaworn_sandstone_brick"
+  },
+  {
+   "tile": "portland",
+   "slug": "seaworn_sandstone_brick",
+   "map": "Rough",
+   "file": "sources/textures/portland/seaworn_sandstone_brick_rough_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/seaworn_sandstone_brick/seaworn_sandstone_brick_rough_1k.jpg",
+   "bytes": 280971,
+   "sha256": "faaeb650af1bd47ea1aca11056536bb7622ce5a4bf1219a773d6a2788efceb08",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/seaworn_sandstone_brick"
+  },
+  {
+   "tile": "portland",
+   "slug": "seaworn_sandstone_brick",
+   "map": "AO",
+   "file": "sources/textures/portland/seaworn_sandstone_brick_ao_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/seaworn_sandstone_brick/seaworn_sandstone_brick_ao_1k.jpg",
+   "bytes": 683028,
+   "sha256": "d9fc04993a88f6a2f8f00d9e765c20cbdb5392baa82f89d6172283fc489f5306",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/seaworn_sandstone_brick"
+  },
+  {
+   "tile": "stucco",
+   "slug": "painted_plaster_wall",
+   "map": "Diffuse",
+   "file": "sources/textures/stucco/painted_plaster_wall_diff_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_diff_1k.jpg",
+   "bytes": 686726,
+   "sha256": "440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/painted_plaster_wall"
+  },
+  {
+   "tile": "stucco",
+   "slug": "painted_plaster_wall",
+   "map": "nor_gl",
+   "file": "sources/textures/stucco/painted_plaster_wall_nor_gl_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_nor_gl_1k.jpg",
+   "bytes": 900461,
+   "sha256": "8eb01647d126eb5341e2c325821ad48c8ca11349dbef53447c95422c5d91cc9d",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/painted_plaster_wall"
+  },
+  {
+   "tile": "stucco",
+   "slug": "painted_plaster_wall",
+   "map": "Rough",
+   "file": "sources/textures/stucco/painted_plaster_wall_rough_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_rough_1k.jpg",
+   "bytes": 354762,
+   "sha256": "e0564c297b22ab1cf4ef02a82157b84ce3b92eb4fd49d9c64b7256a8b300af82",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/painted_plaster_wall"
+  },
+  {
+   "tile": "stucco",
+   "slug": "painted_plaster_wall",
+   "map": "AO",
+   "file": "sources/textures/stucco/painted_plaster_wall_ao_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_ao_1k.jpg",
+   "bytes": 555806,
+   "sha256": "4f2080ec7cf0f30b3947c54e707507802acb1b4247afc8cdd35f60d34b54e4a0",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/painted_plaster_wall"
+  },
+  {
+   "tile": "warehouse_painted",
+   "slug": "painted_worn_brick",
+   "map": "Diffuse",
+   "file": "sources/textures/warehouse_painted/painted_worn_brick_diff_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_worn_brick/painted_worn_brick_diff_1k.jpg",
+   "bytes": 818739,
+   "sha256": "8076bf7b7129979349dfdd97a02e1ab7f8b0c51f51a2ebc0181e3af78b2278ac",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/painted_worn_brick"
+  },
+  {
+   "tile": "warehouse_painted",
+   "slug": "painted_worn_brick",
+   "map": "nor_gl",
+   "file": "sources/textures/warehouse_painted/painted_worn_brick_nor_gl_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_worn_brick/painted_worn_brick_nor_gl_1k.jpg",
+   "bytes": 1062458,
+   "sha256": "a79f32b0fbcd02f20a1fbc873901a84b9d68eaafd220ab333001d0285cee524c",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/painted_worn_brick"
+  },
+  {
+   "tile": "warehouse_painted",
+   "slug": "painted_worn_brick",
+   "map": "Rough",
+   "file": "sources/textures/warehouse_painted/painted_worn_brick_rough_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_worn_brick/painted_worn_brick_rough_1k.jpg",
+   "bytes": 463375,
+   "sha256": "d56897e2c569de15a94f4ef8f6fb4b9722739c5d2aa5ea5b8ff575a6999c5641",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/painted_worn_brick"
+  },
+  {
+   "tile": "warehouse_painted",
+   "slug": "painted_worn_brick",
+   "map": "AO",
+   "file": "sources/textures/warehouse_painted/painted_worn_brick_ao_1k.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_worn_brick/painted_worn_brick_ao_1k.jpg",
+   "bytes": 862786,
+   "sha256": "80e023fa7d65db7110d342b0a57c0b27a4b321198d5ef976496594fa2bd6d459",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/painted_worn_brick"
+  }
+ ]
+}

@@ -80,6 +80,7 @@ on 2027-01-01.
 - [How the work is organised](#how-the-work-is-organised)
 - [Run it](#run-it)
 - [Docs](#docs)
+- [Research](#research)
 - [Contributing](#contributing)
 - [Credits and licence](#credits-and-licence)
 - [Disclaimer](#disclaimer)
@@ -296,6 +297,14 @@ written when Roblox was the first planned platform; the playable build here is
 browser-based. For the current build state, read
 [docs/CURRENT_BUILD.md](docs/CURRENT_BUILD.md). Old Unreal and Blender notes in
 `docs/pipeline/` carry an archive banner and describe past work.
+
+## Research
+
+The engineering research hub in [docs/research/](docs/research/README.md)
+records the research, comparisons, experiments and technical decisions behind
+the browser build. It states what was measured, on which commit, and what is
+still thin or unverified. It is a public work record that needs independent
+checking.
 
 ## Contributing
 

@@ -7,7 +7,7 @@ the third-party and licensed components in the browser build.
 
 Project Overdrive code, docs, original London runtime kits (v001, v004, v005,
 v007, v008, v009, v009b) and loading plates are original work, Copyright (c)
-2026 Project Overdrive contributors. MIT License: see `LICENCE` in the
+2027 Project Overdrive contributors. MIT License: see `LICENCE` in the
 repository root.
 
 ## STRADA (MIT)
